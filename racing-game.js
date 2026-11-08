@@ -459,6 +459,10 @@
     // Menu
     const nameInput = h('input', { id: 'rr-input', placeholder: 'YOUR NAME', maxlength: '20', autocomplete: 'off', 'aria-label': 'Your name',
       style: `display:block;margin:0 auto 10px;background:transparent;border:1px solid rgba(255,255,255,.22);color:#EDEDEA;font-family:${MONO};font-size:12px;letter-spacing:.14em;padding:8px 14px;outline:none;width:min(200px,75%);box-sizing:border-box;text-transform:uppercase;text-align:center;` });
+    const colorInput = h('input', { id: 'rr-color', type: 'color', 'aria-label': 'Car color', value: '#808080' });
+    const savedColor = lsGet('rah-race-color');
+    colorInput.value = /^#[0-9a-f]{6}$/i.test(savedColor || '') ? savedColor : '#808080';
+    colorInput.addEventListener('input', () => lsSet('rah-race-color', colorInput.value));
     const startBtn = h('button', { id: 'rr-go', type: 'button', text: 'START ▶', style: `background:#E2483D;border:none;color:#0B0B0C;font-family:${MONO};font-size:10px;letter-spacing:.16em;padding:8px 22px;cursor:pointer;` });
     const trackBtns = menuTracks.map(t => h('button', { type: 'button', 'data-track': t.id, 'aria-pressed': 'false',
       style: `background:none;border:1px solid rgba(255,255,255,.22);color:#EDEDEA;font-family:${MONO};font-size:9px;letter-spacing:.1em;padding:5px 9px;margin:2px;cursor:pointer;`,
@@ -472,7 +476,7 @@
       h('div', { style: 'font-family:Antonio,sans-serif;font-size:clamp(22px,5vw,50px);font-weight:700;text-transform:uppercase;line-height:1;margin-bottom:4px;', text: 'Race' }),
       h('div', { style: 'font-size:9px;color:#5B5B58;letter-spacing:.12em;margin-bottom:10px;', text: 'ARROWS / WASD / TOUCH · COMPLETE LAPS' }),
       h('div', { role: 'group', 'aria-label': 'Track', style: 'margin-bottom:4px;' }, ...trackBtns),
-      prev, descEl, nameInput, startBtn, lb0, closeBtn, mkExpBtn('position:absolute;top:8px;right:40px;'));
+      prev, descEl, nameInput, h('label', { class: 'rr-color-label' }, 'CAR COLOR ', colorInput), startBtn, lb0, closeBtn, mkExpBtn('position:absolute;top:8px;right:40px;'));
 
     let lb0Expanded = false;
     function refreshLB0() {
@@ -575,6 +579,7 @@
         tbtn('rr-tg', 'right:12px;bottom:148px;', '▲', 'Accelerate', 'rgba(226,72,61,.4)'), tbtn('rr-tb2', 'right:12px;bottom:70px;', '▼', 'Brake or reverse'));
       const boardToggle=h('button',{id:'rr-board-toggle',type:'button',text:'LEADERBOARD','aria-controls':'rr-lb1','aria-expanded':'false',onclick:()=>{
         const open=ov.dataset.boardOpen!=='true';ov.dataset.boardOpen=String(open);boardToggle.setAttribute('aria-expanded',String(open));
+        resize();
       }});
       game.appendChild(boardToggle);
       game.appendChild(canvas); game.appendChild(hudBox); game.appendChild(msgEl); game.appendChild(infoEl); game.appendChild(lb1);
@@ -809,7 +814,7 @@
         }
 
         // Car — pakastin/car model: 8×16 body + windshield
-        drawCar(ctx, car.x, car.y, car.angle, '#808080', 'hsla(0,0%,100%,0.375)');
+        drawCar(ctx, car.x, car.y, car.angle, colorInput.value, 'hsla(0,0%,100%,0.375)');
 
         // Name
         ctx.save(); ctx.font=`${Math.max(9,10*pixelRatio/sc)}px ${MONO}`; ctx.fillStyle='#E2483D'; ctx.textAlign='center';
@@ -834,7 +839,7 @@
 
       // Pause on blur / hidden tab: no stuck keys, no catch-up steps, wall-clock laps stay honest.
       const STEP = 1/Core.PHYS.HZ;
-      let paused=false, pausedAt=0, acc=0, lastT=null, running=true, animId=0;
+      let paused=false, pausedAt=0, acc=0, lastT=null, lastDriftTime=0, running=true, animId=0;
       let presenceId = null, presenceSequence = 0, spawnShifted = false;
       if (window.RacingLive) {
         liveRoom = window.RacingLive.join(track.id, username);
@@ -896,6 +901,7 @@
         if (!running) return;
         animId=requestAnimationFrame(loop);
         if (lastT===null) lastT=now;
+        if (!lastDriftTime || paused) lastDriftTime=now;
         if (paused) { lastT=now; render(); return; }
         acc += Math.min((now-lastT)/1000,0.1); lastT=now;
         while (acc>=STEP) {
@@ -908,6 +914,10 @@
           }
           drawDriftMarks(); acc-=STEP;
         }
+        driftCtx.save();
+        driftCtx.globalCompositeOperation='destination-out';
+        driftCtx.fillStyle='rgba(0,0,0,' + (1-Math.exp(-Math.min((now-lastDriftTime)/1000,0.1)*1.5)) + ')';
+        driftCtx.fillRect(b.x,b.y,b.w,b.h);driftCtx.restore();lastDriftTime=now;
         if (msgFrames>0 && --msgFrames===0) msgEl.style.opacity='0';
         render(); updateHUD();
       }

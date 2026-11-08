@@ -27,7 +27,7 @@ test('index.html loads the stylesheet in <head> and the scripts in order outside
   const head = INDEX.slice(0, INDEX.indexOf('</head>'));
   assert.match(head, /<link rel="stylesheet" href="\.\/racing-lab\.css\?v=[^"]+">/);
   const tplStart = INDEX.indexOf('<x-dc>'), tplEnd = INDEX.indexOf('</x-dc>');
-  const at = f => INDEX.indexOf(`<script src="./${f}?v=20261024-phone-ready"></script>`);
+  const at = f => INDEX.indexOf(`<script src="./${f}?v=${f === 'racing-game.js' ? '20261107-race-ui' : '20261024-phone-ready'}"></script>`);
   const order = ['racing-config.js', 'racing-core.js', 'racing-live.js', 'racing-game.js', 'racing-lab.js'].map(at);
   assert.ok(order.every(i => i > tplEnd), 'all four scripts come after </x-dc>');
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'config < core < game < lab');
@@ -35,8 +35,22 @@ test('index.html loads the stylesheet in <head> and the scripts in order outside
   assert.equal(INDEX.split('racing-game.js').length - 1, 1, 'racing-game.js is loaded once');
 });
 
-test('the Racing Lab section sits after the marquee and before Experience', () => {
-  const m = INDEX.indexOf('data-screen-label="Marquee"'), s = INDEX.indexOf('<div id="racing-lab-slot"'), e = INDEX.indexOf('<section id="experience"');
+test('portfolio page has a real title, no decorative timers, and every translated key exists in EN and ES', () => {
+  assert.match(INDEX, /<html lang="en">/);
+  assert.match(INDEX, /<title>Raúl Arcos Herrera — Software Engineer<\/title>/);
+  assert.match(INDEX, /<meta name="description" content="[^"]{40,}">/);
+  for (const gone of ['rah-session', 'rah-clock', 'rahBlink', 'rahScan', 'rahMarquee', 'rahFadeUp']) assert.ok(!INDEX.includes(gone), gone);
+  const start = INDEX.indexOf('const RAH_I18N'), dict = INDEX.slice(start, INDEX.indexOf('window.rahApplyLang', start));
+  const [en, es] = dict.split(/\r?\n  es: \{/);
+  assert.ok(en && es, 'EN and ES dictionaries found');
+  for (const key of new Set([...INDEX.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1]))) {
+    assert.ok(en.includes(`'${key}':`), `${key} missing in EN`);
+    assert.ok(es.includes(`'${key}':`), `${key} missing in ES`);
+  }
+});
+
+test('the Racing Lab section sits after the hero and before Experience', () => {
+  const m = INDEX.indexOf('<section id="hero"'), s = INDEX.indexOf('<div id="racing-lab-slot"'), e = INDEX.indexOf('<section id="experience"');
   assert.ok(m > 0 && m < s && s < e);
 });
 

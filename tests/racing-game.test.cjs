@@ -215,6 +215,21 @@ function startRace(env, name = 'Ana') {
 const lsKeys = env => [...env.ls.m.keys()];
 const lapDone = (env, n = 1) => () => env.session.lapCount >= n;
 
+test('car color is remembered and leaderboard starts closed', () => {
+  const env = boot();
+  env.win.rahOpenRace('noob-gp-v3');
+  const color = env.byId('rr-color');
+  color.value = '#12ab34';
+  env.dispatch(color, { type: 'input' });
+  assert.equal(env.ls.getItem('rah-race-color'), '#12ab34');
+  startRace(env);
+  assert.equal(env.byId('rr-board-toggle').getAttribute('aria-expanded'), 'false');
+  env.key('keydown', 'Escape');
+  env.win.rahOpenRace('noob-gp-v3');
+  assert.equal(env.byId('rr-color').value, '#12ab34');
+  env.key('keydown', 'Escape');
+});
+
 // ── loading, entry point, legacy compatibility ─────────────────────────────
 test('loading keeps the legacy Firebase sync, defines rahOpenRace and opens nothing', async () => {
   const env = boot();

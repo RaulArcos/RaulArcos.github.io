@@ -1,0 +1,291 @@
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - generic [ref=e6]:
+      - generic [ref=e7]: RAH
+      - generic [ref=e8]: PORTFOLIO
+    - navigation [ref=e9]:
+      - link "RACING LAB" [ref=e10] [cursor=pointer]:
+        - /url: "#racing-lab"
+      - link "OVERLAYS" [ref=e11] [cursor=pointer]:
+        - /url: overlays/
+      - link "EXPERIENCE" [ref=e12] [cursor=pointer]:
+        - /url: "#experience"
+      - link "PROJECTS" [ref=e13] [cursor=pointer]:
+        - /url: "#projects"
+      - link "TIMELINE" [ref=e14] [cursor=pointer]:
+        - /url: "#timeline"
+      - link "CONTACT" [ref=e15] [cursor=pointer]:
+        - /url: "#contact"
+    - button "Switch language / Cambiar idioma" [ref=e17] [cursor=pointer]: EN / ES
+  - generic [ref=e18]:
+    - generic [ref=e19]:
+      - heading "Raúl Arcos Herrera" [level=1] [ref=e20]:
+        - generic [ref=e21]: Raúl Arcos
+        - generic [ref=e22]: Herrera
+      - paragraph [ref=e23]: "Software engineer at GTD — Defense & Security in Cádiz. I write C++ and Python for defense systems: computer vision, FPGA integration and real-time communications. In my spare time I build sim-racing software, including the racing game on this page."
+      - link "▶ RACE ON THIS SITE — RACING LAB" [ref=e25] [cursor=pointer]:
+        - /url: "#racing-lab"
+      - generic [ref=e26]:
+        - link "GITHUB ↗" [ref=e27] [cursor=pointer]:
+          - /url: https://github.com/RaulArcos
+          - generic [ref=e28]: GITHUB
+          - text: ↗
+        - link "LINKEDIN ↗" [ref=e29] [cursor=pointer]:
+          - /url: https://www.linkedin.com/in/ra%C3%BAl-arcos-herrera-b11514175/
+          - generic [ref=e30]: LINKEDIN
+          - text: ↗
+        - link "INSTAGRAM ↗" [ref=e31] [cursor=pointer]:
+          - /url: https://www.instagram.com/raularcosherrera/
+          - generic [ref=e32]: INSTAGRAM
+          - text: ↗
+        - link "IRACING ↗" [ref=e33] [cursor=pointer]:
+          - /url: https://members.iracing.com/membersite/member/Home.do
+          - generic [ref=e34]: IRACING
+          - text: ↗
+        - link "EMAIL ME" [ref=e35] [cursor=pointer]:
+          - /url: /cdn-cgi/l/email-protection#80f2e1f5ece1f2e3eff3e8e5f2f2e5f2e1c0e7ede1e9ecaee3efed
+    - generic [ref=e38]:
+      - generic: CLICK ME ↓
+      - img "Raúl Arcos Herrera" [ref=e44] [cursor=pointer]
+      - generic [ref=e45]:
+        - generic [ref=e46]: RAÚL ARCOS HERRERA
+        - generic [ref=e47] [cursor=pointer]: ▶ RACE
+  - region [ref=e49]:
+    - generic [ref=e51]:
+      - generic [ref=e52]: 00 — RACING LAB
+      - heading "Race the circuits I built." [level=2] [ref=e55]
+      - paragraph [ref=e56]: "Cádiz City, Spa-Francorchamps, Noob GP and the Legacy circuit. Pick one: nothing starts, and no keys are captured, until you press Start."
+      - status [ref=e57]
+      - generic [ref=e58]:
+        - article [ref=e59]:
+          - generic [ref=e70]:
+            - generic [ref=e71]:
+              - heading "Cádiz City" [level=3] [ref=e72]
+              - generic [ref=e73]: Medium
+            - paragraph [ref=e74]: "Cádiz coastline: La Caleta, Genovés, Puerta de Tierra, Playa Victoria and Cortadura."
+            - paragraph [ref=e75]: TIME TO BEAT · No time yet — set the first lap
+            - button "RACE CÁDIZ CITY ▶" [ref=e76] [cursor=pointer]
+        - article [ref=e77]:
+          - generic [ref=e99]:
+            - generic [ref=e100]:
+              - heading "Spa-Francorchamps" [level=3] [ref=e101]
+              - generic [ref=e102]: Hard
+            - paragraph [ref=e103]: A simplified Spa outline, from La Source and Eau Rouge to Kemmel and Blanchimont.
+            - paragraph [ref=e104]: TIME TO BEAT · No time yet — set the first lap
+            - button "RACE SPA-FRANCORCHAMPS ▶" [ref=e105] [cursor=pointer]
+        - article [ref=e106]:
+          - generic [ref=e128]:
+            - generic [ref=e129]:
+              - heading "Noob GP" [level=3] [ref=e130]
+              - generic [ref=e131]: Easy
+            - paragraph [ref=e132]: "Long mountain grand prix: sweeping esses, a downhill double-apex and a fast final bend."
+            - paragraph [ref=e133]: TIME TO BEAT · No time yet — set the first lap
+            - button "RACE NOOB GP ▶" [ref=e134] [cursor=pointer]
+      - generic [ref=e135]:
+        - article [ref=e136]:
+          - generic [ref=e137]: LEGACY CIRCUIT
+          - heading "The original circuit" [level=3] [ref=e138]
+          - paragraph [ref=e139]: The original outline with a wider road and a fresh leaderboard. Earlier records are kept separately.
+          - button "RACE THE LEGACY CIRCUIT ▶" [ref=e140] [cursor=pointer]
+        - article [ref=e141]:
+          - generic [ref=e142]: PERSONAL GHOST
+          - heading "Race your own best lap" [level=3] [ref=e143]
+          - paragraph [ref=e144]: Record your own first valid lap and it becomes your ghost on this device. Only a faster valid lap replaces it. No reference lap by anyone else is included.
+        - article [ref=e145]:
+          - generic [ref=e146]: IRACING IDENTITY
+          - heading "RaulArcos2" [level=3] [ref=e147]
+          - paragraph [ref=e148]:
+            - generic [ref=e149]: CUSTOMER ID
+            - generic [ref=e150]: "533432"
+          - paragraph [ref=e151]: "Static identity only. Ratings and results are unavailable: iRacing API access is not connected, so no live stats are shown. The profile page may ask you to log in to iRacing."
+          - link "OPEN IRACING PROFILE ↗" [ref=e152] [cursor=pointer]:
+            - /url: https://members.iracing.com/membersite/member/CareerStats.do?custid=533432
+  - generic [ref=e153]:
+    - generic [ref=e154]: 01 — EXPERIENCE
+    - generic [ref=e157]:
+      - generic [ref=e158]: "01"
+      - generic [ref=e159]:
+        - generic [ref=e160]:
+          - generic [ref=e161]: Software Engineer
+          - generic [ref=e162]: CURRENT
+        - generic [ref=e165]: GTD — Defense & Security
+        - paragraph [ref=e166]: Multi-threaded critical systems for defense. DDS, WebSockets and serial comms to applied standards; FPGA integration over XDMA; GStreamer video pipelines; computer vision with OpenCV, YOLOv7 and PyTorch. Core contributor on BOX-AI.
+      - generic [ref=e167]: JUN 2023 — NOW
+      - generic [ref=e168]: CÁDIZ, ES
+    - generic [ref=e169]:
+      - generic [ref=e170]: "02"
+      - generic [ref=e171]:
+        - text: Software Technical Consultant
+        - generic [ref=e172]: GTD — Defense & Security · SAMINavantia
+        - paragraph [ref=e173]: "Three-month deployment to Riyadh: on-site technical development assistance, integrations and new development for the HAZEM Lite project."
+      - generic [ref=e174]: SEP — DEC 2025
+      - generic [ref=e175]: RIYADH, SA
+    - generic [ref=e176]:
+      - generic [ref=e177]: "03"
+      - generic [ref=e178]:
+        - text: Trainee — Software Engineer
+        - generic [ref=e179]: GTD — Defense & Security
+      - generic [ref=e180]: OCT 2022 — JUN 2023
+      - generic [ref=e181]: CÁDIZ, ES
+    - generic [ref=e182]:
+      - generic [ref=e183]: "04"
+      - generic [ref=e184]:
+        - text: Lead, Electronics Department
+        - generic [ref=e185]: Formula Gades — Formula Student Team
+        - paragraph [ref=e186]: CAN bus protocol and C++ telemetry software; real-time dashboard; 3D design in 3DEXPERIENCE; design and fabrication of the car's full wiring harness.
+      - generic [ref=e187]: SEP 2020 — SEP 2022
+      - generic [ref=e188]: CÁDIZ, ES
+    - generic [ref=e189]:
+      - generic [ref=e190]: EDU — BSc COMPUTER SCIENCE ENGINEERING · UNIVERSITY OF CÁDIZ · 2018–2024
+      - generic [ref=e191]: LANG — ES NATIVE · EN C1
+  - generic [ref=e192]:
+    - generic [ref=e193]: 02 — PROJECTS
+    - generic [ref=e196]:
+      - article [ref=e197]:
+        - generic [ref=e198]:
+          - img "iRCopilot logo" [ref=e199]
+          - 'img "iRCopilot desktop interface: session, push-to-talk and engineer conversation" [ref=e200]'
+        - generic [ref=e201]:
+          - generic [ref=e202]:
+            - generic [ref=e203]: P1
+            - generic [ref=e204]: 2026 — NOW
+          - heading "iRCopilot" [level=3] [ref=e205]
+          - paragraph [ref=e206]: A voice race engineer for iRacing. You talk to it during a session and it answers in real time, in several languages. It's a paid desktop app; I built the app, the backend, payments and the website.
+          - generic [ref=e207]:
+            - generic [ref=e208]: C#
+            - generic [ref=e209]: PYTHON
+            - generic [ref=e210]: REALTIME LLM
+          - link "IRCOPILOT.COM ↗" [ref=e212] [cursor=pointer]:
+            - /url: https://ircopilot.com
+      - article [ref=e213]:
+        - generic "Four working overlays with simulated telemetry" [ref=e214]:
+          - generic [ref=e215]:
+            - generic [ref=e216]: Delta
+            - img "Delta demo preview"
+          - generic [ref=e217]:
+            - generic [ref=e218]: Input Telemetry
+            - img "Input Telemetry demo preview"
+          - generic [ref=e219]:
+            - generic [ref=e220]: Relative
+            - img "Relative demo preview"
+          - generic [ref=e221]:
+            - generic [ref=e222]: Radar
+            - img "Radar demo preview"
+        - generic [ref=e223]:
+          - generic [ref=e224]: Simulated telemetry, not a live race
+          - button "Pause demos" [pressed] [ref=e225] [cursor=pointer]
+        - generic [ref=e226]:
+          - generic [ref=e227]:
+            - generic [ref=e228]: P2
+            - generic [ref=e229]: 2024 — NOW
+          - heading "iRacing Overlays" [level=3] [ref=e230]
+          - paragraph [ref=e231]: Free, open-source Python app that streams live iRacing data into 14 overlays, on top of the game or as OBS browser sources. The overlays page runs every one of them live in your browser.
+          - generic [ref=e232]:
+            - generic [ref=e233]: PYTHON
+            - generic [ref=e234]: WEBSOCKETS
+            - generic [ref=e235]: OBS
+          - generic [ref=e236]:
+            - link "DOWNLOAD & LIVE DEMOS →" [ref=e237] [cursor=pointer]:
+              - /url: overlays/
+            - link "SOURCE ON GITHUB ↗" [ref=e239] [cursor=pointer]:
+              - /url: https://github.com/RaulArcos/rah-iracing-overlay
+      - article [ref=e241]:
+        - generic "Formula Gades live telemetry recording from the project README" [ref=e242]
+        - generic [ref=e243]:
+          - generic [ref=e244]:
+            - generic [ref=e245]: P3
+            - generic [ref=e246]: FORMULA GADES
+          - heading "Live FS Telemetry" [level=3] [ref=e247]
+          - link "Project source ↗" [ref=e248] [cursor=pointer]:
+            - /url: https://github.com/RaulArcos/G24-Telemetry-Software
+          - paragraph [ref=e249]: "Formula Gades' first live telemetry and datalogging system: CAN reads from the ECU, an ESP32 pushing MQTT packets over LTE, visualised in a Node-RED web service."
+          - generic [ref=e250]:
+            - generic [ref=e251]: C++
+            - generic [ref=e252]: ESP32
+            - generic [ref=e253]: CAN BUS
+            - generic [ref=e254]: MQTT
+            - generic [ref=e255]: NODE-RED
+      - article [ref=e256]:
+        - img "The autonomous robot from the final degree project" [ref=e257]
+        - generic [ref=e258]:
+          - generic [ref=e259]:
+            - generic [ref=e260]: P4
+            - generic [ref=e261]: "2024"
+          - heading "Autonomous Robot" [level=3] [ref=e262]
+          - link "Project source ↗" [ref=e263] [cursor=pointer]:
+            - /url: https://github.com/RaulArcos/TFG-differential-drive-robot
+          - paragraph [ref=e264]: "Autonomous differential-drive robot on ROS: LIDAR mapping and navigation, YOLOv7 and OpenCV to detect and interact with people, and a web interface for monitoring it. My final degree project."
+          - generic [ref=e265]:
+            - generic [ref=e266]: ROS
+            - generic [ref=e267]: C++
+            - generic [ref=e268]: LIDAR
+            - generic [ref=e269]: YOLOV7
+            - generic [ref=e270]: OPENCV
+  - generic [ref=e272]:
+    - generic [ref=e273]: 03 — TIMELINE
+    - paragraph [ref=e276]: "Photos from the events behind the CV: Formula Student with Formula Gades from 2018, graduating from the University of Cádiz, and three months in Riyadh."
+    - list [ref=e277]:
+      - listitem [ref=e278]:
+        - generic [ref=e279]: SEP — DEC 2025
+        - generic [ref=e280]:
+          - heading "Riyadh, Saudi Arabia" [level=3] [ref=e281]
+          - paragraph [ref=e282]: Three months on site at SAMINavantia, working on the HAZEM Lite project for GTD.
+          - generic:
+            - img "Riyadh, 2025"
+            - img "Riyadh, 2025"
+      - listitem [ref=e283]:
+        - generic [ref=e284]: "2024"
+        - generic [ref=e285]:
+          - heading "Graduation, University of Cádiz" [level=3] [ref=e286]
+          - paragraph [ref=e287]: Finished the BSc in Computer Science Engineering. My final project was the autonomous ROS robot listed under Projects.
+          - generic:
+            - img "Graduation day"
+      - listitem [ref=e288]:
+        - generic [ref=e289]: "2024"
+        - generic [ref=e290]:
+          - heading "Formula Student Spain" [level=3] [ref=e291]
+          - paragraph [ref=e292]: Formula Gades at Formula Student Spain, one of the team's last events.
+          - generic:
+            - img "Formula Student Spain 2024"
+            - img "Formula Student Spain 2024"
+      - listitem [ref=e293]:
+        - generic [ref=e294]: AUG 2022
+        - generic [ref=e295]:
+          - heading "FS Germany & FS Spain" [level=3] [ref=e296]
+          - paragraph [ref=e297]: Hockenheimring for Formula Student Germany, then Formula Student Spain. My last season leading the team's electronics department.
+          - generic:
+            - img "Formula Student Germany 2022"
+            - img "Formula Student Spain 2022"
+      - listitem [ref=e298]:
+        - generic [ref=e299]: "2021"
+        - generic [ref=e300]:
+          - heading "FS Czech Republic & FS Spain" [level=3] [ref=e301]
+          - paragraph [ref=e302]: Brno for Formula Student Czech Republic, then Formula Student Spain. First international season with Formula Gades.
+          - generic:
+            - img "Formula Student Czech Republic 2021"
+            - img "Formula Student Spain 2021"
+      - listitem [ref=e303]:
+        - generic [ref=e304]: "2018"
+        - generic [ref=e305]:
+          - heading "Joining Formula Gades" [level=3] [ref=e306]
+          - paragraph [ref=e307]: Joined Formula Gades, the Formula Student team at the University of Cádiz.
+          - generic:
+            - img "Formula Gades, 2018"
+  - generic [ref=e308]:
+    - generic [ref=e309]: 04 — CONTACT
+    - heading "Write to me." [level=2] [ref=e310]
+    - paragraph [ref=e311]: Email is the quickest way to reach me. I'm also on LinkedIn and GitHub.
+    - generic [ref=e312]:
+      - link "EMAIL ME" [ref=e313] [cursor=pointer]:
+        - /url: /cdn-cgi/l/email-protection#196b786c75786b7a766a717c6b6b7c6b78597e74787075377a7674
+      - link "GITHUB ↗" [ref=e315] [cursor=pointer]:
+        - /url: https://github.com/RaulArcos
+      - link "LINKEDIN ↗" [ref=e316] [cursor=pointer]:
+        - /url: https://www.linkedin.com/in/ra%C3%BAl-arcos-herrera-b11514175/
+      - link "INSTAGRAM ↗" [ref=e317] [cursor=pointer]:
+        - /url: https://www.instagram.com/raularcosherrera/
+      - link "IRACING ↗" [ref=e318] [cursor=pointer]:
+        - /url: https://members.iracing.com/membersite/member/Home.do
+    - generic [ref=e319]:
+      - generic [ref=e320]: © 2026 RAÚL ARCOS HERRERA — CÁDIZ, ES
+      - generic [ref=e321]: RAH

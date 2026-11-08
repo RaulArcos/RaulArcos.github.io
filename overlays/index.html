@@ -11,8 +11,8 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0B0B0C">
 <link rel="stylesheet" href="demo/assets/common/css/rah-fonts.css">
-<link rel="stylesheet" href="page.css?v=1">
-<script src="page.js?v=1" defer></script>
+<link rel="stylesheet" href="page.css?v=20261108">
+<script src="page.js?v=20261108" defer></script>
 </head>
 <body>
 <div id="progress" aria-hidden="true"></div>
@@ -48,17 +48,14 @@
     </div>
     <div class="hero__stage reveal" style="--d:140ms">
       <div class="frame">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br-"></span>
         <div class="frame__clip">
           <div class="stage stage--hero" data-overlay="delta" data-hero></div>
-          <span class="scan" aria-hidden="true"></span>
         </div>
       </div>
-      <div class="frame__caption mono"><span data-i18n="hero.caption">DELTA · LIVE IN YOUR BROWSER</span><span class="red">● LIVE</span></div>
+      <div class="frame__caption mono"><span data-i18n="hero.caption">Delta demo · simulated telemetry</span></div>
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
 
   <section id="overlays" class="section">
     <div class="section__label"><span data-i18n="ov.title">01 — THE OVERLAYS</span><i></i><span class="dim" id="count">14</span></div>
@@ -104,8 +101,8 @@
       <details class="reveal"><summary data-i18n="faq.1.q">Is it really free?</summary><p data-i18n="faq.1.a">Yes. No account, no subscription, no ads. The code is on GitHub if you want to check it or change something.</p></details>
       <details class="reveal"><summary data-i18n="faq.2.q">Windows says it "protected my PC"</summary><p data-i18n="faq.2.a">The app isn't code-signed (those certificates cost money every year), so SmartScreen can complain the first time you open it. Click "More info" and then "Run anyway".</p></details>
       <details class="reveal"><summary data-i18n="faq.3.q">Does it touch iRacing or my account?</summary><p data-i18n="faq.3.a">No. It only reads the telemetry iRacing already shares with apps on your PC. It never sends anything to the sim, and the overlays are served from your own computer.</p></details>
-      <details class="reveal"><summary data-i18n="faq.4.q">My iRating doesn't show in AI races</summary><p data-i18n="faq.4.a">iRacing doesn't share it in AI sessions. Once you've done an online session with the app open, it remembers your last iRating and licence and shows those instead.</p></details>
-      <details class="reveal"><summary data-i18n="faq.5.q">Will it hurt my FPS?</summary><p data-i18n="faq.5.a">They're small web pages updating about 30 times a second, so the impact is tiny. If you're tight on performance, only switch on the ones you actually look at.</p></details>
+      <details class="reveal"><summary data-i18n="faq.4.q">My iRating doesn't show in AI races</summary><p data-i18n="faq.4.a">iRacing doesn't provide your real licence or iRating in AI sessions. Unavailable values stay blank rather than showing a simulated rating as your own.</p></details>
+      <details class="reveal"><summary data-i18n="faq.5.q">Will it hurt my FPS?</summary><p data-i18n="faq.5.a">The cost depends on your PC and the overlays you run. Start with the ones you need and compare frame times in your own setup.</p></details>
       <details class="reveal"><summary data-i18n="faq.6.q">Something's broken or I have an idea</summary><p data-i18n="faq.6.a">Open an issue on GitHub or tell me on Twitch. I race with these myself, so there's a good chance I'll want it too.</p></details>
     </div>
   </section>
@@ -126,7 +123,7 @@
   </nav>
 </footer>
 
-<dialog id="viewer" class="viewer">
+<dialog id="viewer" class="viewer" aria-labelledby="viewer-title" aria-describedby="viewer-desc">
   <div class="viewer__head">
     <div><div class="kicker" id="viewer-kicker">01 / 14</div><h3 id="viewer-title">Overlay</h3></div>
     <button type="button" class="viewer__close" id="viewer-close" aria-label="Close">✕</button>

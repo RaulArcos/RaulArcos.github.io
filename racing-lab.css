@@ -110,10 +110,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rlDash { to { stroke-dashoffset: -28; } }
-  @keyframes rlPulse { 0%, 100% { box-shadow: 4px 4px 0 rgba(237, 237, 234, 0.18); } 50% { box-shadow: 4px 4px 0 rgba(226, 72, 61, 0.7); } }
-  .rl-line { animation: rlDash 2.6s linear infinite; }
-  .rl-hero-cta { animation: rlPulse 2.4s ease-in-out infinite; }
-  .rl-card { transition: transform 0.2s, border-color 0.2s; }
+    .rl-line { animation: rlDash 2.6s linear infinite; }
+    .rl-card { transition: transform 0.2s, border-color 0.2s; }
   .rl-card:hover { transform: translateY(-3px); border-color: rgba(226, 72, 61, 0.6); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -138,7 +136,19 @@
 .rl-target { color: #EDEDEA; font: 12px 'IBM Plex Mono', monospace; line-height: 1.6; min-height: 38px; }
 
 /* Game rules are external to React and apply equally to photo and Lab entry points. */
-#rr-board-toggle { display: none; }
+#rr-board-toggle {
+  display: block; position: absolute; z-index: 3; top: 8px; right: 8px;
+  min-height: 36px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.22);
+  background: #151517; color: #EDEDEA; font: 10px 'IBM Plex Mono', monospace;
+  cursor: pointer;
+}
+.rr-color-label { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 10px; color: #9A9A95; font: 10px 'IBM Plex Mono', monospace; letter-spacing: .1em; }
+#rr-color { width: 44px; height: 32px; padding: 2px; border: 1px solid rgba(255,255,255,.22); background: transparent; cursor: pointer; }
+#rah-race-ov[data-playing="true"] #rr-game { display: grid !important; grid-template-columns: minmax(0, 1fr); }
+#rah-race-ov[data-board-open="true"] #rr-game { grid-template-columns: minmax(0, 1fr) minmax(150px, 220px); }
+#rr-canvas { position: relative !important; inset: auto !important; grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; }
+#rr-lb1 { display: none; }
+#rah-race-ov[data-board-open="true"] #rr-lb1 { display: block; position: relative !important; inset: auto !important; grid-column: 2; grid-row: 1; max-width: none !important; max-height: 100% !important; overflow: auto !important; }
 @media (max-width: 1000px), (pointer: coarse) {
   .rah-nav a, #rah-lang, #hero a, #contact a {
     display: inline-flex; align-items: center; justify-content: center;
@@ -174,6 +184,7 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   #rah-race-ov[data-touch="true"] #rr-game { grid-template-rows: 56px minmax(0, 1fr) 88px; }
+  #rah-race-ov[data-board-open="true"] #rr-game { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr) minmax(80px, 24%) 88px; }
   #rr-canvas { position: relative !important; inset: auto !important; grid-column: 1; grid-row: 2; min-height: 0; min-width: 0; touch-action: none; }
   #rr-hud {
     position: relative !important; top: auto !important; left: auto !important; transform: none !important;
@@ -190,7 +201,7 @@
   }
   #rr-board-toggle {
     display: block; position: absolute; z-index: 3; top: calc(env(safe-area-inset-top) + 64px);
-    left: calc(env(safe-area-inset-left) + 132px); padding: 8px 12px;
+    left: calc(env(safe-area-inset-left) + 132px); right: auto; padding: 8px 12px;
     border: 1px solid #555; background: #151517; color: #EDEDEA; font: 11px 'IBM Plex Mono', monospace;
   }
   #rr-lb1 {
@@ -200,6 +211,8 @@
     color: #B4B4AF !important; font-size: 11px !important; background: #151517 !important;
   }
   #rah-race-ov[data-board-open="true"] #rr-lb1 { display: block; }
+  #rah-race-ov[data-board-open="true"] #rr-lb1 { grid-column: 1; grid-row: 3; max-height: 100% !important; }
+  #rah-race-ov[data-board-open="true"] #rr-tch { grid-row: 4; }
   #rr-tch { position: relative !important; inset: auto !important; grid-column: 1; grid-row: 3; }
   #rah-race-ov[data-touch="true"] #rr-tch {
     --rr-button: clamp(44px, calc((100% - 32px) / 4), 68px);

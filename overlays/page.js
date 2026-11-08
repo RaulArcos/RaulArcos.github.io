@@ -58,7 +58,7 @@
       'hero.kicker': 'FREE · OPEN SOURCE · WINDOWS',
       'hero.lead': "I made these because I wanted overlays that looked good on stream without paying a subscription or making an account. They're free, open source and run on your own PC: open the app, switch on the ones you want, and they sit on top of the game or go straight into OBS.",
       'hero.release': 'LATEST RELEASE ON GITHUB',
-      'hero.caption': 'DELTA · LIVE IN YOUR BROWSER',
+      'hero.caption': 'DELTA DEMO · SIMULATED TELEMETRY',
       'ov.title': '01 — THE OVERLAYS',
       'ov.intro': "Everything below is running live in your browser with a made-up race. It's exactly what you get in the app, just without iRacing behind it. Click any of them to see it bigger.",
       'ov.expand': 'VIEW LARGER',
@@ -74,8 +74,8 @@
       'faq.1.q': 'Is it really free?', 'faq.1.a': 'Yes. No account, no subscription, no ads. The code is on GitHub if you want to check it or change something.',
       'faq.2.q': 'Windows says it "protected my PC"', 'faq.2.a': 'The app isn\'t code-signed (those certificates cost money every year), so SmartScreen can complain the first time you open it. Click "More info" and then "Run anyway".',
       'faq.3.q': 'Does it touch iRacing or my account?', 'faq.3.a': 'No. It only reads the telemetry iRacing already shares with apps on your PC. It never sends anything to the sim, and the overlays are served from your own computer.',
-      'faq.4.q': "My iRating doesn't show in AI races", 'faq.4.a': "iRacing doesn't share it in AI sessions. Once you've done an online session with the app open, it remembers your last iRating and licence and shows those instead.",
-      'faq.5.q': 'Will it hurt my FPS?', 'faq.5.a': "They're small web pages updating about 30 times a second, so the impact is tiny. If you're tight on performance, only switch on the ones you actually look at.",
+      'faq.4.q': "My iRating doesn't show in AI races", 'faq.4.a': "iRacing doesn't provide your real licence or iRating in AI sessions. Unavailable values stay blank rather than showing a simulated rating as your own.",
+      'faq.5.q': 'Will it hurt my FPS?', 'faq.5.a': "The cost depends on your PC and the overlays you run. Start with the ones you need and compare frame times in your own setup.",
       'faq.6.q': "Something's broken or I have an idea", 'faq.6.a': "Open an issue on GitHub or tell me on Twitch. I race with these myself, so there's a good chance I'll want it too.",
       'final.title': 'See you on track.',
       'foot.made': 'MADE IN CÁDIZ BY RAÚL ARCOS', 'foot.coffee': 'BUY ME A COFFEE',
@@ -87,7 +87,7 @@
       'hero.kicker': 'GRATIS · CÓDIGO ABIERTO · WINDOWS',
       'hero.lead': 'Los hice porque quería overlays que quedaran bien en directo sin pagar una suscripción ni hacerme una cuenta. Son gratis, de código abierto y funcionan en tu propio PC: abres la app, activas los que quieras y se colocan encima del juego o van directos a OBS.',
       'hero.release': 'ÚLTIMA VERSIÓN EN GITHUB',
-      'hero.caption': 'DELTA · EN DIRECTO EN TU NAVEGADOR',
+      'hero.caption': 'DEMO DELTA · TELEMETRÍA SIMULADA',
       'ov.title': '01 — LOS OVERLAYS',
       'ov.intro': 'Todo lo de abajo se está ejecutando en directo en tu navegador con una carrera inventada. Es exactamente lo que tienes en la app, solo que sin iRacing detrás. Pulsa cualquiera para verlo más grande.',
       'ov.expand': 'VER MÁS GRANDE',
@@ -103,8 +103,8 @@
       'faq.1.q': '¿De verdad es gratis?', 'faq.1.a': 'Sí. Sin cuenta, sin suscripción y sin anuncios. El código está en GitHub por si quieres revisarlo o cambiar algo.',
       'faq.2.q': 'Windows dice que "ha protegido mi PC"', 'faq.2.a': 'La app no está firmada (esos certificados cuestan dinero cada año), así que SmartScreen puede quejarse la primera vez que la abres. Pulsa "Más información" y luego "Ejecutar de todas formas".',
       'faq.3.q': '¿Toca iRacing o mi cuenta?', 'faq.3.a': 'No. Solo lee la telemetría que iRacing ya comparte con las apps de tu PC. Nunca envía nada al simulador y los overlays se sirven desde tu propio ordenador.',
-      'faq.4.q': 'Mi iRating no sale en carreras contra la IA', 'faq.4.a': 'iRacing no lo comparte en las sesiones con IA. En cuanto hagas una sesión online con la app abierta, se acuerda de tu último iRating y licencia y te enseña esos.',
-      'faq.5.q': '¿Me va a bajar los FPS?', 'faq.5.a': 'Son páginas web pequeñas que se actualizan unas 30 veces por segundo, así que el impacto es mínimo. Si vas justo de rendimiento, activa solo los que de verdad miras.',
+      'faq.4.q': 'Mi iRating no sale en carreras contra la IA', 'faq.4.a': 'iRacing no proporciona tu licencia ni tu iRating reales en sesiones con IA. Los valores no disponibles se dejan vacíos, sin presentarte un rating simulado como si fuera tuyo.',
+      'faq.5.q': '¿Me va a bajar los FPS?', 'faq.5.a': 'Depende del PC y de los overlays que uses. Empieza por los que necesites y compara los tiempos de fotograma en tu equipo.',
       'faq.6.q': 'Algo no funciona o tengo una idea', 'faq.6.a': 'Abre un issue en GitHub o dímelo en Twitch. Yo también corro con ellos, así que es bastante probable que me interese.',
       'final.title': 'Nos vemos en pista.',
       'foot.made': 'HECHO EN CÁDIZ POR RAÚL ARCOS', 'foot.coffee': 'INVÍTAME A UN CAFÉ',
@@ -115,7 +115,8 @@
   let lang = 'en';
   let theme = 'original';
   let release = null;
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reduceMotion = motion.matches;
   const $ = id => document.getElementById(id);
 
   function stored(key, fallback) {
@@ -159,7 +160,7 @@
 
   function goLive(stage) {
     const o = stage._overlay;
-    if (!o || stage._frame || reduceMotion) return;
+    if (!o || stage._frame || reduceMotion || document.hidden) return;
     const frame = document.createElement('iframe');
     frame.className = 'stage__frame';
     frame.title = o.name + ' demo';
@@ -186,7 +187,10 @@
     ? new ResizeObserver(entries => entries.forEach(e => fit(e.target))) : null;
   // Only demos near the viewport run; the rest show their PNG.
   const watcher = typeof IntersectionObserver === 'function'
-    ? new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting ? goLive(e.target) : stopLive(e.target)),
+    ? new IntersectionObserver(entries => entries.forEach(e => {
+      e.target._near = e.isIntersecting;
+      if (e.isIntersecting) goLive(e.target); else stopLive(e.target);
+    }),
       {rootMargin: '150px 0px'}) : null;
 
   function watch(stage) {
@@ -258,12 +262,11 @@
     mountStage(stage, o);
     if (resizer) resizer.observe(stage);
     stage._frame = null;
-    const live = () => { reduceMotion ? null : goLiveForced(stage); };
-    requestAnimationFrame(live);
+    requestAnimationFrame(() => goLiveForced(stage));
   }
   function goLiveForced(stage) {
     const o = stage._overlay;
-    if (!o || stage._frame) return;
+    if (!o || stage._frame || document.hidden) return;
     // The viewer always plays, even with reduced motion: the user asked for it.
     const frame = document.createElement('iframe');
     frame.className = 'stage__frame';
@@ -336,30 +339,6 @@
   }
 
   /* ---------- Small page effects ---------- */
-  function reveals() {
-    const items = document.querySelectorAll('.reveal');
-    if (reduceMotion || typeof IntersectionObserver !== 'function') {
-      items.forEach(el => el.classList.add('in'));
-      return;
-    }
-    const io = new IntersectionObserver(entries => entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), {threshold: .12});
-    items.forEach(el => io.observe(el));
-  }
-  function marquee() {
-    const track = $('marquee');
-    for (let copy = 0; copy < 2; copy++) {
-      const run = document.createElement('span');
-      OVERLAYS.forEach(o => {
-        run.appendChild(document.createTextNode(o.name.toUpperCase()));
-        const sep = document.createElement('b');
-        sep.textContent = '//';
-        run.appendChild(sep);
-      });
-      track.appendChild(run);
-    }
-  }
   function progress() {
     const bar = $('progress');
     const update = () => {
@@ -384,11 +363,23 @@
     const hero = document.querySelector('[data-hero]');
     mountStage(hero, OVERLAYS.find(o => o.id === 'delta'));
     watch(hero);
-    marquee();
     themeSwitch();
     progress();
     applyLang(stored('rah-lang', (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'));
-    reveals();
+    document.addEventListener('visibilitychange', () => {
+      document.querySelectorAll('.stage').forEach(stage => {
+        if (document.hidden) stopLive(stage);
+        else if (stage.id === 'viewer-stage' && $('viewer').open) goLiveForced(stage);
+        else if (stage._near) goLive(stage);
+      });
+    });
+    motion.addEventListener('change', event => {
+      reduceMotion = event.matches;
+      document.querySelectorAll('.stage').forEach(stage => {
+        if (reduceMotion) stopLive(stage);
+        else if (stage._near) goLive(stage);
+      });
+    });
     $('lang').addEventListener('click', () => applyLang(lang === 'en' ? 'es' : 'en'));
     $('viewer-close').addEventListener('click', closeViewer);
     $('viewer').addEventListener('close', () => stopLive($('viewer-stage')));

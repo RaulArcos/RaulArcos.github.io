@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Raúl Arcos Herrera — Software Engineer</title>
+<meta name="description" content="Raúl Arcos Herrera, software engineer in Cádiz: C++ and Python for defense systems at GTD, sim-racing software (iRCopilot, iRacing overlays) and a racing game you can play on this page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="./racing-lab.css?v=20261024-phone-ready">
+<link rel="stylesheet" href="./racing-lab.css?v=20261108-deslop">
+<link rel="stylesheet" href="./portfolio-media.css?v=20261108">
+<script src="./portfolio-media.js?v=20261108" defer></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -16,18 +20,9 @@
     html, body { margin: 0; padding: 0; background: #0B0B0C; }
     html { scroll-behavior: smooth; }
     ::selection { background: #E2483D; color: #0B0B0C; }
-    @keyframes rahFadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes rahBlink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.12; } }
-    @keyframes rahMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    @keyframes rahScan { from { transform: translateY(-140px); } to { transform: translateY(720px); } }
-    @keyframes rahGlow {
-      0%, 100% { box-shadow: 0 0 0 rgba(226,72,61,0); border-color: rgba(255,255,255,0.18); }
-      50% { box-shadow: 0 0 32px 6px rgba(226,72,61,0.6); border-color: rgba(226,72,61,0.8); }
-    }
-    .rah-photo-glow { animation: rahGlow 1.8s ease-in-out infinite; }
-    @keyframes rahClickBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.05); } }
+    .rah-photo-glow { border-color: rgba(226,72,61,0.8) !important; }
     #rah-clickme { position: absolute; top: -13px; right: 20px; background: #E2483D; color: #0B0B0C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; padding: 6px 13px; white-space: nowrap; opacity: 0; transform: translateY(6px) scale(0.9); transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none; z-index: 3; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
-    #rah-clickme.rah-clickme-show { opacity: 1 !important; animation: rahClickBounce 1.4s ease-in-out infinite; }
+    #rah-clickme.rah-clickme-show { opacity: 1 !important; transform: none; }
     .rah-social-icon { width: 15px; height: 15px; display: inline-block; vertical-align: middle; margin-right: 8px; opacity: 0.9; }
 
     /* ── Mobile layout — desktop is untouched below 761px this only kicks in ── */
@@ -48,8 +43,8 @@
 
       .rah-proj-grid { grid-template-columns: 1fr !important; }
 
-      .rah-tl-line, .rah-tl-dot, .rah-tl-year-bg { display: none !important; }
-      .rah-tl-row { grid-template-columns: 1fr !important; margin-bottom: 32px !important; }
+      .rah-tl-row { grid-template-columns: 1fr !important; row-gap: 8px; }
+      .rah-tl-photos img { height: auto !important; }
 
       #contact h2 { font-size: clamp(48px, 15vw, 100px) !important; }
     }
@@ -63,7 +58,7 @@
   <header id="site-header" data-screen-label="Header" style="position: sticky; top: 0; z-index: 90; display: flex; align-items: center; justify-content: space-between; padding: 14px 40px; background: rgba(11,11,12,0.82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,0.09); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em;">
     <div style="display: flex; align-items: center; gap: 14px;">
       <span style="color: #E2483D; font-weight: 500;">RAH</span>
-      <span style="color: #5B5B58;" data-i18n="nav.portfolio">PORTFOLIO</span>
+      <span style="color: #8E8E89;" data-i18n="nav.portfolio">PORTFOLIO</span>
     </div>
     <nav class="rah-nav" style="display: flex; align-items: center; gap: 28px;">
       <a href="#racing-lab" data-i18n="nav.racing" style="color: #E2483D; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">RACING LAB</a>
@@ -74,31 +69,17 @@
       <a href="#contact" data-i18n="nav.contact" style="color: #9A9A95; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">CONTACT</a>
     </nav>
     <div style="display: flex; align-items: center; gap: 16px;">
-      <span id="rah-clock" style="color: #9A9A95;">--:--:--</span>
-      <span style="display: inline-flex; align-items: center; gap: 7px; color: #E2483D;">
-        <span style="width: 7px; height: 7px; border-radius: 50%; background: #E2483D; animation: rahBlink 1.6s steps(1) infinite;"></span>
-        LIVE
-      </span>
-      <button id="rah-lang" style="background: none; border: 1px solid rgba(255,255,255,0.22); color: #9A9A95; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; padding: 4px 10px; cursor: pointer; transition: color 0.2s, border-color 0.2s;" style-hover="color: #EDEDEA; border-color: rgba(255,255,255,0.5);">EN / ES</button>
+      <button id="rah-lang" type="button" aria-label="Switch language / Cambiar idioma" style="background: none; border: 1px solid rgba(255,255,255,0.22); color: #9A9A95; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; padding: 4px 10px; cursor: pointer; transition: color 0.2s, border-color 0.2s;" style-hover="color: #EDEDEA; border-color: rgba(255,255,255,0.5);">EN / ES</button>
     </div>
   </header>
 
   <section id="hero" data-screen-label="Hero" style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 64px; align-items: center; padding: 88px 64px 72px; max-width: 1440px; margin: 0 auto; box-sizing: border-box;">
     <div>
-      <div data-rh style="transition: border-color 0.3s, background 0.3s; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #E2483D; margin-bottom: 26px;">
-        SESSION T+ <span id="rah-session">0:00.000</span>
-      </div>
       <h1 data-rh data-rh-delay="80" style="transition: border-color 0.3s, background 0.3s; font-family: Antonio, sans-serif; font-weight: 700; font-size: clamp(68px, 9.5vw, 142px); line-height: 0.94; margin: 0; text-transform: uppercase; letter-spacing: 0.005em;">
         <span style="display: block; color: #EDEDEA;">Raúl Arcos</span>
         <span style="display: block; color: #E2483D;">Herrera</span>
       </h1>
-      <p data-rh data-rh-delay="160" data-i18n="hero.bio" style="transition: border-color 0.3s, background 0.3s; font-size: 17px; line-height: 1.65; color: #B4B4AF; max-width: 54ch; margin: 30px 0 0; text-wrap: pretty;">
-        Software engineer at GTD — Defense &amp; Security, building multi-threaded, mission-critical systems in C++ and Python: computer vision, FPGA pipelines and real-time comms. Off the clock, I build racing software.
-      </p>
-      <div data-rh data-rh-delay="240" style="transition: border-color 0.3s, background 0.3s; display: grid; gap: 9px; margin-top: 34px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.1em; color: #76766F;">
-        <div data-i18n="hero.base">BASE — CÁDIZ, SPAIN · 36.53°N 6.29°W</div>
-        <div data-i18n="hero.now">NOW — SOFTWARE ENGINEER @ GTD · SIDE PROJECT: IRCOPILOT.COM</div>
-      </div>
+      <p data-rh data-rh-delay="160" data-i18n="hero.bio" style="transition: border-color 0.3s, background 0.3s; font-size: 17px; line-height: 1.65; color: #B4B4AF; max-width: 54ch; margin: 30px 0 0; text-wrap: pretty;">Software engineer at GTD — Defense &amp; Security in Cádiz. I write C++ and Python for defense systems: computer vision, FPGA integration and real-time communications. In my spare time I build sim-racing software, including the racing game on this page.</p>
       <div style="margin-top: 32px;">
         <a href="#racing-lab" class="rl-hero-cta" data-i18n="hero.racing">▶ RACE ON THIS SITE — RACING LAB</a>
       </div>
@@ -107,7 +88,7 @@
         <a href="https://www.linkedin.com/in/ra%C3%BAl-arcos-herrera-b11514175/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; color: #EDEDEA; text-decoration: none; border: 1px solid rgba(255,255,255,0.22); padding: 10px 18px; transition: background 0.25s, color 0.25s;" style-hover="background: #EDEDEA; color: #0B0B0C;"><img src="assets/icon-linkedin.svg" class="rah-social-icon" alt="" style="filter: none;"><span data-i18n-social="linkedin">LINKEDIN</span> ↗</a>
         <a href="https://www.instagram.com/raularcosherrera/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; color: #EDEDEA; text-decoration: none; border: 1px solid rgba(255,255,255,0.22); padding: 10px 18px; transition: background 0.25s, color 0.25s;" style-hover="background: #EDEDEA; color: #0B0B0C;"><img src="assets/icon-instagram.svg" class="rah-social-icon" alt="" style="filter: none;"><span data-i18n-social="instagram">INSTAGRAM</span> ↗</a>
         <a href="https://members.iracing.com/membersite/member/Home.do" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; color: #EDEDEA; text-decoration: none; border: 1px solid rgba(255,255,255,0.22); padding: 10px 18px; transition: background 0.25s, color 0.25s;" style-hover="background: #EDEDEA; color: #0B0B0C;"><img src="assets/icon-iracing.svg" class="rah-social-icon" alt="" style="filter: none;"><span data-i18n-social="iracing">IRACING</span> ↗</a>
-        <a href="/cdn-cgi/l/email-protection#80f2e1f5ece1f2e3eff3e8e5f2f2e5f2e1c0e7ede1e9ecaee3efed" style="display: inline-flex; align-items: center; color: #0B0B0C; background: #E2483D; text-decoration: none; border: 1px solid #E2483D; padding: 10px 18px; transition: filter 0.25s;" style-hover="filter: brightness(1.15);"><span data-i18n="hero.email">EMAIL ME</span></a>
+        <a href="mailto:raularcosherrera@gmail.com" style="display: inline-flex; align-items: center; color: #0B0B0C; background: #E2483D; text-decoration: none; border: 1px solid #E2483D; padding: 10px 18px; transition: filter 0.25s;" style-hover="filter: brightness(1.15);"><span data-i18n="hero.email">EMAIL ME</span></a>
       </div>
     </div>
     <div class="rah-hero-photo" data-rh data-rh-delay="200" style="transition: border-color 0.3s;">
@@ -120,9 +101,8 @@
         <div style="position: relative; overflow: hidden;">
           <img src="assets/raul.png" alt="Raúl Arcos Herrera" id="rah-photo" style="display: block; width: 100%; aspect-ratio: 4 / 4.6; object-fit: cover; object-position: 55% 18%; filter: saturate(0.88) contrast(1.04); cursor: pointer;" style-hover="filter: saturate(0.95) contrast(1.06) brightness(1.1);">
           <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,12,0) 70%, rgba(11,11,12,0.55) 100%);"></div>
-          <div style="position: absolute; left: 0; right: 0; top: 0; height: 90px; pointer-events: none; background: linear-gradient(180deg, rgba(226,72,61,0) 0%, rgba(226,72,61,0.12) 50%, rgba(226,72,61,0) 100%); animation: rahScan 5.5s linear infinite;"></div>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 4px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; color: #76766F;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 4px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; color: #A3A39E;">
           <span>RAÚL ARCOS HERRERA</span>
           <span id="rah-race-label" style="color: #E2483D; font-size: 9px; letter-spacing: 0.18em; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; opacity: 0.7;" style-hover="opacity: 1;">▶ RACE</span>
         </div>
@@ -130,24 +110,16 @@
     </div>
   </section>
 
-  <div data-screen-label="Marquee" style="border-top: 1px solid rgba(255,255,255,0.09); border-bottom: 1px solid rgba(255,255,255,0.09); overflow: hidden; padding: 13px 0; white-space: nowrap;">
-    <div style="display: inline-flex; animation: rahMarquee 30s linear infinite; will-change: transform;">
-      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #76766F; padding-right: 0;">C++ <span style="color: #E2483D;">//</span> PYTHON <span style="color: #E2483D;">//</span> ROS <span style="color: #E2483D;">//</span> OPENCV <span style="color: #E2483D;">//</span> YOLO <span style="color: #E2483D;">//</span> GSTREAMER <span style="color: #E2483D;">//</span> DDS <span style="color: #E2483D;">//</span> MQTT <span style="color: #E2483D;">//</span> FPGA · XDMA <span style="color: #E2483D;">//</span> CAN BUS <span style="color: #E2483D;">//</span> AWS <span style="color: #E2483D;">//</span> NODE-RED <span style="color: #E2483D;">//</span>&nbsp;</span>
-      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #76766F; padding-right: 0;">C++ <span style="color: #E2483D;">//</span> PYTHON <span style="color: #E2483D;">//</span> ROS <span style="color: #E2483D;">//</span> OPENCV <span style="color: #E2483D;">//</span> YOLO <span style="color: #E2483D;">//</span> GSTREAMER <span style="color: #E2483D;">//</span> DDS <span style="color: #E2483D;">//</span> MQTT <span style="color: #E2483D;">//</span> FPGA · XDMA <span style="color: #E2483D;">//</span> CAN BUS <span style="color: #E2483D;">//</span> AWS <span style="color: #E2483D;">//</span> NODE-RED <span style="color: #E2483D;">//</span>&nbsp;</span>
-    </div>
-  </div>
-
   <div id="racing-lab-slot"></div>
 
   <section id="experience" data-screen-label="Experience" style="max-width: 1440px; margin: 0 auto; padding: 96px 64px 80px; box-sizing: border-box;">
     <div data-rh style="transition: border-color 0.3s, background 0.3s; display: flex; align-items: baseline; gap: 20px; margin-bottom: 44px;">
       <span data-i18n="exp.title" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #E2483D;">01 — EXPERIENCE</span>
       <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.12); align-self: center;"></div>
-      <span data-i18n="exp.sub" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; color: #5B5B58;">HISTORY</span>
     </div>
 
-    <div class="rah-exp-row rah-exp-head" style="display: grid; grid-template-columns: 64px 1fr 210px 150px; gap: 0 24px; padding: 0 0 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #5B5B58; border-bottom: 1px solid rgba(255,255,255,0.12);">
-      <span>POS</span><span data-i18n="exp.col.role">ROLE — TEAM</span><span data-i18n="exp.col.stint">STINT</span><span data-i18n="exp.col.loc" style="text-align: right;">LOCATION</span>
+    <div class="rah-exp-row rah-exp-head" style="display: grid; grid-template-columns: 64px 1fr 210px 150px; gap: 0 24px; padding: 0 0 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #8E8E89; border-bottom: 1px solid rgba(255,255,255,0.12);">
+      <span></span><span data-i18n="exp.col.role">ROLE — TEAM</span><span data-i18n="exp.col.stint">DATES</span><span data-i18n="exp.col.loc" style="text-align: right;">LOCATION</span>
     </div>
 
     <div class="rah-exp-row" data-rh style="transition: border-color 0.3s, background 0.3s; display: grid; grid-template-columns: 64px 1fr 210px 150px; gap: 0 24px; align-items: start; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.09); transition-property: opacity, transform, background; cursor: default;" style-hover="background: rgba(255,255,255,0.025);">
@@ -155,13 +127,13 @@
       <div>
         <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
           <span style="font-family: Antonio, sans-serif; font-size: 27px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.015em;" data-i18n="exp.01.role">Software Engineer</span>
-          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; color: #E2483D; border: 1px solid rgba(226,72,61,0.5); padding: 3px 8px; display: inline-flex; align-items: center; gap: 6px;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #E2483D; animation: rahBlink 1.6s steps(1) infinite;"></span><span data-i18n="exp.current">CURRENT</span></span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; color: #E2483D; border: 1px solid rgba(226,72,61,0.5); padding: 3px 8px; display: inline-flex; align-items: center; gap: 6px;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #E2483D; "></span><span data-i18n="exp.current">CURRENT</span></span>
         </div>
         <div style="font-size: 13.5px; color: #9A9A95; margin-top: 6px;">GTD — Defense &amp; Security</div>
-        <p data-i18n="exp.01.desc" style="font-size: 14px; line-height: 1.6; color: #76766F; margin: 10px 0 0; max-width: 62ch; text-wrap: pretty;">Multi-threaded critical systems for defense. DDS, WebSockets and serial comms to applied standards; FPGA integration over XDMA; GStreamer video pipelines; computer vision with OpenCV, YOLOv7 and PyTorch. Core contributor on BOX-AI.</p>
+        <p data-i18n="exp.01.desc" style="font-size: 15px; line-height: 1.6; color: #A3A39E; margin: 10px 0 0; max-width: 62ch; text-wrap: pretty;">Multi-threaded critical systems for defense. DDS, WebSockets and serial comms to applied standards; FPGA integration over XDMA; GStreamer video pipelines; computer vision with OpenCV, YOLOv7 and PyTorch. Core contributor on BOX-AI.</p>
       </div>
       <span data-i18n="exp.01.date" class="rah-exp-date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #B4B4AF; padding-top: 8px;">JUN 2023 — NOW</span>
-      <span class="rah-exp-loc" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #76766F; text-align: right; padding-top: 8px;">CÁDIZ, ES</span>
+      <span class="rah-exp-loc" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #A3A39E; text-align: right; padding-top: 8px;">CÁDIZ, ES</span>
     </div>
 
     <div class="rah-exp-row" data-rh data-rh-delay="60" style="transition: border-color 0.3s, background 0.3s; display: grid; grid-template-columns: 64px 1fr 210px 150px; gap: 0 24px; align-items: start; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.09); transition-property: opacity, transform, background; cursor: default;" style-hover="background: rgba(255,255,255,0.025);">
@@ -169,10 +141,10 @@
       <div>
         <span style="font-family: Antonio, sans-serif; font-size: 27px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.015em;" data-i18n="exp.02.role">Software Technical Consultant</span>
         <div style="font-size: 13.5px; color: #9A9A95; margin-top: 6px;">GTD — Defense &amp; Security · SAMINavantia</div>
-        <p data-i18n="exp.02.desc" style="font-size: 14px; line-height: 1.6; color: #76766F; margin: 10px 0 0; max-width: 62ch; text-wrap: pretty;">Three-month deployment to Riyadh: on-site technical development assistance, integrations and new development for the HAZEM Lite project.</p>
+        <p data-i18n="exp.02.desc" style="font-size: 15px; line-height: 1.6; color: #A3A39E; margin: 10px 0 0; max-width: 62ch; text-wrap: pretty;">Three-month deployment to Riyadh: on-site technical development assistance, integrations and new development for the HAZEM Lite project.</p>
       </div>
       <span data-i18n="exp.02.date" class="rah-exp-date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #B4B4AF; padding-top: 8px;">SEP — DEC 2025</span>
-      <span class="rah-exp-loc" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #76766F; text-align: right; padding-top: 8px;">RIYADH, SA</span>
+      <span class="rah-exp-loc" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #A3A39E; text-align: right; padding-top: 8px;">RIYADH, SA</span>
     </div>
 
     <div class="rah-exp-row" data-rh data-rh-delay="120" style="transition: border-color 0.3s, background 0.3s; display: grid; grid-template-columns: 64px 1fr 210px 150px; gap: 0 24px; align-items: start; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.09); transition-property: opacity, transform, background; cursor: default;" style-hover="background: rgba(255,255,255,0.025);">
@@ -182,7 +154,7 @@
         <div style="font-size: 13.5px; color: #9A9A95; margin-top: 6px;">GTD — Defense &amp; Security</div>
       </div>
       <span data-i18n="exp.03.date" class="rah-exp-date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #B4B4AF; padding-top: 8px;">OCT 2022 — JUN 2023</span>
-      <span class="rah-exp-loc" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #76766F; text-align: right; padding-top: 8px;">CÁDIZ, ES</span>
+      <span class="rah-exp-loc" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #A3A39E; text-align: right; padding-top: 8px;">CÁDIZ, ES</span>
     </div>
 
     <div class="rah-exp-row" data-rh data-rh-delay="180" style="transition: border-color 0.3s, background 0.3s; display: grid; grid-template-columns: 64px 1fr 210px 150px; gap: 0 24px; align-items: start; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.09); transition-property: opacity, transform, background; cursor: default;" style-hover="background: rgba(255,255,255,0.025);">
@@ -190,88 +162,78 @@
       <div>
         <span style="font-family: Antonio, sans-serif; font-size: 27px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.015em;" data-i18n="exp.04.role">Lead, Electronics Department</span>
         <div style="font-size: 13.5px; color: #9A9A95; margin-top: 6px;">Formula Gades — Formula Student Team</div>
-        <p data-i18n="exp.04.desc" style="font-size: 14px; line-height: 1.6; color: #76766F; margin: 10px 0 0; max-width: 62ch; text-wrap: pretty;">CAN bus protocol and C++ telemetry software; real-time dashboard; 3D design in 3DEXPERIENCE; design and fabrication of the car's full wiring harness.</p>
+        <p data-i18n="exp.04.desc" style="font-size: 15px; line-height: 1.6; color: #A3A39E; margin: 10px 0 0; max-width: 62ch; text-wrap: pretty;">CAN bus protocol and C++ telemetry software; real-time dashboard; 3D design in 3DEXPERIENCE; design and fabrication of the car's full wiring harness.</p>
       </div>
       <span data-i18n="exp.04.date" class="rah-exp-date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #B4B4AF; padding-top: 8px;">SEP 2020 — SEP 2022</span>
-      <span class="rah-exp-loc" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #76766F; text-align: right; padding-top: 8px;">CÁDIZ, ES</span>
+      <span class="rah-exp-loc" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #A3A39E; text-align: right; padding-top: 8px;">CÁDIZ, ES</span>
     </div>
 
-    <div data-rh style="transition: border-color 0.3s, background 0.3s; display: flex; gap: 64px; margin-top: 36px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.1em; color: #76766F;">
+    <div data-rh style="transition: border-color 0.3s, background 0.3s; display: flex; gap: 64px; margin-top: 36px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.1em; color: #A3A39E;">
       <span data-i18n="exp.edu">EDU — BSc COMPUTER SCIENCE ENGINEERING · UNIVERSITY OF CÁDIZ · 2018–2024</span>
       <span data-i18n="exp.lang">LANG — ES NATIVE · EN C1</span>
     </div>
   </section>
 
   <section id="projects" data-screen-label="Projects" style="max-width: 1440px; margin: 0 auto; padding: 32px 64px 96px; box-sizing: border-box;">
-    <div data-rh style="transition: border-color 0.3s, background 0.3s; display: flex; align-items: baseline; gap: 20px; margin-bottom: 44px;">
+    <div data-rh style="display: flex; align-items: baseline; gap: 20px; margin-bottom: 44px;">
       <span data-i18n="proj.title" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #E2483D;">02 — PROJECTS</span>
       <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.12); align-self: center;"></div>
-      <span data-i18n="proj.sub" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; color: #5B5B58;">PROJECTS</span>
     </div>
 
-    <div class="rah-proj-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px;">
+    <div class="rah-proj-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start;">
 
-      <a href="https://ircopilot.com" target="_blank" rel="noopener" data-rh style="transition: border-color 0.3s, transform 0.25s; display: block; text-decoration: none; color: inherit; border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; padding: 34px;" style-hover="border-color: rgba(226,72,61,0.65); transform: translateY(-5px);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em;">
-          <span style="color: #E2483D;">P1</span>
-          <span style="color: #E2483D; display: inline-flex; align-items: center; gap: 7px;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #E2483D; animation: rahBlink 1.6s steps(1) infinite;"></span>LIVE — IRCOPILOT.COM</span>
+      <article data-project="ircopilot" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
+        <div class="project-product-pair">
+          <img loading="lazy" decoding="async" src="assets/ircopilot.jpeg" alt="iRCopilot logo" width="1024" height="1024">
+          <img loading="lazy" decoding="async" src="assets/ircopilot-interface.png" alt="iRCopilot desktop interface: session, push-to-talk and engineer conversation" width="778" height="825">
         </div>
-        <h3 style="font-family: Antonio, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.01em;">iRCopilot</h3>
-        <p data-i18n="proj.irc.desc" style="font-size: 14.5px; line-height: 1.65; color: #9A9A95; margin: 0 0 24px; text-wrap: pretty;">An AI race engineer for iRacing you actually talk to — realtime, multilingual voice conversation mid-stint. Shipped as a paid desktop app with backend, payments and web, end to end.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #9A9A95;">
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">C#</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">REALTIME LLM</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">PYTHON</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">2026 — NOW</span>
+        <div style="padding: 30px; display: flex; flex-direction: column; flex: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em;"><span style="color: #E2483D;">P1</span><span style="color: #B4B4AF;">2026 — NOW</span></div>
+          <h3 style="font-family: Antonio, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.01em;">iRCopilot</h3>
+          <p data-i18n="proj.irc.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0 0 22px; text-wrap: pretty;">A voice race engineer for iRacing. You talk to it during a session and it answers in real time, in several languages. It's a paid desktop app; I built the app, the backend, payments and the website.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #B4B4AF;"><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">C#</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">PYTHON</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">REALTIME LLM</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: auto; padding-top: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em;"><a href="https://ircopilot.com" target="_blank" rel="noopener" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;">IRCOPILOT.COM ↗</a></div>
         </div>
-      </a>
+      </article>
 
-      <a href="overlays/" data-rh data-rh-delay="80" style="transition: border-color 0.3s, transform 0.25s; display: block; text-decoration: none; color: inherit; border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; padding: 34px;" style-hover="border-color: rgba(226,72,61,0.65); transform: translateY(-5px);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em;">
-          <span style="color: #E2483D;">P2</span>
-          <span style="color: #E2483D;" data-i18n="proj.overlays.cta">FREE DOWNLOAD →</span>
+      <article data-project="overlays" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
+        <div id="project-overlay-mosaic" class="project-mosaic" aria-label="Four working overlays with simulated telemetry">
+          <div class="mosaic-cell" data-demo="delta" data-width="480" data-height="200"><span>Delta</span><img src="overlays/demo/assets/delta/images/preview-original.png" alt="Delta demo preview" loading="lazy"></div>
+          <div class="mosaic-cell" data-demo="input_telemetry" data-width="640" data-height="160"><span>Input Telemetry</span><img src="overlays/demo/assets/input_telemetry/images/preview-original.png" alt="Input Telemetry demo preview" loading="lazy"></div>
+          <div class="mosaic-cell" data-demo="relative" data-width="480" data-height="340"><span>Relative</span><img src="overlays/demo/assets/relative/images/preview-original.png" alt="Relative demo preview" loading="lazy"></div>
+          <div class="mosaic-cell" data-demo="radar" data-width="320" data-height="210"><span>Radar</span><img src="overlays/demo/assets/radar/images/preview-original.png" alt="Radar demo preview" loading="lazy"></div>
         </div>
-        <h3 style="font-family: Antonio, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.01em;">iRacing Overlays</h3>
-        <p data-i18n="proj.overlays.desc" style="font-size: 14.5px; line-height: 1.65; color: #9A9A95; margin: 0 0 24px; text-wrap: pretty;">Open-source Python web app that streams live iRacing data into customisable overlays — on screen or in the browser, ready for OBS. Built so new overlays are trivial to add.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #9A9A95;">
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">PYTHON</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">WEBSOCKETS</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">OBS</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">2024 — NOW</span>
+        <div class="mosaic-status"><span data-media-label="simulation">Simulated telemetry, not a live race</span><button type="button" id="mosaic-playback" aria-pressed="true">Pause demos</button></div>
+        <div style="padding: 30px; display: flex; flex-direction: column; flex: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em;"><span style="color: #E2483D;">P2</span><span style="color: #B4B4AF;">2024 — NOW</span></div>
+          <h3 style="font-family: Antonio, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.01em;">iRacing Overlays</h3>
+          <p data-i18n="proj.overlays.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0 0 22px; text-wrap: pretty;">Free, open-source Python app that streams live iRacing data into 14 overlays, on top of the game or as OBS browser sources. The overlays page runs every one of them live in your browser.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #B4B4AF;"><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">PYTHON</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">WEBSOCKETS</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">OBS</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: auto; padding-top: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em;"><a href="overlays/" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;"><span data-i18n="proj.overlays.cta">DOWNLOAD &amp; LIVE DEMOS →</span></a><a href="https://github.com/RaulArcos/rah-iracing-overlay" target="_blank" rel="noopener" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;"><span data-i18n="proj.overlays.src">SOURCE ON GITHUB ↗</span></a></div>
         </div>
-      </a>
+      </article>
 
-      <div data-rh data-rh-delay="140" style="transition: border-color 0.3s, transform 0.25s; border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; padding: 34px;" style-hover="border-color: rgba(226,72,61,0.65); transform: translateY(-5px);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em;">
-          <span style="color: #E2483D;">P3</span>
-          <span style="color: #76766F;">FORMULA STUDENT</span>
+      <article data-project="telemetry" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
+        <video class="project-video" controls muted playsinline loop preload="none" poster="assets/fs-telemetry-poster.jpg" aria-label="Formula Gades live telemetry recording from the project README"><source src="assets/fs-telemetry.mp4" type="video/mp4"><a href="assets/fs-telemetry.mp4">Watch the telemetry recording</a></video>
+        <div style="padding: 30px; display: flex; flex-direction: column; flex: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em;"><span style="color: #E2483D;">P3</span><span style="color: #B4B4AF;">FORMULA GADES</span></div>
+          <h3 style="font-family: Antonio, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.01em;">Live FS Telemetry</h3>
+          <a class="project-destination" href="https://github.com/RaulArcos/G24-Telemetry-Software" target="_blank" rel="noopener" data-media-label="source">Project source ↗</a>
+          <p data-i18n="proj.telemetry.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0 0 22px; text-wrap: pretty;">Formula Gades' first live telemetry and datalogging system: CAN reads from the ECU, an ESP32 pushing MQTT packets over LTE, visualised in a Node-RED web service.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #B4B4AF;"><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">C++</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">ESP32</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">CAN BUS</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">MQTT</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">NODE-RED</span></div>
         </div>
-        <h3 style="font-family: Antonio, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.01em;">Live FS Telemetry</h3>
-        <p data-i18n="proj.telemetry.desc" style="font-size: 14.5px; line-height: 1.65; color: #9A9A95; margin: 0 0 24px; text-wrap: pretty;">Formula Gades' first live telemetry and datalogging system: CAN reads from the ECU, an ESP32 pushing MQTT packets over LTE, visualised in a Node-RED web service.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #9A9A95;">
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">C++</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">ESP32</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">CAN BUS</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">MQTT</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">NODE-RED</span>
-        </div>
-      </div>
+      </article>
 
-      <div data-rh data-rh-delay="200" style="transition: border-color 0.3s, transform 0.25s; border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; padding: 34px;" style-hover="border-color: rgba(226,72,61,0.65); transform: translateY(-5px);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em;">
-          <span style="color: #E2483D;">P4</span>
-          <span style="color: #76766F;">DEGREE FINAL PROJECT</span>
+      <article data-project="robot" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
+        <img loading="lazy" decoding="async" src="assets/university2024-2.png" alt="The autonomous robot from the final degree project" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #0B0B0C; border-bottom: 1px solid rgba(255,255,255,0.09);">
+        <div style="padding: 30px; display: flex; flex-direction: column; flex: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em;"><span style="color: #E2483D;">P4</span><span style="color: #B4B4AF;">2024</span></div>
+          <h3 style="font-family: Antonio, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.01em;">Autonomous Robot</h3>
+          <a class="project-destination" href="https://github.com/RaulArcos/TFG-differential-drive-robot" target="_blank" rel="noopener" data-media-label="source">Project source ↗</a>
+          <p data-i18n="proj.robot.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0 0 22px; text-wrap: pretty;">Autonomous differential-drive robot on ROS: LIDAR mapping and navigation, YOLOv7 and OpenCV to detect and interact with people, and a web interface for monitoring it. My final degree project.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #B4B4AF;"><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">ROS</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">C++</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">LIDAR</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">YOLOV7</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">OPENCV</span></div>
         </div>
-        <h3 style="font-family: Antonio, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.01em;">Autonomous Robot</h3>
-        <p data-i18n="proj.robot.desc" style="font-size: 14.5px; line-height: 1.65; color: #9A9A95; margin: 0 0 24px; text-wrap: pretty;">A ROS-based autonomous differential-drive robot: LIDAR mapping and navigation, YOLOv7 + OpenCV to see and interact with people, and a web interface to watch it think.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #9A9A95;">
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">ROS</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">C++</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">LIDAR</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">YOLOV7</span>
-          <span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">OPENCV</span>
-        </div>
-      </div>
+      </article>
 
     </div>
   </section>
@@ -279,233 +241,80 @@
   <section id="timeline" data-screen-label="Story" style="background: #0D0D0F; border-top: 1px solid rgba(255,255,255,0.09); border-bottom: 1px solid rgba(255,255,255,0.09);">
     <div style="max-width: 1440px; margin: 0 auto; padding: 96px 64px 104px; box-sizing: border-box;">
 
-      <div data-rh style="transition: border-color 0.3s, background 0.3s; display: flex; align-items: baseline; gap: 20px; margin-bottom: 36px;">
-        <span data-i18n="story.title" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #E2483D;">03 — STORY</span>
+      <div data-rh style="display: flex; align-items: baseline; gap: 20px; margin-bottom: 36px;">
+        <span data-i18n="story.title" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #E2483D;">03 — TIMELINE</span>
         <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.12); align-self: center;"></div>
-        <span data-i18n="story.sub" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; color: #5B5B58;">MY PATH</span>
       </div>
 
-      <p data-rh data-rh-delay="80" data-i18n="story.intro" style="transition: border-color 0.3s, background 0.3s; font-size: 17px; line-height: 1.7; color: #B4B4AF; max-width: 58ch; margin: 0 0 80px; text-wrap: pretty;">
-        Born in Cádiz. Studied Computer Science because I wanted to understand how things work. Got obsessed with making things fast and precise — first at university, building a real Formula Student car, then writing software for defense systems. In the time left over I build software for sim racing. Here's the full picture.
-      </p>
+      <p data-rh data-i18n="story.intro" style="font-size: 17px; line-height: 1.7; color: #B4B4AF; max-width: 60ch; margin: 0 0 40px; text-wrap: pretty;">Photos from the events behind the CV: Formula Student with Formula Gades from 2018, graduating from the University of Cádiz, and three months in Riyadh.</p>
 
-      <div style="position: relative;">
-        <div class="rah-tl-line" style="position: absolute; left: calc(50% - 0.5px); top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.1) 6%, rgba(255,255,255,0.1) 94%, transparent); pointer-events: none;"></div>
-
-        <!-- ROW 1: iRCopilot (L) + GTD current (R) -->
-        <div class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; margin-bottom: 56px; align-items: start;">
-          <div style="border: 1px solid rgba(255,255,255,0.12); background: #0B0B0C; padding: 26px; position: relative; transition: border-color 0.3s;" style-hover="border-color: rgba(226,72,61,0.55);">
-            <div style="position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid #E2483D; border-left: 2px solid #E2483D;"></div>
-            <div style="position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-top: 2px solid #E2483D; border-right: 2px solid #E2483D;"></div>
-            <div style="position: absolute; bottom: -1px; left: -1px; width: 12px; height: 12px; border-bottom: 2px solid #E2483D; border-left: 2px solid #E2483D;"></div>
-            <div style="position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-bottom: 2px solid #E2483D; border-right: 2px solid #E2483D;"></div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-              <img loading="lazy" decoding="async" src="assets/ircopilot.jpeg" alt="iRCopilot" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-              <img loading="lazy" decoding="async" src="assets/ircopilot2.png" alt="iRCopilot icon" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-            </div>
-            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #E2483D; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 7px;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #E2483D; animation: rahBlink 1.6s steps(1) infinite;"></span><span data-i18n="tl.irc.date">2026 — NOW · PERSONAL PROJECT</span></div>
-            <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">iRCopilot</h3>
-            <p data-i18n="tl.irc.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0 0 12px; text-wrap: pretty;">An AI engineer you actually talk to in realtime during a sim session. Full desktop product with voice, backend and payments — built end to end.</p>
-            <a href="https://ircopilot.com" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; color: #E2483D; text-decoration: none;" style-hover="opacity: 0.7;">IRCOPILOT.COM ↗</a>
+      <ol style="list-style: none; margin: 0; padding: 0;">
+        <li class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 40px; padding: 32px 0; border-top: 1px solid rgba(255,255,255,0.09);">
+          <div data-i18n="tl.riyadh.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: #B4B4AF; padding-top: 6px;">SEP — DEC 2025</div>
+          <div style="max-width: 760px;">
+            <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 10px; letter-spacing: 0.01em;">Riyadh, Saudi Arabia</h3>
+            <p data-i18n="tl.riyadh.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0; max-width: 62ch; text-wrap: pretty;">Three months on site at SAMINavantia, working on the HAZEM Lite project for GTD.</p>
+            <div class="rah-tl-photos" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px;"><img loading="lazy" decoding="async" src="assets/riyad2025.jpg" alt="Riyadh, 2025" style="width: 100%; height: 240px; object-fit: contain; background: #0B0B0C; display: block;"><img loading="lazy" decoding="async" src="assets/riyad2025-2.jpg" alt="Riyadh, 2025" style="width: 100%; height: 240px; object-fit: contain; background: #0B0B0C; display: block;"></div>
           </div>
-          <div class="rah-tl-dot" style="display: flex; flex-direction: column; align-items: center; padding-top: 24px; gap: 12px;">
-            <div style="width: 13px; height: 13px; border-radius: 50%; background: #E2483D; box-shadow: 0 0 14px rgba(226,72,61,0.6); position: relative; z-index: 1;"></div>
-            <span aria-hidden="true" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: rgba(226,72,61,0.4); writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;">2026</span>
+        </li>
+        <li class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 40px; padding: 32px 0; border-top: 1px solid rgba(255,255,255,0.09);">
+          <div data-i18n="tl.univ.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: #B4B4AF; padding-top: 6px;">2024</div>
+          <div style="max-width: 760px;">
+            <h3 data-i18n="tl.univ.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 10px; letter-spacing: 0.01em;">Graduation, University of Cádiz</h3>
+            <p data-i18n="tl.univ.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0; max-width: 62ch; text-wrap: pretty;">Finished the BSc in Computer Science Engineering. My final project was the autonomous ROS robot listed under Projects.</p>
+            <div class="rah-tl-photos" style="display: grid; grid-template-columns: repeat(1, 1fr); gap: 10px; margin-top: 22px;"><img loading="lazy" decoding="async" src="assets/university2024.jpg" alt="Graduation day" style="width: 100%; height: 260px; object-fit: contain; background: #0B0B0C; display: block;"></div>
           </div>
-          <div style="border: 1px solid rgba(255,255,255,0.08); background: #0D0D0F; padding: 26px;">
-            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #E2483D; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 7px;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #E2483D; animation: rahBlink 1.6s steps(1) infinite;"></span><span data-i18n="tl.gtd.date">2023 — NOW · FULL-TIME</span></div>
-            <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">GTD — Defense &amp; Security</h3>
-            <p data-i18n="tl.gtd.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0 0 12px; text-wrap: pretty;">Software engineer building multi-threaded systems in C++ and Python — computer vision, FPGA pipelines, real-time distributed comms for critical defense applications. Three months on-site in Riyadh in late 2025.</p>
-            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #5B5B58;">CÁDIZ, SPAIN</div>
+        </li>
+        <li class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 40px; padding: 32px 0; border-top: 1px solid rgba(255,255,255,0.09);">
+          <div data-i18n="tl.fs24.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: #B4B4AF; padding-top: 6px;">2024</div>
+          <div style="max-width: 760px;">
+            <h3 data-i18n="tl.fs24.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 10px; letter-spacing: 0.01em;">Formula Student Spain</h3>
+            <p data-i18n="tl.fs24.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0; max-width: 62ch; text-wrap: pretty;">Formula Gades at Formula Student Spain, one of the team's last events.</p>
+            <div class="rah-tl-photos" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px;"><img loading="lazy" decoding="async" src="assets/formulagades2024.jpg" alt="Formula Student Spain 2024" style="width: 100%; height: 180px; object-fit: contain; background: #0B0B0C; display: block;"><img loading="lazy" decoding="async" src="assets/formulagades2024-2.JPG" alt="Formula Student Spain 2024" style="width: 100%; height: 180px; object-fit: contain; background: #0B0B0C; display: block;"></div>
           </div>
-        </div>
-
-        <!-- ROW 2: 2025 Saudi Arabia (R) -->
-        <div class="rah-tl-row" data-rh data-rh-delay="40" style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; margin-bottom: 56px; align-items: start;">
-          <div aria-hidden="true" class="rah-tl-year-bg" style="align-self: stretch; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none;"><span style="font-family: Antonio, sans-serif; font-weight: 700; font-size: 150px; line-height: 1; color: rgba(255,255,255,0.05); letter-spacing: 0.02em;">2025</span></div>
-          <div class="rah-tl-dot" style="display: flex; justify-content: center; padding-top: 24px;">
-            <div style="width: 11px; height: 11px; border-radius: 50%; background: #252522; border: 1.5px solid rgba(255,255,255,0.2); position: relative; z-index: 1;"></div>
+        </li>
+        <li class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 40px; padding: 48px 0; border-top: 1px solid rgba(255,255,255,0.09);">
+          <div data-i18n="tl.fs22.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: #B4B4AF; padding-top: 6px;">AUG 2022</div>
+          <div style="max-width: none;">
+            <h3 data-i18n="tl.fs22.title" style="font-family: Antonio, sans-serif; font-size: 34px; font-weight: 600; text-transform: uppercase; margin: 0 0 10px; letter-spacing: 0.01em;">FS Germany &amp; FS Spain</h3>
+            <p data-i18n="tl.fs22.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0; max-width: 62ch; text-wrap: pretty;">Hockenheimring for Formula Student Germany, then Formula Student Spain. My last season leading the team's electronics department.</p>
+            <div class="rah-tl-photos" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px;"><img loading="lazy" decoding="async" src="assets/formulagades2022.jpg" alt="Formula Student Germany 2022" style="width: 100%; height: 340px; object-fit: contain; background: #0B0B0C; display: block;"><img loading="lazy" decoding="async" src="assets/formulagades02022-2.jpg" alt="Formula Student Spain 2022" style="width: 100%; height: 340px; object-fit: contain; background: #0B0B0C; display: block;"></div>
           </div>
-          <div style="border: 1px solid rgba(255,255,255,0.12); background: #0B0B0C; padding: 26px; position: relative; transition: border-color 0.3s;" style-hover="border-color: rgba(226,72,61,0.55);">
-            <div style="position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; left: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-              <img loading="lazy" decoding="async" src="assets/riyad2025.jpg" alt="Riyadh 2025" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-              <img loading="lazy" decoding="async" src="assets/riyad2025-2.jpg" alt="Riyadh 2025" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-            </div>
-            <div data-i18n="tl.riyadh.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #9A9A95; margin-bottom: 8px;">SEP — DEC 2025 · DEPLOYMENT</div>
-            <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">Riyadh, Saudi Arabia</h3>
-            <p data-i18n="tl.riyadh.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0 0 12px; text-wrap: pretty;">Three months on-site at SAMINavantia — technical consulting and development for the HAZEM Lite defense project.</p>
-            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #5B5B58;">RIYADH, SAUDI ARABIA</div>
+        </li>
+        <li class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 40px; padding: 32px 0; border-top: 1px solid rgba(255,255,255,0.09);">
+          <div data-i18n="tl.fs21.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: #B4B4AF; padding-top: 6px;">2021</div>
+          <div style="max-width: 760px;">
+            <h3 data-i18n="tl.fs21.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 10px; letter-spacing: 0.01em;">FS Czech Republic &amp; FS Spain</h3>
+            <p data-i18n="tl.fs21.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0; max-width: 62ch; text-wrap: pretty;">Brno for Formula Student Czech Republic, then Formula Student Spain. First international season with Formula Gades.</p>
+            <div class="rah-tl-photos" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px;"><img loading="lazy" decoding="async" src="assets/formulagades2021.jpg" alt="Formula Student Czech Republic 2021" style="width: 100%; height: 220px; object-fit: contain; background: #0B0B0C; display: block;"><img loading="lazy" decoding="async" src="assets/formulagades2021-2.jpg" alt="Formula Student Spain 2021" style="width: 100%; height: 220px; object-fit: contain; background: #0B0B0C; display: block;"></div>
           </div>
-        </div>
-
-        <!-- ROW 3: 2024 iRacing Overlays (L) -->
-        <div class="rah-tl-row" data-rh data-rh-delay="80" style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; margin-bottom: 56px; align-items: start;">
-          <div style="border: 1px solid rgba(255,255,255,0.12); background: #0B0B0C; padding: 26px; position: relative; transition: border-color 0.3s;" style-hover="border-color: rgba(226,72,61,0.55);">
-            <div style="position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; left: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <img loading="lazy" decoding="async" src="assets/rahoverlay2.gif" alt="iRacing Overlays" style="width: 100%; height: 190px; object-fit: contain; background: #0B0B0C; display: block;">
-            <div style="margin-top: 20px;">
-              <div data-i18n="tl.overlays.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #9A9A95; margin-bottom: 8px;">2024 — NOW · OPEN SOURCE</div>
-              <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">iRacing Overlays</h3>
-              <p data-i18n="tl.overlays.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0; text-wrap: pretty;">Open-source Python web app streaming live sim data into customisable on-screen overlays for OBS or the browser.</p>
-            </div>
+        </li>
+        <li class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 40px; padding: 32px 0; border-top: 1px solid rgba(255,255,255,0.09);">
+          <div data-i18n="tl.fg.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: #B4B4AF; padding-top: 6px;">2018</div>
+          <div style="max-width: 760px;">
+            <h3 data-i18n="tl.fg.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 10px; letter-spacing: 0.01em;">Joining Formula Gades</h3>
+            <p data-i18n="tl.fg.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0; max-width: 62ch; text-wrap: pretty;">Joined Formula Gades, the Formula Student team at the University of Cádiz.</p>
+            <div class="rah-tl-photos" style="display: grid; grid-template-columns: repeat(1, 1fr); gap: 10px; margin-top: 22px;"><img loading="lazy" decoding="async" src="assets/formulagades2018.jpg" alt="Formula Gades, 2018" style="width: 100%; height: 220px; object-fit: contain; background: #0B0B0C; display: block;"></div>
           </div>
-          <div class="rah-tl-dot" style="display: flex; justify-content: center; padding-top: 24px;">
-            <div style="width: 11px; height: 11px; border-radius: 50%; background: #252522; border: 1.5px solid rgba(255,255,255,0.2); position: relative; z-index: 1;"></div>
-          </div>
-          <div aria-hidden="true" class="rah-tl-year-bg" style="align-self: stretch; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none;"><span style="font-family: Antonio, sans-serif; font-weight: 700; font-size: 150px; line-height: 1; color: rgba(255,255,255,0.05); letter-spacing: 0.02em;">2024</span></div>
-        </div>
-
-        <!-- ROW 4: 2024 University graduation + TFG robot (R) -->
-        <div class="rah-tl-row" data-rh data-rh-delay="120" style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; margin-bottom: 56px; align-items: start;">
-          <div></div>
-          <div class="rah-tl-dot" style="display: flex; justify-content: center; padding-top: 24px;">
-            <div style="width: 11px; height: 11px; border-radius: 50%; background: #252522; border: 1.5px solid rgba(255,255,255,0.2); position: relative; z-index: 1;"></div>
-          </div>
-          <div style="border: 1px solid rgba(255,255,255,0.12); background: #0B0B0C; padding: 26px; position: relative; transition: border-color 0.3s;" style-hover="border-color: rgba(226,72,61,0.55);">
-            <div style="position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; left: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-              <img loading="lazy" decoding="async" src="assets/university2024-2.png" alt="TFG autonomous robot" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-              <img loading="lazy" decoding="async" src="assets/university2024.jpg" alt="Graduation" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-            </div>
-            <div data-i18n="tl.univ.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #9A9A95; margin-bottom: 8px;">2024 · DEGREE PROJECT + GRADUATION</div>
-            <h3 data-i18n="tl.univ.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">University of Cádiz — end</h3>
-            <p data-i18n="tl.univ.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0; text-wrap: pretty;">Six years, one degree. Final project: an autonomous ROS robot with LIDAR navigation, YOLOv7 detection and a live web interface. BSc Computer Science Engineering.</p>
-          </div>
-        </div>
-
-        <!-- ROW 5: 2024 Formula Student Spain (L) -->
-        <div class="rah-tl-row" data-rh data-rh-delay="160" style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; margin-bottom: 56px; align-items: start;">
-          <div style="border: 1px solid rgba(255,255,255,0.12); background: #0B0B0C; padding: 26px; position: relative; transition: border-color 0.3s;" style-hover="border-color: rgba(226,72,61,0.55);">
-            <div style="position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; left: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-              <img loading="lazy" decoding="async" src="assets/formulagades2024.jpg" alt="Formula Student Spain 2024" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-              <img loading="lazy" decoding="async" src="assets/formulagades2024-2.JPG" alt="Formula Student Spain 2024" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-            </div>
-            <div data-i18n="tl.fs24.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #9A9A95; margin-bottom: 8px;">2024 · FORMULA STUDENT</div>
-            <h3 data-i18n="tl.fs24.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">Spain</h3>
-            <p data-i18n="tl.fs24.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0; text-wrap: pretty;">Formula Gades competed in Spain once more. One of the final events for the team.</p>
-          </div>
-          <div class="rah-tl-dot" style="display: flex; justify-content: center; padding-top: 24px;">
-            <div style="width: 11px; height: 11px; border-radius: 50%; background: #252522; border: 1.5px solid rgba(255,255,255,0.2); position: relative; z-index: 1;"></div>
-          </div>
-          <div></div>
-        </div>
-
-        <!-- GTD start OCT 2022 (R, text only) -->
-        <div class="rah-tl-row" data-rh data-rh-delay="200" style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; margin-bottom: 56px; align-items: start;">
-          <div aria-hidden="true" class="rah-tl-year-bg" style="align-self: stretch; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none;"><span style="font-family: Antonio, sans-serif; font-weight: 700; font-size: 150px; line-height: 1; color: rgba(255,255,255,0.05); letter-spacing: 0.02em;">2022</span></div>
-          <div class="rah-tl-dot" style="display: flex; justify-content: center; padding-top: 24px;">
-            <div style="width: 11px; height: 11px; border-radius: 50%; background: #252522; border: 1.5px solid rgba(255,255,255,0.2); position: relative; z-index: 1;"></div>
-          </div>
-          <div style="border: 1px solid rgba(255,255,255,0.08); background: #0D0D0F; padding: 26px;">
-            <div data-i18n="tl.gtd_start.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #9A9A95; margin-bottom: 8px;">OCT 2022 · TRAINEE</div>
-            <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">GTD — Defense &amp; Security</h3>
-            <p data-i18n="tl.gtd_start.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0; text-wrap: pretty;">First step into professional software. Joined GTD as a trainee engineer — the beginning of building systems that matter.</p>
-            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #5B5B58; margin-top: 12px;">CÁDIZ, SPAIN</div>
-          </div>
-        </div>
-
-        <!-- FS Germany & Spain AUG 2022 (L) - combined card -->
-        <div class="rah-tl-row" data-rh data-rh-delay="210" style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; margin-bottom: 56px; align-items: start;">
-          <div style="border: 1px solid rgba(255,255,255,0.12); background: #0B0B0C; padding: 26px; position: relative; transition: border-color 0.3s;" style-hover="border-color: rgba(226,72,61,0.55);">
-            <div style="position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; left: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-              <img loading="lazy" decoding="async" src="assets/formulagades2022.jpg" alt="FS Germany 2022" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-              <img loading="lazy" decoding="async" src="assets/formulagades02022-2.jpg" alt="FS Spain 2022" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-            </div>
-            <div data-i18n="tl.fs22.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #9A9A95; margin-bottom: 8px;">AUG 2022 · FORMULA STUDENT</div>
-            <h3 data-i18n="tl.fs22.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">FS GERMANY & SPAIN</h3>
-            <p data-i18n="tl.fs22.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0; text-wrap: pretty;">Formula Student Germany 2022 — Hockenheimring — and Formula Student Spain 2022. My final year leading the electronics team with Formula Gades.</p>
-          </div>
-          <div class="rah-tl-dot" style="display: flex; justify-content: center; padding-top: 24px;">
-            <div style="width: 11px; height: 11px; border-radius: 50%; background: #252522; border: 1.5px solid rgba(255,255,255,0.2); position: relative; z-index: 1;"></div>
-          </div>
-          <div></div>
-        </div>
-
-        <!-- FS Czech Republic & Spain 2021 (R) - combined card -->
-        <div class="rah-tl-row" data-rh data-rh-delay="230" style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; margin-bottom: 56px; align-items: start;">
-          <div aria-hidden="true" class="rah-tl-year-bg" style="align-self: stretch; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none;"><span style="font-family: Antonio, sans-serif; font-weight: 700; font-size: 150px; line-height: 1; color: rgba(255,255,255,0.05); letter-spacing: 0.02em;">2021</span></div>
-          <div class="rah-tl-dot" style="display: flex; justify-content: center; padding-top: 24px;">
-            <div style="width: 11px; height: 11px; border-radius: 50%; background: #252522; border: 1.5px solid rgba(255,255,255,0.2); position: relative; z-index: 1;"></div>
-          </div>
-          <div style="border: 1px solid rgba(255,255,255,0.12); background: #0B0B0C; padding: 26px; position: relative; transition: border-color 0.3s;" style-hover="border-color: rgba(226,72,61,0.55);">
-            <div style="position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; left: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-              <img loading="lazy" decoding="async" src="assets/formulagades2021.jpg" alt="FS Czech Republic 2021" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-              <img loading="lazy" decoding="async" src="assets/formulagades2021-2.jpg" alt="FS Spain 2021" style="width: 100%; height: 150px; object-fit: contain; background: #0B0B0C; display: block;">
-            </div>
-            <div data-i18n="tl.fs21.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #9A9A95; margin-bottom: 8px;">2021 · FORMULA STUDENT</div>
-            <h3 data-i18n="tl.fs21.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">FS CZECH REPUBLIC & SPAIN</h3>
-            <p data-i18n="tl.fs21.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0; text-wrap: pretty;">Formula Student Czech Republic 2021 — Brno — and Formula Student Spain 2021. First international season with Formula Gades.</p>
-          </div>
-        </div>
-
-        <!-- ROW 8: 2018 University begins (L) + Formula Gades begins (R) -->
-        <div class="rah-tl-row" data-rh data-rh-delay="280" style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0 40px; align-items: start;">
-          <div style="border: 1px solid rgba(255,255,255,0.08); background: #0D0D0F; padding: 26px;">
-            <div data-i18n="tl.univ_start.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #5B5B58; margin-bottom: 8px;">2018 — 2024 · EDUCATION</div>
-            <h3 data-i18n="tl.univ_start.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">University of Cádiz — start</h3>
-            <p data-i18n="tl.univ_start.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0; text-wrap: pretty;">Started BSc Computer Science Engineering. The beginning of everything that followed.</p>
-            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #5B5B58; margin-top: 12px;">CÁDIZ, SPAIN</div>
-          </div>
-          <div class="rah-tl-dot" style="display: flex; flex-direction: column; align-items: center; padding-top: 24px; gap: 12px;">
-            <div style="width: 9px; height: 9px; border-radius: 50%; background: transparent; border: 1.5px solid rgba(255,255,255,0.14); position: relative; z-index: 1;"></div>
-            <span aria-hidden="true" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: rgba(255,255,255,0.22); writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;">2018</span>
-          </div>
-          <div style="border: 1px solid rgba(255,255,255,0.12); background: #0B0B0C; padding: 26px; position: relative; transition: border-color 0.3s;" style-hover="border-color: rgba(226,72,61,0.55);">
-            <div style="position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; left: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-left: 2px solid rgba(255,255,255,0.22);"></div>
-            <div style="position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-bottom: 2px solid rgba(255,255,255,0.22); border-right: 2px solid rgba(255,255,255,0.22);"></div>
-            <img loading="lazy" decoding="async" src="assets/formulagades2018.jpg" alt="Formula Gades 2018" style="width: 100%; height: 190px; object-fit: contain; background: #0B0B0C; display: block;">
-            <div style="margin-top: 20px;">
-              <div data-i18n="tl.fg.date" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #9A9A95; margin-bottom: 8px;">2018 · FORMULA STUDENT</div>
-              <h3 data-i18n="tl.fg.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 8px; letter-spacing: 0.01em;">Formula Gades</h3>
-              <p data-i18n="tl.fg.desc" style="font-size: 13.5px; line-height: 1.6; color: #76766F; margin: 0; text-wrap: pretty;">Joined the Formula Student team at university. Started building real cars.</p>
-            </div>
-          </div>
-        </div>
-
-      </div>
+        </li>
+      </ol>
     </div>
   </section>
 
   <section id="contact" data-screen-label="Contact" style="border-top: 1px solid rgba(255,255,255,0.09); padding: 110px 64px 60px; max-width: 1440px; margin: 0 auto; box-sizing: border-box;">
     <div data-rh data-i18n="contact.title" style="transition: border-color 0.3s, background 0.3s; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #E2483D; margin-bottom: 20px;">04 — CONTACT</div>
     <h2 data-rh data-rh-delay="80" style="transition: border-color 0.3s, background 0.3s; font-family: Antonio, sans-serif; font-weight: 700; font-size: clamp(72px, 12vw, 168px); line-height: 0.92; margin: 0; text-transform: uppercase;">
-      <span data-i18n="contact.heading" style="color: #EDEDEA;">Let's talk.</span>
+      <span data-i18n="contact.heading" style="color: #EDEDEA;">Write to me.</span>
     </h2>
-    <p data-rh data-rh-delay="160" data-i18n="contact.desc" style="transition: border-color 0.3s, background 0.3s; font-size: 17px; line-height: 1.6; color: #9A9A95; max-width: 50ch; margin: 28px 0 0; text-wrap: pretty;">
-      Got a project, an opportunity, or just want to talk software? Get in touch.
-    </p>
+    <p data-rh data-rh-delay="160" data-i18n="contact.desc" style="transition: border-color 0.3s, background 0.3s; font-size: 17px; line-height: 1.6; color: #9A9A95; max-width: 50ch; margin: 28px 0 0; text-wrap: pretty;">Email is the quickest way to reach me. I'm also on LinkedIn and GitHub.</p>
     <div data-rh data-rh-delay="240" style="transition: border-color 0.3s, background 0.3s; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 40px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; letter-spacing: 0.1em;">
-      <a href="/cdn-cgi/l/email-protection#196b786c75786b7a766a717c6b6b7c6b78597e74787075377a7674" style="display: inline-flex; align-items: center; color: #0B0B0C; background: #E2483D; text-decoration: none; padding: 15px 28px; transition: filter 0.25s;" style-hover="filter: brightness(1.15);"><span data-i18n="contact.email">EMAIL ME</span></a>
+      <a href="mailto:raularcosherrera@gmail.com" style="display: inline-flex; align-items: center; color: #0B0B0C; background: #E2483D; text-decoration: none; padding: 15px 28px; transition: filter 0.25s;" style-hover="filter: brightness(1.15);"><span data-i18n="contact.email">EMAIL ME</span></a>
       <a href="https://github.com/RaulArcos" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; color: #EDEDEA; text-decoration: none; border: 1px solid rgba(255,255,255,0.22); padding: 15px 22px; transition: background 0.25s, color 0.25s;" style-hover="background: #EDEDEA; color: #0B0B0C;"><img loading="lazy" decoding="async" src="assets/icon-github.svg" style="width:15px;height:15px;" alt="">GITHUB ↗</a>
       <a href="https://www.linkedin.com/in/ra%C3%BAl-arcos-herrera-b11514175/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; color: #EDEDEA; text-decoration: none; border: 1px solid rgba(255,255,255,0.22); padding: 15px 22px; transition: background 0.25s, color 0.25s;" style-hover="background: #EDEDEA; color: #0B0B0C;"><img loading="lazy" decoding="async" src="assets/icon-linkedin.svg" style="width:15px;height:15px;" alt="">LINKEDIN ↗</a>
       <a href="https://www.instagram.com/raularcosherrera/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; color: #EDEDEA; text-decoration: none; border: 1px solid rgba(255,255,255,0.22); padding: 15px 22px; transition: background 0.25s, color 0.25s;" style-hover="background: #EDEDEA; color: #0B0B0C;"><img loading="lazy" decoding="async" src="assets/icon-instagram.svg" style="width:15px;height:15px;" alt="">INSTAGRAM ↗</a>
       <a href="https://members.iracing.com/membersite/member/Home.do" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; color: #EDEDEA; text-decoration: none; border: 1px solid rgba(255,255,255,0.22); padding: 15px 22px; transition: background 0.25s, color 0.25s;" style-hover="background: #EDEDEA; color: #0B0B0C;"><img loading="lazy" decoding="async" src="assets/icon-iracing.svg" style="width:15px;height:15px;" alt="">IRACING ↗</a>
     </div>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 96px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.09); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; color: #5B5B58;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 96px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.09); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; color: #8E8E89;">
       <span>© 2026 RAÚL ARCOS HERRERA — CÁDIZ, ES</span>
       <span>RAH</span>
     </div>
@@ -586,31 +395,11 @@
 <script src="./racing-config.js?v=20261024-phone-ready"></script>
 <script src="./racing-core.js?v=20261024-phone-ready"></script>
 <script src="./racing-live.js?v=20261024-phone-ready"></script>
- <script src="./racing-game.js?v=20261024-phone-ready"></script>
+ <script src="./racing-game.js?v=20261107-race-ui"></script>
 <script src="./racing-lab.js?v=20261024-phone-ready"></script>
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/x-dc" data-dc-script>
+<script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   componentDidMount() {
-    // Wall clock
-    const tickClock = () => {
-      const el = document.getElementById('rah-clock');
-      if (el) el.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
-    };
-    tickClock();
-    this._clockInt = setInterval(tickClock, 1000);
-
-    // Session timer (lap-time style)
-    this._t0 = performance.now();
-    this._sessInt = setInterval(() => {
-      const el = document.getElementById('rah-session');
-      if (!el) return;
-      const ms = performance.now() - this._t0;
-      const m = Math.floor(ms / 60000);
-      const s = Math.floor((ms % 60000) / 1000);
-      const mil = Math.floor(ms % 1000);
-      el.textContent = m + ':' + String(s).padStart(2, '0') + '.' + String(mil).padStart(3, '0');
-    }, 47);
-
     // Scroll progress bar
     this._onScroll = () => {
       const el = document.getElementById('rah-progress');
@@ -621,16 +410,6 @@ class Component extends DCLogic {
     };
     window.addEventListener('scroll', this._onScroll, { passive: true });
     this._onScroll();
-
-    // Staggered fade-up via CSS animation on each rh-marked element
-    const applyAnimations = () => {
-      document.querySelectorAll('[data-rh]').forEach((el, i) => {
-        const d = parseFloat(el.getAttribute('data-rh-delay') || '0');
-        el.style.animation = 'rahFadeUp 0.7s cubic-bezier(0.16,1,0.3,1) ' + (d + i * 38) + 'ms both';
-      });
-    };
-    requestAnimationFrame(applyAnimations);
-    setTimeout(applyAnimations, 250);
 
     // Language toggle — must be attached here; onclick attr is consumed by dc-runtime as a React string prop
     const langBtn = document.getElementById('rah-lang');
@@ -650,8 +429,6 @@ class Component extends DCLogic {
   }
 
   componentWillUnmount() {
-    clearInterval(this._clockInt);
-    clearInterval(this._sessInt);
     window.removeEventListener('scroll', this._onScroll);
   }
 
@@ -669,16 +446,13 @@ const RAH_I18N = {
     'nav.timeline': 'TIMELINE',
     'nav.contact': 'CONTACT',
     'nav.racing': 'RACING LAB',
-    'hero.bio': 'Software engineer at GTD — Defense & Security, building multi-threaded, mission-critical systems in C++ and Python: computer vision, FPGA pipelines and real-time comms. Off the clock, I build racing software.',
-    'hero.base': 'BASE — CÁDIZ, SPAIN · 36.53°N 6.29°W',
-    'hero.now': 'NOW — SOFTWARE ENGINEER @ GTD · SIDE PROJECT: IRCOPILOT.COM',
+    'hero.bio': 'Software engineer at GTD — Defense & Security in Cádiz. I write C++ and Python for defense systems: computer vision, FPGA integration and real-time communications. In my spare time I build sim-racing software, including the racing game on this page.',
     'hero.email': 'EMAIL ME',
     'hero.racing': '▶ RACE ON THIS SITE — RACING LAB',
     'hero.clickme': 'CLICK ME ↓',
     'exp.title': '01 — EXPERIENCE',
-    'exp.sub': 'HISTORY',
     'exp.col.role': 'ROLE — TEAM',
-    'exp.col.stint': 'STINT',
+    'exp.col.stint': 'DATES',
     'exp.col.loc': 'LOCATION',
     'exp.current': 'CURRENT',
     'exp.01.role': 'Software Engineer',
@@ -695,47 +469,35 @@ const RAH_I18N = {
     'exp.edu': 'EDU — BSc COMPUTER SCIENCE ENGINEERING · UNIVERSITY OF CÁDIZ · 2018–2024',
     'exp.lang': 'LANG — ES NATIVE · EN C1',
     'proj.title': '02 — PROJECTS',
-    'proj.sub': 'PROJECTS',
-    'proj.irc.desc': 'An AI race engineer for iRacing you actually talk to — realtime, multilingual voice conversation mid-stint. Shipped as a paid desktop app with backend, payments and web, end to end.',
-    'proj.overlays.cta': 'FREE DOWNLOAD →',
+    'proj.irc.desc': "A voice race engineer for iRacing. You talk to it during a session and it answers in real time, in several languages. It's a paid desktop app; I built the app, the backend, payments and the website.",
+    'proj.overlays.src': 'SOURCE ON GITHUB ↗',
+    'proj.overlays.cta': 'DOWNLOAD & LIVE DEMOS →',
     'nav.overlays': 'OVERLAYS',
-    'proj.overlays.desc': 'Open-source Python web app that streams live iRacing data into customisable overlays — on screen or in the browser, ready for OBS. Built so new overlays are trivial to add.',
+    'proj.overlays.desc': 'Free, open-source Python app that streams live iRacing data into 14 overlays, on top of the game or as OBS browser sources. The overlays page runs every one of them live in your browser.',
     'proj.telemetry.desc': "Formula Gades' first live telemetry and datalogging system: CAN reads from the ECU, an ESP32 pushing MQTT packets over LTE, visualised in a Node-RED web service.",
-    'proj.robot.desc': 'A ROS-based autonomous differential-drive robot: LIDAR mapping and navigation, YOLOv7 + OpenCV to see and interact with people, and a web interface to watch it think.',
-    'story.title': '03 — STORY',
-    'story.sub': 'MY PATH',
-    'story.intro': "Born in Cádiz. Studied Computer Science because I wanted to understand how things work. Got obsessed with making things fast and precise — first at university, building a real Formula Student car, then writing software for defense systems. In the time left over I build software for sim racing. Here's the full picture.",
-    'tl.irc.date': '2026 — NOW · PERSONAL PROJECT',
-    'tl.irc.desc': 'An AI engineer you actually talk to in realtime during a sim session. Full desktop product with voice, backend and payments — built end to end.',
-    'tl.gtd.date': '2023 — NOW · FULL-TIME',
-    'tl.gtd.desc': 'Software engineer building multi-threaded systems in C++ and Python — computer vision, FPGA pipelines, real-time distributed comms for critical defense applications. Three months on-site in Riyadh in late 2025.',
-    'tl.riyadh.date': 'SEP — DEC 2025 · DEPLOYMENT',
-    'tl.riyadh.desc': 'Three months on-site at SAMINavantia — technical consulting and development for the HAZEM Lite defense project.',
-    'tl.overlays.date': '2024 — NOW · OPEN SOURCE',
-    'tl.overlays.desc': 'Open-source Python web app streaming live sim data into customisable on-screen overlays for OBS or the browser.',
-    'tl.univ.date': '2024 · DEGREE PROJECT + GRADUATION',
-    'tl.univ.title': 'University of Cádiz — end',
-    'tl.univ.desc': 'Six years, one degree. Final project: an autonomous ROS robot with LIDAR navigation, YOLOv7 detection and a live web interface. BSc Computer Science Engineering.',
-    'tl.fs24.date': '2024 · FORMULA STUDENT',
-    'tl.fs24.title': 'Spain',
-    'tl.fs24.desc': 'Formula Gades competed in Spain once more. One of the final events for the team.',
-    'tl.gtd_start.date': 'OCT 2022 · TRAINEE',
-    'tl.gtd_start.desc': 'First step into professional software. Joined GTD as a trainee engineer — the beginning of building systems that matter.',
-    'tl.fs22.date': 'AUG 2022 · FORMULA STUDENT',
-    'tl.fs22.title': 'FS GERMANY & SPAIN',
-    'tl.fs22.desc': 'Formula Student Germany 2022 — Hockenheimring — and Formula Student Spain 2022. My final year leading the electronics team with Formula Gades.',
-    'tl.fs21.date': '2021 · FORMULA STUDENT',
-    'tl.fs21.title': 'FS CZECH REPUBLIC & SPAIN',
-    'tl.fs21.desc': 'Formula Student Czech Republic 2021 — Brno — and Formula Student Spain 2021. First international season with Formula Gades.',
-    'tl.univ_start.date': '2018 — 2024 · EDUCATION',
-    'tl.univ_start.title': 'University of Cádiz — start',
-    'tl.univ_start.desc': 'Started BSc Computer Science Engineering. The beginning of everything that followed.',
-    'tl.fg.date': '2018 · FORMULA STUDENT',
-    'tl.fg.title': 'Formula Gades',
-    'tl.fg.desc': 'Joined the Formula Student team at university. Started building real cars.',
+    'proj.robot.desc': 'Autonomous differential-drive robot on ROS: LIDAR mapping and navigation, YOLOv7 and OpenCV to detect and interact with people, and a web interface for monitoring it. My final degree project.',
+    'story.title': '03 — TIMELINE',
+    'story.intro': 'Photos from the events behind the CV: Formula Student with Formula Gades from 2018, graduating from the University of Cádiz, and three months in Riyadh.',
+    'tl.riyadh.date': 'SEP — DEC 2025',
+    'tl.riyadh.desc': 'Three months on site at SAMINavantia, working on the HAZEM Lite project for GTD.',
+    'tl.univ.date': '2024',
+    'tl.univ.title': 'Graduation, University of Cádiz',
+    'tl.univ.desc': 'Finished the BSc in Computer Science Engineering. My final project was the autonomous ROS robot listed under Projects.',
+    'tl.fs24.date': '2024',
+    'tl.fs24.title': 'Formula Student Spain',
+    'tl.fs24.desc': "Formula Gades at Formula Student Spain, one of the team's last events.",
+    'tl.fs22.date': 'AUG 2022',
+    'tl.fs22.title': 'FS Germany & FS Spain',
+    'tl.fs22.desc': "Hockenheimring for Formula Student Germany, then Formula Student Spain. My last season leading the team's electronics department.",
+    'tl.fs21.date': '2021',
+    'tl.fs21.title': 'FS Czech Republic & FS Spain',
+    'tl.fs21.desc': 'Brno for Formula Student Czech Republic, then Formula Student Spain. First international season with Formula Gades.',
+    'tl.fg.date': '2018',
+    'tl.fg.title': 'Joining Formula Gades',
+    'tl.fg.desc': 'Joined Formula Gades, the Formula Student team at the University of Cádiz.',
     'contact.title': '04 — CONTACT',
-    'contact.heading': "Let's talk.",
-    'contact.desc': 'Got a project, an opportunity, or just want to talk software? Get in touch.',
+    'contact.heading': 'Write to me.',
+    'contact.desc': "Email is the quickest way to reach me. I'm also on LinkedIn and GitHub.",
     'contact.email': 'EMAIL ME',
   },
   es: {
@@ -745,16 +507,13 @@ const RAH_I18N = {
     'nav.timeline': 'TRAYECTORIA',
     'nav.contact': 'CONTACTO',
     'nav.racing': 'RACING LAB',
-    'hero.bio': 'Ingeniero de software en GTD — Defensa y Seguridad, desarrollando sistemas críticos multihilo en C++ y Python: visión artificial, pipelines FPGA y comunicaciones en tiempo real. En mi tiempo libre, construyo software para el sim racing.',
-    'hero.base': 'BASE — CÁDIZ, ESPAÑA · 36.53°N 6.29°W',
-    'hero.now': 'AHORA — SOFTWARE ENGINEER @ GTD · PROYECTO PROPIO: IRCOPILOT.COM',
+    'hero.bio': 'Ingeniero de software en GTD — Defensa y Seguridad, en Cádiz. Escribo C++ y Python para sistemas de defensa: visión artificial, integración FPGA y comunicaciones en tiempo real. En mi tiempo libre hago software de sim racing, incluido el juego de carreras de esta página.',
     'hero.email': 'ESCRÍBEME',
     'hero.racing': '▶ CORRE EN ESTA WEB — RACING LAB',
     'hero.clickme': 'CLÍCAME ↓',
     'exp.title': '01 — EXPERIENCIA',
-    'exp.sub': 'HISTORIAL',
     'exp.col.role': 'ROL — EQUIPO',
-    'exp.col.stint': 'PERÍODO',
+    'exp.col.stint': 'FECHAS',
     'exp.col.loc': 'UBICACIÓN',
     'exp.current': 'ACTUAL',
     'exp.01.role': 'Software Engineer',
@@ -771,47 +530,35 @@ const RAH_I18N = {
     'exp.edu': 'EDU — GRADO EN ING. INFORMÁTICA · UNIVERSIDAD DE CÁDIZ · 2018–2024',
     'exp.lang': 'IDIOMAS — ES NATIVO · EN C1',
     'proj.title': '02 — PROYECTOS',
-    'proj.sub': 'PROYECTOS',
-    'proj.irc.desc': 'Un ingeniero de carreras con IA con el que hablas de verdad — conversación de voz en tiempo real y multilingüe durante la vuelta. Lanzado como app de escritorio de pago con backend, pagos y web, de principio a fin.',
-    'proj.overlays.cta': 'DESCARGA GRATIS →',
+    'proj.irc.desc': 'Un ingeniero de carrera por voz para iRacing. Le hablas durante la sesión y responde en tiempo real, en varios idiomas. Es una app de escritorio de pago; hice la app, el backend, los pagos y la web.',
+    'proj.overlays.src': 'CÓDIGO EN GITHUB ↗',
+    'proj.overlays.cta': 'DESCARGA Y DEMOS EN DIRECTO →',
     'nav.overlays': 'OVERLAYS',
-    'proj.overlays.desc': 'App web open-source en Python que transmite datos de iRacing en tiempo real a overlays personalizables — en pantalla o en el navegador, lista para OBS. Diseñada para que añadir nuevos overlays sea trivial.',
+    'proj.overlays.desc': 'App gratuita y open source en Python que lleva los datos de iRacing en directo a 14 overlays, encima del juego o como fuente de navegador en OBS. En la página de overlays puedes verlos todos funcionando en el navegador.',
     'proj.telemetry.desc': 'El primer sistema de telemetría y datalogging en tiempo real de Formula Gades: lecturas CAN de la ECU, un ESP32 enviando paquetes MQTT por LTE, visualizado en un servicio web Node-RED.',
-    'proj.robot.desc': 'Un robot autónomo de tracción diferencial basado en ROS: mapeo y navegación con LIDAR, YOLOv7 + OpenCV para detectar e interactuar con personas, e interfaz web para visualizar su razonamiento.',
-    'story.title': '03 — HISTORIA',
-    'story.sub': 'MI CAMINO',
-    'story.intro': 'Nacido en Cádiz. Estudié Informática porque quería entender cómo funcionan las cosas. Me obsesioné con hacer cosas rápidas y precisas — primero en la universidad, construyendo un coche de Formula Student real, luego escribiendo software para sistemas de defensa. En el tiempo libre, construyo software para el sim racing. Aquí está el cuadro completo.',
-    'tl.irc.date': '2026 — HOY · PROYECTO PROPIO',
-    'tl.irc.desc': 'Un ingeniero de IA con el que hablas en tiempo real durante una sesión de sim. Producto de escritorio completo con voz, backend y pagos — construido de principio a fin.',
-    'tl.gtd.date': '2023 — HOY · JORNADA COMPLETA',
-    'tl.gtd.desc': 'Ingeniero de software desarrollando sistemas multihilo en C++ y Python — visión artificial, pipelines FPGA, comunicaciones distribuidas en tiempo real para aplicaciones de defensa críticas. Tres meses in situ en Riad a finales de 2025.',
-    'tl.riyadh.date': 'SEP — DIC 2025 · DESPLIEGUE',
-    'tl.riyadh.desc': 'Tres meses in situ en SAMINavantia — consultoría técnica y desarrollo para el proyecto de defensa HAZEM Lite.',
-    'tl.overlays.date': '2024 — HOY · OPEN SOURCE',
-    'tl.overlays.desc': 'App web open-source en Python que transmite datos de sim en tiempo real a overlays personalizables en pantalla para OBS o el navegador.',
-    'tl.univ.date': '2024 · PROYECTO FIN DE GRADO + GRADUACIÓN',
-    'tl.univ.title': 'Universidad de Cádiz — fin',
-    'tl.univ.desc': 'Seis años, un título. Proyecto final: un robot autónomo ROS con navegación LIDAR, detección YOLOv7 e interfaz web en tiempo real. Grado en Ingeniería Informática.',
-    'tl.fs24.date': '2024 · FORMULA STUDENT',
-    'tl.fs24.title': 'España',
-    'tl.fs24.desc': 'Formula Gades compitió en España una vez más. Uno de los últimos eventos para el equipo.',
-    'tl.gtd_start.date': 'OCT 2022 · TRAINEE',
-    'tl.gtd_start.desc': 'Primer paso en el software profesional. Me uní a GTD como ingeniero en prácticas — el comienzo de construir sistemas que importan.',
-    'tl.fs22.date': 'AGO 2022 · FORMULA STUDENT',
-    'tl.fs22.title': 'FS GERMANY & SPAIN',
-    'tl.fs22.desc': 'Formula Student Alemania 2022 — Hockenheimring — y Formula Student España 2022. Mi último año liderando el departamento de electrónica con Formula Gades.',
-    'tl.fs21.date': '2021 · FORMULA STUDENT',
-    'tl.fs21.title': 'FS CZECH REPUBLIC & SPAIN',
-    'tl.fs21.desc': 'Formula Student República Checa 2021 — Brno — y Formula Student España 2021. Primera temporada internacional con Formula Gades.',
-    'tl.univ_start.date': '2018 — 2024 · EDUCACIÓN',
-    'tl.univ_start.title': 'Universidad de Cádiz — inicio',
-    'tl.univ_start.desc': 'Inicio del Grado en Ingeniería Informática. El comienzo de todo lo que vino después.',
-    'tl.fg.date': '2018 · FORMULA STUDENT',
-    'tl.fg.title': 'Formula Gades',
-    'tl.fg.desc': 'Me uní al equipo de Formula Student en la universidad. Empecé a construir coches de verdad.',
+    'proj.robot.desc': 'Robot autónomo de tracción diferencial con ROS: mapeo y navegación con LIDAR, YOLOv7 y OpenCV para detectar e interactuar con personas, e interfaz web para supervisarlo. Mi proyecto fin de grado.',
+    'story.title': '03 — TRAYECTORIA',
+    'story.intro': 'Fotos de lo que hay detrás del CV: Formula Student con Formula Gades desde 2018, la graduación en la Universidad de Cádiz y tres meses en Riad.',
+    'tl.riyadh.date': 'SEP — DIC 2025',
+    'tl.riyadh.desc': 'Tres meses in situ en SAMINavantia, trabajando en el proyecto HAZEM Lite para GTD.',
+    'tl.univ.date': '2024',
+    'tl.univ.title': 'Graduación, Universidad de Cádiz',
+    'tl.univ.desc': 'Terminé el Grado en Ingeniería Informática. Mi proyecto fin de grado fue el robot autónomo ROS que aparece en Proyectos.',
+    'tl.fs24.date': '2024',
+    'tl.fs24.title': 'Formula Student España',
+    'tl.fs24.desc': 'Formula Gades en Formula Student España, uno de los últimos eventos del equipo.',
+    'tl.fs22.date': 'AGO 2022',
+    'tl.fs22.title': 'FS Alemania y FS España',
+    'tl.fs22.desc': 'Hockenheimring en Formula Student Alemania y después Formula Student España. Mi última temporada al frente del departamento de electrónica.',
+    'tl.fs21.date': '2021',
+    'tl.fs21.title': 'FS República Checa y FS España',
+    'tl.fs21.desc': 'Brno en Formula Student República Checa y después Formula Student España. Primera temporada internacional con Formula Gades.',
+    'tl.fg.date': '2018',
+    'tl.fg.title': 'Entrada en Formula Gades',
+    'tl.fg.desc': 'Me uní a Formula Gades, el equipo de Formula Student de la Universidad de Cádiz.',
     'contact.title': '04 — CONTACTO',
-    'contact.heading': 'Hablemos.',
-    'contact.desc': '¿Tienes un proyecto, una oportunidad, o simplemente quieres hablar de software? Contáctame.',
+    'contact.heading': 'Escríbeme.',
+    'contact.desc': 'El correo es la forma más rápida de contactarme. También estoy en LinkedIn y GitHub.',
     'contact.email': 'ESCRÍBEME',
   }
 };
