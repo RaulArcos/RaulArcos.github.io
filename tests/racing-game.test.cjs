@@ -450,7 +450,7 @@ test('the personal ghost replays the saved lap at the right time and is only rep
     const el = env.session.elapsed(), mark = ctx.calls.filter(c => c[0] === 'fillText' && c[1] === 'Ghost').pop();
     if (el !== null && el > 2000 && el < first.ms && mark) {
       const exp = Core.ghostAt(first.frames, el);
-      assert.ok(Math.abs(mark[2] - exp.x) < 1e-6 && Math.abs(mark[3] - (exp.y - 17 * 1.35)) < 1e-6, `ghost at ${el}`);
+      assert.ok(Math.abs(mark[2] - exp.x) < 1e-6 && Math.abs(mark[3] - (exp.y - 12)) < 1e-6, `ghost at ${el}`);
       checked++;
     }
   }

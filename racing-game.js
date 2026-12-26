@@ -310,8 +310,9 @@
   }
 
   // ── Car ───────────────────────────────────────────────────────────────────
-  // A single-seater seen from above: 10 × 26 track units, nose towards -y, turning about (0, 0).
-  // Only the drawing: the physics sees a point, so lap times and ghosts are not affected.
+  // A single-seater seen from above, nose towards -y, turning about (0, 0). It is as big as what the
+  // physics collides with, a circle of radius Core.CAR_R (6 track units): 11 wide and 14 long, so the
+  // tyres reach the edge of the tarmac when the car does. Keep it that size, on phones too.
   function drawF1(c, body, helmet, steer) {
     const shape = pts => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); };
     const both = pts => { shape(pts); shape(pts.map((v, i) => i % 2 ? v : -v)); };
@@ -323,22 +324,22 @@
     };
     // suspension
     c.strokeStyle = '#0c0c0e'; c.lineWidth = .5; c.beginPath();
-    for (const m of [-1, 1]) { c.moveTo(m, -6.6); c.lineTo(m * 3.9, -7.6); c.moveTo(m, -5.2); c.lineTo(m * 3.9, -6.4); c.moveTo(m, 6.4); c.lineTo(m * 3.8, 7.6); c.moveTo(m, 8.4); c.lineTo(m * 3.8, 8.4); }
+    for (const m of [-1, 1]) { c.moveTo(m, -4); c.lineTo(m * 4, -3.6); c.moveTo(m, -2.6); c.lineTo(m * 4, -2.8); c.moveTo(m, 3.6); c.lineTo(m * 4, 3.6); c.moveTo(m, 4.6); c.lineTo(m * 4, 4.4); }
     c.stroke();
-    c.fillStyle = '#17171a'; both([0, -3.4, 2.6, -2.6, 3.5, -.8, 3.5, 5, 2.2, 8.4, 0, 9.4]);        // floor
-    wheel(-4, -7, 1.9, 4, steer); wheel(4, -7, 1.9, 4, steer); wheel(-3.9, 8, 2.3, 4.4, 0); wheel(3.9, 8, 2.3, 4.4, 0);
+    c.fillStyle = '#17171a'; both([0, -2, 2.6, -1.7, 3.5, -.8, 3.4, 1.6, 2.2, 4.8, 0, 5.4]);        // floor
+    wheel(-4.3, -3.2, 1.9, 3, steer); wheel(4.3, -3.2, 1.9, 3, steer); wheel(-4.1, 3.9, 2.3, 3.5, 0); wheel(4.1, 3.9, 2.3, 3.5, 0);
     c.fillStyle = body;
-    both([0, -13, 1.6, -12.8, 5, -11.6, 5, -10.2, 1.4, -11.2, 0, -11.2]);                          // front wing
-    both([0, -12.4, .7, -12.2, 1.15, -7, 1.5, -3.4, 1.5, 0, 1.2, 7, .5, 11, 0, 11]);               // nose to gearbox
-    both([1.2, -1.8, 2.7, -1.6, 3.1, -.4, 2.9, 3, 1.5, 7.2, 1, 7.6]);                              // sidepods
-    c.fillRect(-3.6, 11, 7.2, 1.9);                                                                // rear wing
+    both([0, -7, 1.6, -6.9, 5, -6.3, 5, -5.2, 1.4, -5.7, 0, -5.7]);                                // front wing
+    both([0, -6.6, .7, -6.5, 1.2, -3.6, 1.6, -1.6, 1.6, 0, 1.3, 3.6, .7, 6, 0, 6]);                // nose to gearbox
+    both([1.3, -1.3, 2.8, -1.1, 3.2, -.4, 3, 1.1, 1.7, 3.8, 1.1, 4]);                              // sidepods
+    c.fillRect(-3.8, 5.8, 7.6, 1.2);                                                               // rear wing
     c.fillStyle = 'rgba(0,0,0,.42)';
-    c.fillRect(-3.6, 12.1, 7.2, .35); both([1.5, -1.6, 2.6, -1.4, 2.8, -.7, 1.5, -.7]);             // wing slot, air intakes
-    both([0, 2, .45, 2.2, .25, 9.6, 0, 9.6]);                                                      // engine cover
-    c.fillStyle = '#17171a'; both([4.5, -11.9, 5.2, -11.9, 5.2, -9.8, 4.5, -10]); both([3.3, 10.6, 3.9, 10.6, 3.9, 13.1, 3.3, 13.1]);   // end plates
-    both([0, -3.6, .8, -3, 1.05, -1, .9, 1.3, 0, 1.6]);                                            // cockpit
-    c.fillStyle = helmet; c.beginPath(); c.arc(0, -.5, .85, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#0c0c0e'; c.lineWidth = .4; c.beginPath(); c.moveTo(0, -3.4); c.lineTo(0, -1.9); c.stroke();                       // halo
+    c.fillRect(-3.8, 6.45, 7.6, .25); both([1.6, -1.2, 2.7, -1, 2.9, -.5, 1.6, -.5]);               // wing slot, air intakes
+    both([0, 1.3, .45, 1.5, .25, 5.4, 0, 5.4]);                                                    // engine cover
+    c.fillStyle = '#17171a'; both([4.6, -6.5, 5.2, -6.5, 5.2, -4.9, 4.6, -5]); both([3.5, 5.5, 4.1, 5.5, 4.1, 7, 3.5, 7]);   // end plates
+    both([0, -2.5, .9, -2, 1.15, -.6, 1, 1, 0, 1.2]);                                              // cockpit
+    c.fillStyle = helmet; c.beginPath(); c.arc(0, -.2, .95, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#0c0c0e'; c.lineWidth = .4; c.beginPath(); c.moveTo(0, -2.4); c.lineTo(0, -1.4); c.stroke();                       // halo
   }
 
   // ── Entry point ───────────────────────────────────────────────────────────
@@ -451,11 +452,11 @@
     // Menu
     const nameInput = h('input', { id: 'rr-input', placeholder: 'Your name', maxlength: '20', autocomplete: 'off', 'aria-label': 'Your name' });
     const colorInput = h('input', { id: 'rr-color', type: 'color', 'aria-label': 'Car color', value: '#e2483d' });
-    const carView = h('canvas', { id: 'rr-car', width: '264', height: '116', 'aria-hidden': 'true' });
+    const carView = h('canvas', { id: 'rr-car', width: '148', height: '116', 'aria-hidden': 'true' });
     function drawCarView() {
       const c = carView.getContext && carView.getContext('2d'); if (!c) return;
-      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 264, 116);
-      c.translate(132, 58); c.rotate(Math.PI / 2); c.scale(9.4, 9.4); drawF1(c, colorInput.value, '#F4F4F2', 0);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 148, 116);
+      c.translate(74, 58); c.rotate(Math.PI / 2); c.scale(10, 10); drawF1(c, colorInput.value, '#F4F4F2', 0);
     }
     const savedColor = lsGet('rah-race-color');
     colorInput.value = /^#[0-9a-f]{6}$/i.test(savedColor || '') ? savedColor : '#e2483d';
@@ -735,9 +736,9 @@
         if (power>0.0025 || reverse>0) {
           if ((reverse>=Core.PHYS.MAX_REVERSE || power>=Core.PHYS.MAX_POWER) && Math.abs(angVel)<0.002) return;
           driftCtx.fillStyle='rgba(170,158,140,0.28)';
-          // Under the rear tyres: (±3.9, 8) in the car's own axes, at the size it is drawn.
-          const k=carSize(), cos=Math.cos(a), sin=Math.sin(a);
-          for (const side of [-3.9*k, 3.9*k]) driftCtx.fillRect(x+side*cos-8*k*sin-.8, y+side*sin+8*k*cos-.8, 1.6,1.6);
+          // Under the rear tyres: (±4.1, 3.9) in the car's own axes.
+          const cos=Math.cos(a), sin=Math.sin(a);
+          for (const side of [-4.1, 4.1]) driftCtx.fillRect(x+side*cos-3.9*sin-.8, y+side*sin+3.9*cos-.8, 1.6,1.6);
         }
       }
 
@@ -751,11 +752,8 @@
 
       const trackCanvas = buildTrackCanvas(track, session.finishGate);
 
-      // Never drawn narrower than 8 px, so it still reads on a phone.
-      const carSize = () => Math.max(1.35, .8*pixelRatio/sc);
       function drawCar(c, x, y, angle, body, helmet, steer) {
-        const size = carSize();
-        c.save(); c.translate(x,y); c.rotate(angle); c.scale(size,size);
+        c.save(); c.translate(x,y); c.rotate(angle);
         drawF1(c, body, helmet, steer || 0);
         c.restore();
       }
@@ -788,7 +786,7 @@
           const el = session.elapsed(), gp = Core.ghostAt(ghost.frames, el === null ? 0 : el);
           if (gp) {
             ctx.save(); ctx.globalAlpha = 0.45; drawCar(ctx, gp.x, gp.y, gp.angle, '#7fc4ff', '#F4F4F2'); ctx.restore();
-            label(ctx, 'Ghost', gp.x, gp.y-17*carSize(), '#a9d7ff');
+            label(ctx, 'Ghost', gp.x, gp.y-12, '#a9d7ff');
           }
         }
 
@@ -802,7 +800,7 @@
             peerVisuals.set(peer.sessionId,view);
             if (!shown) continue;
             drawCar(ctx,shown.x,shown.y,shown.angle,'#e8ba67','#17171a');
-            label(ctx,peer.name+(peer.driving?'':' (paused)'),shown.x,shown.y+22*carSize(),'#f3cf8c');
+            label(ctx,peer.name+(peer.driving?'':' (paused)'),shown.x,shown.y+24,'#f3cf8c');
           }
           for(const id of peerVisuals.keys())if(!present.has(id))peerVisuals.delete(id);
         }
@@ -810,7 +808,7 @@
         const held = inp();
         wheels += (((held.right?1:0)-(held.left?1:0))*.38 - wheels)*.25;
         drawCar(ctx, car.x, car.y, car.angle, colorInput.value, '#F4F4F2', wheels);
-        label(ctx, username.slice(0,14), car.x, car.y-17*carSize(), '#F4F4F2');
+        label(ctx, username.slice(0,14), car.x, car.y-12, '#F4F4F2');
 
         renderMinimap(ctx);
       }
