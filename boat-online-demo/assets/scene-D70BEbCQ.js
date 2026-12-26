@@ -1,0 +1,30 @@
+import{n as e,t}from"./run-demo-CS0tL7MU.js";var n=8,r=400;function i(t,n){let[i,,a]=t.position,[o,,s]=n.size,[c,,l]=e(n.rotation??[0,0,0,1],[1,0,0]),u=(o-s)/2,d=i-n.position[0],f=a-n.position[2],p=Math.min(Math.max(d*c+f*l,-u),u),m=d-c*p,h=f-l*p,g=Math.hypot(m,h),_=s/2+t.radius-g;if(_<=0||g===0)return[0,0];let v=_*r/g;return[m*v,h*v]}var a=`<section class="controls">
+  <p id="waves-label">Waves</p>
+  <div class="choice" role="group" aria-labelledby="waves-label">
+    <button type="button" data-waves="calm" aria-pressed="true">Calm</button>
+    <button type="button" data-waves="gentle" aria-pressed="false">Gentle</button>
+    <button type="button" data-waves="rough" aria-pressed="false">Rough</button>
+  </div>
+  <p id="speed-label">Boat speed</p>
+  <div class="choice" role="group" aria-labelledby="speed-label">
+    <button type="button" data-speed="slow" aria-pressed="false">Slow</button>
+    <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
+    <button type="button" data-speed="fast" aria-pressed="false">Fast</button>
+  </div>
+  <p id="helm-label">Drive<span class="keys"> with WASD or arrow keys</span></p>
+  <div class="helm" role="group" aria-labelledby="helm-label">
+    <button type="button" data-command="forward" aria-label="Forward" style="grid-area: forward">
+      ↑
+    </button>
+    <button type="button" data-command="left" aria-label="Turn left" style="grid-area: left">
+      ←
+    </button>
+    <button type="button" data-command="back" aria-label="Reverse" style="grid-area: back">
+      ↓
+    </button>
+    <button type="button" data-command="right" aria-label="Turn right" style="grid-area: right">
+      →
+    </button>
+  </div>
+</section>
+`;function o(e,t){let n=[...e],r=e=>{for(let t of n)t.ariaPressed=String(t===e)};for(let e of n)e.addEventListener(`click`,()=>{r(e),t(e)});return r}var s=.08,c=.5,l=class{heading=0;turnRate=0;sideSpeed=0;#e=0;#t=0;#n=null;update(t,n){let[r,,i]=t.position,[a,,o]=e(t.rotation??[0,0,0,1],[1,0,0]);this.heading=Math.atan2(-o,a);let l=this.#n;if(this.#n={x:r,z:i,heading:this.heading},!l||Math.hypot(r-l.x,i-l.z)>c){this.turnRate=this.sideSpeed=this.#e=this.#t=0;return}let d=1-Math.exp(-n/s);this.turnRate+=(u(this.heading-l.heading)/n-this.turnRate)*d,this.#e+=((r-l.x)/n-this.#e)*d,this.#t+=((i-l.z)/n-this.#t)*d,this.sideSpeed=-this.#e*Math.sin(this.heading)-this.#t*Math.cos(this.heading)}},u=e=>Math.atan2(Math.sin(e),Math.cos(e)),d={ArrowUp:`forward`,KeyW:`forward`,ArrowDown:`back`,KeyS:`back`,ArrowLeft:`left`,KeyA:`left`,ArrowRight:`right`,KeyD:`right`},f={slow:100,normal:220,fast:420},p=.5,m=1.8,h=160,g=60,_=250,v=.35,y=class{#e=new Map;#t=null;#n=new l;#r=f.normal;#i=0;#a=0;constructor(e,t){o(t,e=>this.#r=f[e.dataset.speed]),addEventListener(`keydown`,e=>this.#o(e)),addEventListener(`keyup`,e=>this.#e.delete(e.code)),addEventListener(`blur`,()=>this.#e.clear());for(let t of e){let e=t.dataset.command;t.addEventListener(`pointerdown`,n=>{t.setPointerCapture(n.pointerId),this.#e.set(`pointer ${n.pointerId}`,e)}),t.addEventListener(`lostpointercapture`,e=>{this.#e.delete(`pointer ${e.pointerId}`)}),t.addEventListener(`contextmenu`,e=>e.preventDefault())}}takeOver(e){this.#t=e,this.#i=0,this.#a=0,this.#n=new l}update(e){if(!this.#t||e<=0)return;let t=1-Math.exp(-e/v);this.#i+=(this.#s(`forward`,`back`)-this.#i)*t,this.#a+=(this.#s(`left`,`right`)-this.#a)*t,this.#n.update(this.#t,e);let{heading:n,turnRate:r,sideSpeed:i}=this.#n,a=this.#i<-.1,o=this.#i*this.#r*(a?p:1),s=-i*_,c=[Math.cos(n),-Math.sin(n)],l=[-Math.sin(n),-Math.cos(n)];this.#t.force=[c[0]*o+l[0]*s,0,c[1]*o+l[1]*s];let u=this.#a*m*(a?-1:1);this.#t.torque=[0,u*g+(u-r)*h,0]}#o(e){let t=d[e.code];!t||e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLInputElement&&e.code.startsWith(`Arrow`)||(e.preventDefault(),this.#e.set(e.code,t))}#s(e,t){let n=[...this.#e.values()];return Number(n.includes(e))-Number(n.includes(t))}},b={calm:[0,0],gentle:[.3,.2],rough:[1.3,.8]},x=1.5,S=class{#e;#t;#n=`calm`;#r=0;#i=0;rhythm=[1,1];onPick=null;constructor(e){this.#e=[...e],this.#t=o(this.#e,e=>{this.#n=e.dataset.waves,this.onPick?.(this.#n)})}get name(){return this.#n}set(e){this.#n=e;let t=this.#e.find(({dataset:t})=>t.waves===e);t&&this.#t(t)}update(e,t){let n=1-Math.exp(-t/x),r=b[this.#n];this.#r+=(r[0]-this.#r)*n,this.#i+=(r[1]-this.#i)*n;let[i,a]=this.rhythm,o=e.time,[,s]=e.gravity;e.gravity=[this.#r*Math.sin(o*i),s,this.#i*Math.sin(o*a+1)]}},C=.12,w=.07,T=.5,E=1.5,D=.4;async function O(e){let{waterDepth:r,otherBoats:o}=e;document.body.insertAdjacentHTML(`beforeend`,a);let s=e=>document.querySelectorAll(`[data-${e}]`),c=new y(s(`command`),s(`speed`)),l=new S(s(`waves`));o?.shareWaves(l),await t({particles:e.particles,...o&&{minParticles:k(e)},options:t=>{let n=function(e,t){return Math.min(Math.sqrt(t/k(e)),1)}(e,t),{width:i,height:a,depth:o}=e.tank,{camera:s}=e,{zoom:c=1}=s;return{tank:{width:i*n,height:a,depth:o*n},fill:r/a,camera:{...s,zoom:Math.max(c*n,Math.min(c,E))}}},onStart:t=>{let{width:a,depth:s}=t.tank,u=e.buoys.filter(([e,t])=>Math.abs(e)<a/2-T&&Math.abs(t)<s/2-T).map(([e,t])=>[e,r,t]),d=e.tank.width/a;l.rhythm=[e.waveRhythm[0]*d,e.waveRhythm[1]*d];let[f,p]=o?.start??[0,0],m={shape:`boat`,position:[f,r+C,p],size:[1.6,.66,.62],density:420,color:o?.color??`#1f4e6b`},h=u.map(e=>({shape:`sphere`,position:e,radius:.16,density:300,color:`#e8b13a`}));t.colliders.push(m,...h),c.takeOver(m),t.onFrame(r=>{c.update(r),l.update(t,r);let a=[m,...o?.update(t,m)??[]];h.forEach((e,t)=>function(e,t,r){let[a,,o]=e.position,s=(t[0]-a)*n,c=(t[2]-o)*n;for(let t of r){let[n,r]=i(e,t);s+=n,c+=r}e.force=[s,0,c]}(e,u[t],a)),e.followBoat&&A(t,m,r)})}})}function k({tank:e,waterDepth:t}){return Math.ceil(e.width*e.depth*t/w**3)}function A({camera:e},t,n){let r=1-Math.exp(-n/D),[i,a,o]=e.target;e.target=[i+(t.position[0]-i)*r,a,o+(t.position[2]-o)*r]}export{O as t};

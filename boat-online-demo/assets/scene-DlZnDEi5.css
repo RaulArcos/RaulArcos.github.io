@@ -1,0 +1,1 @@
+.helm{grid-template-columns:repeat(3,1fr);grid-template-areas:".forward.""left back right";gap:6px;display:grid}.helm button{touch-action:none;-webkit-user-select:none;user-select:none;height:44px;font-size:1.125rem}.helm button:active{background:var(--line)}
