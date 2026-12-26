@@ -9,7 +9,7 @@
   }
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
-  const TTL = 15000, LIMIT = 256;
+  const TTL = 15000, LIMIT = 256, MAX_IN_FLIGHT = 2;
   function createLiveClient(options) {
     const core = options.core, now = options.now || Date.now, win = options.window;
     const api = options.api || null, entries = new Map(), rooms = new Map(), listeners = new Set();
@@ -67,29 +67,44 @@
     function join(trackId, rawName) {
       const name = core.cleanName(rawName);
       if (!validTrack(trackId) || !name || destroyed) return null;
-      const id=randomId();let sequence=0,closed=false,busy=false;
+      const id=randomId();let sequence=0,closed=false,publishing=0,polling=0,polls=0,appliedPoll=0;
+      // The sequence doubles as the send time in ms, so receivers can replay motion at its real pace.
+      // Performance time keeps it steady if the system clock is adjusted mid-race.
+      const perf=win && win.performance,joinedAt=now(),perfStart=perf ? perf.now() : 0;
+      const nextSequence=()=>Math.max(sequence+1,Math.floor(perf ? joinedAt+perf.now()-perfStart : now()));
+      async function publish() {
+        if (publishing>=MAX_IN_FLIGHT) return;
+        publishing++;
+        try { await api.publishRacer(room.state); }
+        catch { /* The local tab channel keeps working during network failures. */ }
+        finally { publishing--; }
+      }
+      async function poll() {
+        if (polling>=MAX_IN_FLIGHT) return;
+        polling++;const order=++polls;
+        try {
+          const list=await api.racers(trackId);
+          // Overlapping replies can arrive out of order; an older list must not bring back a departed car.
+          if (!list || closed || destroyed || order<appliedPoll) return;
+          appliedPoll=order;
+          const ids=new Set(list.map(p=>p.sessionId));
+          for(const [key,e] of entries) if(e.source==='remote' && e.trackId===trackId && !ids.has(key)) entries.delete(key);
+          for(const state of list) if(state.sessionId!==id) accept(state,'remote');
+          emit();
+        } catch { /* Keep the last known cars until they expire. */ }
+        finally { polling--; }
+      }
       const room={id,state:null,
         update(car,driving) {
           if (closed || destroyed) return;
           const angle=car.angle-2*Math.PI*Math.round(car.angle/(2*Math.PI));
-          const state={sessionId:id,sequence:++sequence,trackId,name,x:car.x,y:car.y,angle,driving:!!driving};
+          const state={sessionId:id,sequence:sequence=nextSequence(),trackId,name,x:car.x,y:car.y,angle,driving:!!driving};
           if (!accept(state,'self')) return;
           room.state=state;broadcast({type:'state',...state});emit();
         },
         async sync() {
-          if (!api || !room.state || closed || destroyed || busy) return;
-          busy=true;
-          try {
-            await api.publishRacer(room.state);
-            if (closed || destroyed) return;
-            const list=await api.racers(trackId);
-            if (!list || closed || destroyed) return;
-            const ids=new Set(list.map(p=>p.sessionId));
-            for(const [key,e] of entries) if(e.source==='remote' && e.trackId===trackId && !ids.has(key)) entries.delete(key);
-            for(const state of list) if(state.sessionId!==id) accept(state,'remote');
-            emit();
-          } catch { /* The local tab channel keeps working during network failures. */ }
-          finally {busy=false;}
+          if (!api || !room.state || closed || destroyed) return;
+          await Promise.all([publish(),poll()]); // independent: a slow send never delays receiving
         },
         close() {
           if(closed) return Promise.resolve();

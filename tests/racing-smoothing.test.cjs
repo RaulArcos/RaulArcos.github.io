@@ -57,3 +57,24 @@ test('visual sampling never publishes or changes the raw peer coordinates',()=>{
   for(let t=200,sequence=2;sequence<1000;t+=200,sequence++)view.push(peer(sequence,100+(sequence%2)*10),t);
   assert.ok(Number.isFinite(view.sample(199600).x));
 });
+
+test('sender-clock snapshots replay at a steady speed despite uneven arrival and unrelated clocks',()=>{
+  const view=Core.createPeerInterpolator(),base=1.8e12,late=[30,190,60,210,20,170,90,200];
+  const arrivals=Array.from({length:40},(_,i)=>({at:i*200+late[i%late.length],state:peer(base+i*200,100+i*20)}));
+  let next=0,last=null;
+  for(let t=0;t<7800;t+=1000/60){
+    while(next<arrivals.length&&arrivals[next].at<=t)view.push(arrivals[next++].state,t);
+    const shown=view.sample(t);
+    if(shown&&t>1500){const speed=(shown.x-last)*60;assert.ok(speed>85&&speed<115,`steady speed at ${t}: ${speed}`);}
+    last=shown&&shown.x;
+  }
+});
+
+test('corners are drawn as curves and a new snapshot does not bend the segment on screen',()=>{
+  const view=Core.createPeerInterpolator(),R=100,at=i=>({sequence:i+1,x:300+R*Math.cos(i*0.3),y:300+R*Math.sin(i*0.3),angle:0,driving:true});
+  for(let i=0;i<5;i++)view.push(at(i),i*200);
+  const mid=view.sample(850); // halfway between snapshots 2 and 3
+  assert.ok(Math.abs(Math.hypot(mid.x-300,mid.y-300)-R)<0.1,'a straight segment would cut the corner by over 1 unit');
+  const before=view.sample(1100);view.push({...at(5),x:320,y:320},1100);
+  assert.deepEqual(view.sample(1100),before);
+});

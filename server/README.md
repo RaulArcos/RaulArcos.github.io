@@ -76,7 +76,7 @@ Legacy lap scores remain Firebase-backed in `/rah-lb-wide-v2`; earlier Firebase/
 
 ### Live positions and limits
 
-Live sessions use random 32-character lowercase hex IDs and increasing positive safe-integer sequences. Position, finite angle (±π), boolean state, name (up to 20 characters) and track are validated. State expires after 15 seconds. Leave tombstones prevent stale updates undoing a leave. The map is memory-only and capped at 2000 entries; restart clears positions, not scores.
+Live sessions use random 32-character lowercase hex IDs and increasing positive safe-integer sequences (the browser uses its millisecond clock, so receivers can recover send times). Position, finite angle (±π), boolean state, name (up to 20 characters) and track are validated. State expires after 15 seconds. Leave tombstones prevent stale updates undoing a leave. The map is memory-only and capped at 2000 entries; restart clears positions, not scores.
 
 The browser sends snapshots at five Hz, including parked heartbeats. Live reads/writes each have a separate 1200/minute/IP budget. Old activity-only heartbeats use 120/minute and 45-second expiry. This does not consume score-submission budgets. Rate-limit identity ignores forwarded IPs unless the immediate peer is explicitly trusted.
 

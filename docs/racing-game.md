@@ -76,11 +76,13 @@ References: [Cádiz municipal city map](https://turismo.cadiz.es/es/documento/pl
 
 ## Smooth motion without a faster server tick
 
-`RacingLabCore.createPeerInterpolator()` is a visual-only buffer used by the renderer. It holds at most 12 timestamped snapshots per peer, plays 350ms behind receipt time, and interpolates positions/shortest-angle turns by elapsed time rather than frame count. Your own physics, input response, scores and raw network peer coordinates are unchanged.
+`RacingLabCore.createPeerInterpolator()` is a visual-only buffer used by the renderer. It holds at most 12 snapshots per peer and draws a curve through them by elapsed time rather than frame count. Your own physics, input response, scores and raw network peer coordinates are unchanged.
+
+Each live state's `sequence` is the sender's clock in milliseconds (still strictly increasing), so the server relays send times without any change. Snapshots play back at the pace they were driven, not the pace they arrived. The playout delay adapts to the recent worst arrival, eases at 10% speed instead of jumping, and is capped at 700ms above the fastest recent delivery. Small counter sequences from older cached clients use arrival time with the original fixed 350ms delay.
 
 The buffer can predict at most 120ms (capped at 200 world units/second) across a brief packet gap, then holds instead of drifting indefinitely. Paused peers settle at their final pose. Duplicate/out-of-order inputs are ignored; large teleports or gaps over 1 second reset the visual history. Buffers are discarded when peers leave or the game closes.
 
-The 200ms publish/poll timer, `racing-live.js`, server code, Docker limits and VPS deployment are unchanged. This adds browser rendering work, not a higher network update frequency. The trade-off is about 350ms of display latency for other cars. Very poor connections can still pause; this does not claim unlimited player capacity.
+Publishing and polling run independently every 200ms, with at most two of each in flight, so a slow request does not halve the update rate. Server code, rate limits and VPS deployment are unchanged. Very poor connections can still pause; this does not claim unlimited player capacity.
 
 Tests compare 30Hz/144Hz sampling, continuous motion between 200ms inputs, angle wrap, pause, bounded prediction, stale data, reset and immutable raw inputs. The real Chrome checker also feeds a private synthetic peer at 200ms and measures actual canvas-frame movement; that probe never publishes a fake peer to the VPS. Separate-context checks still prove real HTTPS relay.
 

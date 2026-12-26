@@ -588,39 +588,75 @@
     return { score, ghost };
   }
 
-  // Visual-only playout buffer. Networking, raw positions, lap timing and physics stay unchanged.
-  // Render350ms behind received snapshots; predict at most120ms to bridge brief jitter.
+  // Visual-only playout buffer. Raw positions, lap timing and physics stay unchanged.
+  // Current clients send a millisecond clock as `sequence`, so frames play back at the pace they were driven
+  // even when they arrive unevenly. Small counters (older cached clients) fall back to arrival time.
   function createPeerInterpolator() {
-    const frames = [], DELAY_MS = 350, MAX_AHEAD_MS = 120, MAX_FRAMES = 12;
+    const DELAY_MS = 350, MAX_AHEAD_MS = 120, MAX_FRAMES = 12, CLOCK_MIN = 1e12;
+    const LAG_SAMPLES = 20, LAG_MARGIN_MS = 20, MAX_BUFFER_MS = 700, LAG_SLEW = 0.1;
+    const frames = [], arrivals = [];
+    let clocked = false, lag = null, sampledAt = null;
     const pose = f => ({x:f.x,y:f.y,angle:f.angle});
+    const inWorld = (x,y,angle) => ({x:Math.max(0,Math.min(900,x)),y:Math.max(0,Math.min(560,y)),angle});
+    const slope = (a,b) => ({x:(b.x-a.x)/(b.time-a.time),y:(b.y-a.y)/(b.time-a.time)});
+    // Fixed on first use: a later snapshot must not bend a curve that is already being drawn.
+    function velocityAt(i) {
+      const f=frames[i];
+      if (!f.velocity) f.velocity=f.driving ? slope(frames[Math.max(0,i-1)],frames[Math.min(frames.length-1,i+1)]) : {x:0,y:0};
+      return f.velocity;
+    }
+    // Playout lag (receiver clock minus sender clock) just large enough that the next frame
+    // had always arrived in time recently. Capped so one bad spike cannot add seconds of delay.
+    function targetLag() {
+      if (!clocked) return DELAY_MS;
+      const transit=Math.min(...arrivals.map(a=>a.transit));
+      const needs=arrivals.filter(a=>a.need!==null).map(a=>a.need);
+      return needs.length ? Math.min(Math.max(...needs)+LAG_MARGIN_MS,transit+MAX_BUFFER_MS) : transit+DELAY_MS;
+    }
     return {
       push(peer, time) {
         if (!Number.isFinite(time) || ![peer.x,peer.y,peer.angle].every(Number.isFinite) ||
             peer.x<0 || peer.x>900 || peer.y<0 || peer.y>560) return;
-        const last=frames[frames.length-1];
-        if (last && (peer.sequence===last.sequence || peer.sequence<last.sequence || time<=last.time)) return;
-        if (last && (time-last.time>1000 || Math.hypot(peer.x-last.x,peer.y-last.y)>180)) frames.length=0;
-        frames.push({time,sequence:peer.sequence,x:peer.x,y:peer.y,angle:peer.angle,driving:peer.driving!==false});
+        let last=frames[frames.length-1];
+        if (last && peer.sequence<=last.sequence) return;
+        clocked=peer.sequence>=CLOCK_MIN;
+        const stamp=clocked ? peer.sequence : time;
+        if (last && stamp<=last.time) return;
+        if (last && (stamp-last.time>1000 || Math.hypot(peer.x-last.x,peer.y-last.y)>180)) {frames.length=0;last=null;}
+        if (clocked) {
+          arrivals.push({transit:time-stamp,need:last ? time-last.time : null});
+          if (arrivals.length>LAG_SAMPLES) arrivals.shift();
+        }
+        frames.push({time:stamp,sequence:peer.sequence,x:peer.x,y:peer.y,angle:peer.angle,driving:peer.driving!==false});
         if (frames.length>MAX_FRAMES) frames.shift();
       },
       sample(time) {
         if (!frames.length || !Number.isFinite(time)) return null;
-        const at=time-DELAY_MS, first=frames[0], last=frames[frames.length-1];
+        // Ease towards a new lag: the car runs at most 10% fast or slow instead of jumping.
+        const target=targetLag();
+        if (lag===null || Math.abs(target-lag)>1000) lag=target;
+        else {
+          const step=Math.max(0,time-sampledAt)*LAG_SLEW;
+          lag+=Math.max(-step,Math.min(step,target-lag));
+        }
+        sampledAt=time;
+        const at=time-lag, first=frames[0], last=frames[frames.length-1];
         if (at<=first.time) return pose(first);
         for (let i=1;i<frames.length;i++) {
           const a=frames[i-1],b=frames[i];
           if (at<=b.time) {
-            const t=(at-a.time)/(b.time-a.time),angle=a.angle+normAngle(b.angle-a.angle)*t;
-            return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,angle:normAngle(angle)};
+            // Cubic Hermite curve: corners stay round between sparse snapshots.
+            const dt=b.time-a.time,t=(at-a.time)/dt,u=1-t,va=velocityAt(i-1),vb=velocityAt(i);
+            const wb=t*t*(3-2*t),ta=t*u*u*dt,tb=-t*t*u*dt;
+            return inWorld(a.x+(b.x-a.x)*wb+va.x*ta+vb.x*tb,a.y+(b.y-a.y)*wb+va.y*ta+vb.y*tb,
+              normAngle(a.angle+normAngle(b.angle-a.angle)*t));
           }
         }
         if (frames.length<2 || !last.driving) return pose(last);
-        const previous=frames[frames.length-2],dt=last.time-previous.time;
-        const vx=(last.x-previous.x)/dt,vy=(last.y-previous.y)/dt;
-        const scale=Math.min(1,0.2/(Math.hypot(vx,vy)||1)); // at most200 world units/s
+        const v=slope(frames[frames.length-2],last);
+        const scale=Math.min(1,0.2/(Math.hypot(v.x,v.y)||1)); // at most 200 world units/s
         const ahead=Math.min(at-last.time,MAX_AHEAD_MS);
-        return {x:Math.max(0,Math.min(900,last.x+vx*scale*ahead)),
-          y:Math.max(0,Math.min(560,last.y+vy*scale*ahead)),angle:last.angle};
+        return inWorld(last.x+v.x*scale*ahead,last.y+v.y*scale*ahead,last.angle);
       },
     };
   }

@@ -27,7 +27,7 @@ test('index.html loads the stylesheet in <head> and the scripts in order outside
   const head = INDEX.slice(0, INDEX.indexOf('</head>'));
   assert.match(head, /<link rel="stylesheet" href="\.\/racing-lab\.css\?v=[^"]+">/);
   const tplStart = INDEX.indexOf('<x-dc>'), tplEnd = INDEX.indexOf('</x-dc>');
-  const at = f => INDEX.indexOf(`<script src="./${f}?v=${{ 'racing-game.js': '20261226-hitbox', 'racing-lab.js': '20261225-copy' }[f] || '20261024-phone-ready'}"></script>`);
+  const at = f => INDEX.indexOf(`<script src="./${f}?v=${{ 'racing-core.js': '20261226-smooth-peers', 'racing-live.js': '20261226-smooth-peers', 'racing-game.js': '20261226-hitbox', 'racing-lab.js': '20261225-copy' }[f] || '20261024-phone-ready'}"></script>`);
   const order = ['racing-config.js', 'racing-core.js', 'racing-live.js', 'racing-game.js', 'racing-lab.js'].map(at);
   assert.ok(order.every(i => i > tplEnd), 'all four scripts come after </x-dc>');
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'config < core < game < lab');

@@ -72,3 +72,20 @@ test('two independent HTTP clients relay real positions, track isolation, paused
     assert.deepEqual((await (await fetch(base+'/api/leaderboard?track='+TRACK)).json()).entries,[]);
   }finally{a.destroy();b.destroy();server.closeAllConnections();await new Promise(r=>server.close(r));fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('sequences carry the send time, and slow requests overlap without reviving a departed car',async()=>{
+  let now=1.8e12;const polls=[],posts=[];
+  const api={publishRacer:state=>new Promise(r=>posts.push({state,done:r})),racers:()=>new Promise(r=>polls.push(r))};
+  const a=createLiveClient({core:Core,api,now:()=>now,randomId:()=> 'a'.repeat(32)});
+  const room=a.join(TRACK,'Alice'),car={x:200,y:200,angle:0};
+  for(let i=0;i<3;i++){room.update(car,true);room.sync();now+=200;}
+  assert.deepEqual(posts.map(p=>p.state.sequence),[1.8e12,1.8e12+200],'sends overlap, up to two in flight');
+  assert.equal(polls.length,2,'polling does not wait for the pending send');
+  now-=5000;room.update(car,true);assert.equal(room.state.sequence,1.8e12+401,'never goes backwards');now+=5000;
+  const bob={sessionId:'b'.repeat(32),sequence:1.8e12,trackId:TRACK,name:'Bob',x:250,y:200,angle:0,driving:true};
+  polls[1]([]);await tick();polls[0]([bob]);await tick();
+  assert.equal(a.peers(TRACK,room.id).length,0,'late older list ignored');
+  room.sync();polls[2]([bob]);await tick();
+  assert.equal(a.peers(TRACK,room.id).length,1);
+  a.destroy();
+});
