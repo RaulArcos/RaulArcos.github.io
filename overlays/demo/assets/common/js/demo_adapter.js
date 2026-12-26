@@ -4,7 +4,7 @@
     const params = new URLSearchParams(global.location.search);
     if (params.getAll('demo').length !== 1 || params.get('demo') !== '1') return;
     const sockets = [];
-    let tick = 0, paused = false, ready = false;
+    let tick = 0, paused = false, ready = false, wake = null;
     function dispatch(refreshOnly = false) {
         const data = global.RAHDemoScenario.frame(tick);
         sockets.forEach(socket => {
@@ -35,7 +35,7 @@
         get paused() { return paused; },
         get ready() { return ready; },
         pause() { paused = true; updateButton(); },
-        resume() { paused = false; updateButton(); },
+        resume() { paused = false; updateButton(); if (wake) wake(); },
         step(count = 1) {
             if (!Number.isInteger(count) || count < 0 || count > 2000) throw new RangeError('Invalid step count');
             for (let i = 0; i < count; i++) { tick++; dispatch(); }
@@ -106,10 +106,24 @@
         }, 250);
         // Smooth in-between frames (~30 fps) for the continuously moving widgets
         // only; tables stay on the 4 Hz scenario tick. rAF stops when hidden.
+        // Pages that embed several widgets can ask for fewer redraws (?fps=12).
+        const fps = Math.min(30, Math.max(4, Number(params.get('fps')) || 30));
+        const interval = 1000 / fps - 2;
         const fluid = ['input_telemetry', 'track_map', 'relative', 'radar', 'delta'];
+        // No frames are requested while paused; resume() starts the loop again.
+        let queued = false;
+        function queue() {
+            if (queued || paused) return;
+            queued = true;
+            if (fps < 30) global.setTimeout(() => global.requestAnimationFrame(smooth), interval);
+            else global.requestAnimationFrame(smooth);
+        }
         function smooth(now) {
-            global.requestAnimationFrame(smooth);
-            if (paused || now - lastFrame < 32) return;
+            queued = false;
+            queue();
+            if (paused || now - lastFrame < interval) return;
+            // The input graph expects about 30 samples per second whatever the redraw rate.
+            const samples = Math.max(1, Math.min(8, Math.round((now - lastFrame) / 33)));
             lastFrame = now;
             const fraction = Math.min(.999, (now - lastTick) / 250);
             const data = global.RAHDemoScenario.frame(tick + fraction);
@@ -117,9 +131,10 @@
                 const name = socket.namespace.replace(/^\//, '');
                 if (!fluid.includes(name)) return;
                 const event = name === 'input_telemetry' ? 'telemetry_update' : name + '_update';
-                (socket.handlers[event] || []).forEach(handler => handler(data[name]));
+                const repeat = name === 'input_telemetry' ? samples : 1;
+                for (let i = 0; i < repeat; i++) (socket.handlers[event] || []).forEach(handler => handler(data[name]));
             });
         }
-        if (typeof global.requestAnimationFrame === 'function') global.requestAnimationFrame(smooth);
+        if (typeof global.requestAnimationFrame === 'function') { wake = queue; queue(); }
     });
 }(window));

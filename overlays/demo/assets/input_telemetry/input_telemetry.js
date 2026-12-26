@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", function() {
     let throttleData = [];
     let brakeData = [];
     let clutchData = [];
-    let dirty = true;
+    let dirty = false;
     let colors = null;
 
     socket.on('connect', function() {
@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", function() {
             canvas.width = width;
             canvas.height = height;
         }
-        dirty = true;
+        redraw();
     }
 
     function clamp01(value) {
@@ -133,7 +133,7 @@ document.addEventListener("DOMContentLoaded", function() {
             brakeData.shift();
             clutchData.shift();
         }
-        dirty = true;
+        redraw();
     }
 
     function trace(series, color, width, fillAlpha) {
@@ -196,12 +196,16 @@ document.addEventListener("DOMContentLoaded", function() {
         trace(brakeData, colors.brake, 2 * ratio, 0.22);
     }
 
-    function animate() {
-        if (dirty) {
-            dirty = false;
-            drawGraph();
-        }
+    // One frame per change, instead of a permanent loop.
+    function redraw() {
+        if (dirty) return;
+        dirty = true;
         requestAnimationFrame(animate);
+    }
+
+    function animate() {
+        dirty = false;
+        drawGraph();
     }
 
     if (typeof ResizeObserver === 'function') {
@@ -209,5 +213,4 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     window.addEventListener('rah-settings', function() { colors = null; resizeCanvas(); });
     resizeCanvas();
-    requestAnimationFrame(animate);
 });

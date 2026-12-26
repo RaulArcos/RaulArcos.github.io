@@ -27,7 +27,7 @@ test('index.html loads the stylesheet in <head> and the scripts in order outside
   const head = INDEX.slice(0, INDEX.indexOf('</head>'));
   assert.match(head, /<link rel="stylesheet" href="\.\/racing-lab\.css\?v=[^"]+">/);
   const tplStart = INDEX.indexOf('<x-dc>'), tplEnd = INDEX.indexOf('</x-dc>');
-  const at = f => INDEX.indexOf(`<script src="./${f}?v=${f === 'racing-game.js' ? '20261107-race-ui' : '20261024-phone-ready'}"></script>`);
+  const at = f => INDEX.indexOf(`<script src="./${f}?v=${{ 'racing-game.js': '20261226-photo', 'racing-lab.js': '20261225-copy' }[f] || '20261024-phone-ready'}"></script>`);
   const order = ['racing-config.js', 'racing-core.js', 'racing-live.js', 'racing-game.js', 'racing-lab.js'].map(at);
   assert.ok(order.every(i => i > tplEnd), 'all four scripts come after </x-dc>');
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'config < core < game < lab');
@@ -37,7 +37,7 @@ test('index.html loads the stylesheet in <head> and the scripts in order outside
 
 test('portfolio page has a real title, no decorative timers, and every translated key exists in EN and ES', () => {
   assert.match(INDEX, /<html lang="en">/);
-  assert.match(INDEX, /<title>Raúl Arcos Herrera — Software Engineer<\/title>/);
+  assert.match(INDEX, /<title>Raúl Arcos Herrera \| Software Engineer<\/title>/);
   assert.match(INDEX, /<meta name="description" content="[^"]{40,}">/);
   for (const gone of ['rah-session', 'rah-clock', 'rahBlink', 'rahScan', 'rahMarquee', 'rahFadeUp']) assert.ok(!INDEX.includes(gone), gone);
   const start = INDEX.indexOf('const RAH_I18N'), dict = INDEX.slice(start, INDEX.indexOf('window.rahApplyLang', start));
@@ -49,8 +49,8 @@ test('portfolio page has a real title, no decorative timers, and every translate
   }
 });
 
-test('the Racing Lab section sits after the hero and before Experience', () => {
-  const m = INDEX.indexOf('<section id="hero"'), s = INDEX.indexOf('<div id="racing-lab-slot"'), e = INDEX.indexOf('<section id="experience"');
+test('the Racing Lab section sits after Experience and before Timeline', () => {
+  const m = INDEX.indexOf('<section id="experience"'), s = INDEX.indexOf('<div id="racing-lab-slot"'), e = INDEX.indexOf('<section id="timeline"');
   assert.ok(m > 0 && m < s && s < e);
 });
 
@@ -92,8 +92,6 @@ test('iRacing card is a static identity with a real profile link and no invented
   const text = flat(card.replace(/<[^>]+>/g, ' '));
   assert.match(text, /RaulArcos2/);
   assert.match(text, /533432/);
-  assert.match(text, /unavailable/i);
-  assert.match(text, /not connected/i);
   assert.match(text, /log ?in/i);
   assert.ok(!/updated|last sync|as of|\d+\s*(ir|irating)\b|safety rating\s*[:\d]/i.test(text), 'no fake timestamps or ratings');
   assert.ok(!/<time\b/.test(card));
@@ -428,12 +426,12 @@ test('rahApplyLang still translates [data-i18n], labels the toggle and stores th
   env.win.rahApplyLang('es');
   assert.equal(nav.textContent, 'CONTACTO');
   assert.equal(env.doc.body.querySelector('[data-i18n="nav.racing"]').textContent, 'RACING LAB');
-  assert.match(env.doc.body.querySelector('[data-i18n="hero.racing"]').textContent, /CORRE EN ESTA WEB/);
+  assert.match(env.doc.body.querySelector('[data-i18n="hero.racing"]').textContent, /Juega una carrera/);
   assert.equal(btn.textContent, 'ES / EN');
   assert.equal(env.store.get('rah-lang'), 'es');
   env.win.rahApplyLang('en');
   assert.equal(nav.textContent, 'CONTACT');
-  assert.match(env.doc.body.querySelector('[data-i18n="hero.racing"]').textContent, /RACE ON THIS SITE/);
+  assert.match(env.doc.body.querySelector('[data-i18n="hero.racing"]').textContent, /Play the racing game/);
   assert.equal(btn.textContent, 'EN / ES');
   assert.equal(env.store.get('rah-lang'), 'en');
 });

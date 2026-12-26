@@ -7,46 +7,46 @@
 
   // Order, sizes and copy for each overlay. Sizes match the app's windows.
   const OVERLAYS = [
-    {id: 'relative', name: 'Relative', w: 480, h: 340, tags: {en: 'RACE · DRIVE', es: 'CARRERA · PILOTAR'},
+    {id: 'relative', name: 'Relative', w: 480, h: 340, tags: {en: 'Race · Drive', es: 'Carrera · Pilotar'},
       en: "Who's right around you on track and how far away, in seconds. Licence, safety rating and iRating at a glance, coloured by class.",
       es: 'Quién tienes justo delante y detrás en pista y a cuántos segundos. Licencia, SR e iRating de un vistazo, con el color de cada clase.'},
-    {id: 'delta', name: 'Delta', w: 480, h: 200, tags: {en: 'QUALY · NEW', es: 'CLASIFICACIÓN · NUEVO'},
+    {id: 'delta', name: 'Delta', w: 480, h: 200, tags: {en: 'Qualy · New', es: 'Clasificación · Nuevo'},
       en: 'Qualifying, F1 style. Your lap time running, the live gap to your best lap, and sectors that turn purple, green or yellow as you cross them.',
       es: 'Clasificación al estilo F1. Tu tiempo de vuelta en marcha, la diferencia en directo con tu mejor vuelta y sectores que se ponen morados, verdes o amarillos al cruzarlos.'},
-    {id: 'standings', name: 'Multiclass Standings', w: 660, h: 560, tags: {en: 'RACE · STREAM', es: 'CARRERA · DIRECTO'},
+    {id: 'standings', name: 'Multiclass Standings', w: 660, h: 560, tags: {en: 'Race · Stream', es: 'Carrera · Directo'},
       en: "The full classification split by class, with gaps, intervals, last lap and who's in the pits. It keeps you and the cars around you in view even in big fields.",
       es: 'La clasificación completa separada por clases, con gaps, intervalos, última vuelta y quién está en boxes. Aunque la parrilla sea enorme, siempre te enseña a ti y a los que tienes cerca.'},
-    {id: 'input_telemetry', name: 'Input Telemetry', w: 640, h: 160, tags: {en: 'DRIVE · STREAM', es: 'PILOTAR · DIRECTO'},
+    {id: 'input_telemetry', name: 'Input Telemetry', w: 640, h: 160, tags: {en: 'Drive · Stream', es: 'Pilotar · Directo'},
       en: 'Throttle, brake and clutch traces, gear, speed and your wheel turning. Great for showing how you take a corner, or for spotting where you lift.',
       es: 'Trazas de acelerador, freno y embrague, marcha, velocidad y el volante girando. Ideal para enseñar cómo coges una curva o ver dónde levantas.'},
-    {id: 'battle_pace', name: 'Head to Head', w: 640, h: 330, tags: {en: 'RACE', es: 'CARRERA'},
+    {id: 'battle_pace', name: 'Head to Head', w: 640, h: 330, tags: {en: 'Race', es: 'Carrera'},
       en: 'You against the car ahead and the car behind in your class: the gap, and your last five laps compared one by one. You see straight away if you are closing in.',
       es: 'Tú contra el coche de delante y el de detrás de tu clase: el gap y vuestras últimas cinco vueltas comparadas una a una. Ves enseguida si te estás acercando.'},
-    {id: 'laptime_graph', name: 'Laptime Log', w: 540, h: 620, tags: {en: 'PRACTICE · RACE', es: 'PRÁCTICA · CARRERA'},
+    {id: 'laptime_graph', name: 'Laptime Log', w: 540, h: 620, tags: {en: 'Practice · Race', es: 'Práctica · Carrera'},
       en: 'Your last ten laps as a graph and a table, best lap in purple, with the track temperature next to each one.',
       es: 'Tus últimas diez vueltas en gráfica y en tabla, la mejor en morado, y la temperatura de pista al lado de cada una.'},
-    {id: 'track_map', name: 'Track Map', w: 360, h: 360, tags: {en: 'RACE · STREAM', es: 'CARRERA · DIRECTO'},
+    {id: 'track_map', name: 'Track Map', w: 360, h: 360, tags: {en: 'Race · Stream', es: 'Carrera · Directo'},
       en: 'Every car on a ring by how far round the lap it is, numbered by position. Simple, and you always know where the pack is.',
       es: 'Todos los coches en un anillo según por dónde van de la vuelta, con su posición. Sencillo, y siempre sabes dónde está el pelotón.'},
-    {id: 'radar', name: 'Radar', w: 320, h: 210, tags: {en: 'DRIVE', es: 'PILOTAR'},
+    {id: 'radar', name: 'Radar', w: 320, h: 210, tags: {en: 'Drive', es: 'Pilotar'},
       en: 'How many metres to the nearest car ahead and behind, with the traffic close to you drawn on a single line.',
       es: 'A cuántos metros tienes el coche más cercano por delante y por detrás, con el tráfico que tienes cerca dibujado en una línea.'},
-    {id: 'blindspot', name: 'BlindSpot', w: 380, h: 120, tags: {en: 'DRIVE', es: 'PILOTAR'},
+    {id: 'blindspot', name: 'BlindSpot', w: 380, h: 120, tags: {en: 'Drive', es: 'Pilotar'},
       en: "Big left and right lights driven by iRacing's spotter. Hard to miss when someone's alongside you.",
       es: 'Luces grandes a izquierda y derecha con el aviso del spotter de iRacing. Imposible no verlas cuando tienes a alguien al lado.'},
-    {id: 'fuel_finish', name: 'Fuel & Finish', w: 440, h: 250, tags: {en: 'RACE · ENDURANCE', es: 'CARRERA · RESISTENCIA'},
+    {id: 'fuel_finish', name: 'Fuel & Finish', w: 440, h: 250, tags: {en: 'Race · Endurance', es: 'Carrera · Resistencia'},
       en: 'Fuel left, average use per lap and how much you need to add to reach the flag. Worked out from your own clean laps, not a guess.',
       es: 'Combustible que te queda, consumo medio por vuelta y cuánto tienes que echar para llegar a la bandera. Calculado con tus propias vueltas limpias, no a ojo.'},
-    {id: 'session_strip', name: 'Session Strip', w: 820, h: 130, tags: {en: 'STREAM', es: 'DIRECTO'},
+    {id: 'session_strip', name: 'Session Strip', w: 820, h: 130, tags: {en: 'Stream', es: 'Directo'},
       en: 'A thin bar with the session, flag, laps and time left, and your position. It fits nicely at the top or bottom of the screen.',
       es: 'Una barra fina con la sesión, la bandera, las vueltas y el tiempo que queda, y tu posición. Queda bien arriba o abajo de la pantalla.'},
-    {id: 'pit_assistant', name: 'Pit Assistant', w: 560, h: 300, tags: {en: 'RACE · ENDURANCE', es: 'CARRERA · RESISTENCIA'},
+    {id: 'pit_assistant', name: 'Pit Assistant', w: 560, h: 300, tags: {en: 'Race · Endurance', es: 'Carrera · Resistencia'},
       en: "Pit lane speed and how close you are to the limit, what you've asked the crew for, and how long repairs will take.",
       es: 'Velocidad en el pit lane y cuánto margen tienes con el límite, lo que le has pedido al equipo y cuánto van a tardar las reparaciones.'},
-    {id: 'weather', name: 'Weather', w: 460, h: 260, tags: {en: 'RACE · ENDURANCE', es: 'CARRERA · RESISTENCIA'},
+    {id: 'weather', name: 'Weather', w: 460, h: 260, tags: {en: 'Race · Endurance', es: 'Carrera · Resistencia'},
       en: 'Air and track temperature, humidity, wind and whether the track is getting wet.',
       es: 'Temperatura del aire y de la pista, humedad, viento y si la pista se está mojando.'},
-    {id: 'broadcast_driver', name: 'Broadcast Driver Card', w: 620, h: 250, tags: {en: 'STREAM · LEAGUES', es: 'DIRECTO · LIGAS'},
+    {id: 'broadcast_driver', name: 'Broadcast Driver Card', w: 620, h: 250, tags: {en: 'Stream · Leagues', es: 'Directo · Ligas'},
       en: 'A lower third for whoever the camera is on: name, position, laps and times. Made for streams and league broadcasts.',
       es: 'Un rótulo para el piloto que está enfocando la cámara: nombre, posición, vueltas y tiempos. Pensado para directos y retransmisiones de ligas.'}
   ];
@@ -54,23 +54,22 @@
   const I18N = {
     en: {
       'nav.overlays': 'OVERLAYS', 'nav.how': 'HOW TO', 'nav.faq': 'FAQ', 'nav.portfolio': 'PORTFOLIO',
-      'cta.short': 'DOWNLOAD', 'cta.download': 'DOWNLOAD FOR WINDOWS', 'cta.github': 'SOURCE ON GITHUB',
-      'hero.kicker': 'FREE · OPEN SOURCE · WINDOWS',
+      'cta.short': 'Download', 'cta.download': 'Download for Windows', 'cta.github': 'Source on GitHub',
       'hero.lead': "I made these because I wanted overlays that looked good on stream without paying a subscription or making an account. They're free, open source and run on your own PC: open the app, switch on the ones you want, and they sit on top of the game or go straight into OBS.",
-      'hero.release': 'LATEST RELEASE ON GITHUB',
-      'hero.caption': 'DELTA DEMO · SIMULATED TELEMETRY',
-      'ov.title': '01 — THE OVERLAYS',
+      'hero.release': 'Latest release on GitHub',
+      'hero.caption': 'Delta demo, simulated telemetry',
+      'ov.title': 'The overlays',
       'ov.intro': "Everything below is running live in your browser with a made-up race. It's exactly what you get in the app, just without iRacing behind it. Click any of them to see it bigger.",
-      'ov.expand': 'VIEW LARGER',
-      'how.title': '02 — HOW TO USE IT', 'how.sub': '3 STEPS',
+      'ov.expand': 'View larger',
+      'how.title': 'How to use it',
       'how.1.t': 'Download and unzip', 'how.1.p': "Grab the zip from GitHub and extract it wherever you like. There's nothing to install.",
       'how.2.t': 'Open it and pick', 'how.2.p': 'Run RAH_Telemetry_Overlay.exe, choose an overlay and flip its switch. It shows up over iRacing. Hit Position to drag it where you want it.',
       'how.3.t': 'Streaming? Add it to OBS', 'how.3.p': "Copy the overlay's OBS link from the app and add it as a Browser Source, using the width and height the app gives you. Done.",
-      'custom.title': 'MAKE IT YOURS',
+      'custom.title': 'Make it yours',
       'custom.p': 'Each overlay has its own settings in the app, with a live preview while you play with them. OBS picks up the changes within a couple of seconds, no need to refresh the source.',
-      'custom.c1': 'ORIGINAL OR GLASS', 'custom.c2': 'OPACITY', 'custom.c3': 'BACKGROUND OPACITY', 'custom.c4': 'SIZE 50–200%',
+      'custom.c1': 'ORIGINAL OR GLASS', 'custom.c2': 'OPACITY', 'custom.c3': 'BACKGROUND OPACITY', 'custom.c4': 'SIZE 50 TO 200%',
       'custom.c5': 'ACCENT COLOUR', 'custom.c6': 'HIDE TITLE / FOOTER', 'custom.c7': 'HIDE COLUMNS AND PARTS',
-      'faq.title': '03 — GOOD TO KNOW',
+      'faq.title': 'Good to know',
       'faq.1.q': 'Is it really free?', 'faq.1.a': 'Yes. No account, no subscription, no ads. The code is on GitHub if you want to check it or change something.',
       'faq.2.q': 'Windows says it "protected my PC"', 'faq.2.a': 'The app isn\'t code-signed (those certificates cost money every year), so SmartScreen can complain the first time you open it. Click "More info" and then "Run anyway".',
       'faq.3.q': 'Does it touch iRacing or my account?', 'faq.3.a': 'No. It only reads the telemetry iRacing already shares with apps on your PC. It never sends anything to the sim, and the overlays are served from your own computer.',
@@ -78,28 +77,27 @@
       'faq.5.q': 'Will it hurt my FPS?', 'faq.5.a': "The cost depends on your PC and the overlays you run. Start with the ones you need and compare frame times in your own setup.",
       'faq.6.q': "Something's broken or I have an idea", 'faq.6.a': "Open an issue on GitHub or tell me on Twitch. I race with these myself, so there's a good chance I'll want it too.",
       'final.title': 'See you on track.',
-      'foot.made': 'MADE IN CÁDIZ BY RAÚL ARCOS', 'foot.coffee': 'BUY ME A COFFEE',
-      'release.latest': 'LATEST', 'release.size': 'ZIP'
+      'foot.made': 'Made in Cádiz by Raúl Arcos', 'foot.coffee': 'Buy me a coffee',
+      'release.latest': 'Latest version', 'release.size': 'zip'
     },
     es: {
       'nav.overlays': 'OVERLAYS', 'nav.how': 'CÓMO SE USA', 'nav.faq': 'DUDAS', 'nav.portfolio': 'PORTFOLIO',
-      'cta.short': 'DESCARGAR', 'cta.download': 'DESCARGAR PARA WINDOWS', 'cta.github': 'CÓDIGO EN GITHUB',
-      'hero.kicker': 'GRATIS · CÓDIGO ABIERTO · WINDOWS',
+      'cta.short': 'Descargar', 'cta.download': 'Descargar para Windows', 'cta.github': 'Código en GitHub',
       'hero.lead': 'Los hice porque quería overlays que quedaran bien en directo sin pagar una suscripción ni hacerme una cuenta. Son gratis, de código abierto y funcionan en tu propio PC: abres la app, activas los que quieras y se colocan encima del juego o van directos a OBS.',
-      'hero.release': 'ÚLTIMA VERSIÓN EN GITHUB',
-      'hero.caption': 'DEMO DELTA · TELEMETRÍA SIMULADA',
-      'ov.title': '01 — LOS OVERLAYS',
+      'hero.release': 'Última versión en GitHub',
+      'hero.caption': 'Demo de Delta, telemetría simulada',
+      'ov.title': 'Los overlays',
       'ov.intro': 'Todo lo de abajo se está ejecutando en directo en tu navegador con una carrera inventada. Es exactamente lo que tienes en la app, solo que sin iRacing detrás. Pulsa cualquiera para verlo más grande.',
-      'ov.expand': 'VER MÁS GRANDE',
-      'how.title': '02 — CÓMO SE USA', 'how.sub': '3 PASOS',
+      'ov.expand': 'Ver más grande',
+      'how.title': 'Cómo se usa',
       'how.1.t': 'Descarga y descomprime', 'how.1.p': 'Bájate el zip de GitHub y descomprímelo donde quieras. No hay que instalar nada.',
       'how.2.t': 'Ábrelo y elige', 'how.2.p': 'Abre RAH_Telemetry_Overlay.exe, elige un overlay y activa su interruptor. Aparece encima de iRacing. Con Position lo arrastras a donde quieras.',
       'how.3.t': '¿Haces directos? Llévalo a OBS', 'how.3.p': 'Copia desde la app el enlace de OBS del overlay y añádelo como Fuente de navegador, con el ancho y alto que te indica la app. Listo.',
-      'custom.title': 'A TU GUSTO',
+      'custom.title': 'A tu gusto',
       'custom.p': 'Cada overlay tiene sus propios ajustes en la app, con una vista previa en directo mientras los tocas. OBS recoge los cambios en un par de segundos, sin tener que recargar la fuente.',
-      'custom.c1': 'ORIGINAL O GLASS', 'custom.c2': 'OPACIDAD', 'custom.c3': 'OPACIDAD DEL FONDO', 'custom.c4': 'TAMAÑO 50–200%',
+      'custom.c1': 'ORIGINAL O GLASS', 'custom.c2': 'OPACIDAD', 'custom.c3': 'OPACIDAD DEL FONDO', 'custom.c4': 'TAMAÑO 50 A 200%',
       'custom.c5': 'COLOR DE ACENTO', 'custom.c6': 'OCULTAR TÍTULO / PIE', 'custom.c7': 'OCULTAR COLUMNAS Y PARTES',
-      'faq.title': '03 — A TENER EN CUENTA',
+      'faq.title': 'A tener en cuenta',
       'faq.1.q': '¿De verdad es gratis?', 'faq.1.a': 'Sí. Sin cuenta, sin suscripción y sin anuncios. El código está en GitHub por si quieres revisarlo o cambiar algo.',
       'faq.2.q': 'Windows dice que "ha protegido mi PC"', 'faq.2.a': 'La app no está firmada (esos certificados cuestan dinero cada año), así que SmartScreen puede quejarse la primera vez que la abres. Pulsa "Más información" y luego "Ejecutar de todas formas".',
       'faq.3.q': '¿Toca iRacing o mi cuenta?', 'faq.3.a': 'No. Solo lee la telemetría que iRacing ya comparte con las apps de tu PC. Nunca envía nada al simulador y los overlays se sirven desde tu propio ordenador.',
@@ -107,8 +105,8 @@
       'faq.5.q': '¿Me va a bajar los FPS?', 'faq.5.a': 'Depende del PC y de los overlays que uses. Empieza por los que necesites y compara los tiempos de fotograma en tu equipo.',
       'faq.6.q': 'Algo no funciona o tengo una idea', 'faq.6.a': 'Abre un issue en GitHub o dímelo en Twitch. Yo también corro con ellos, así que es bastante probable que me interese.',
       'final.title': 'Nos vemos en pista.',
-      'foot.made': 'HECHO EN CÁDIZ POR RAÚL ARCOS', 'foot.coffee': 'INVÍTAME A UN CAFÉ',
-      'release.latest': 'ÚLTIMA', 'release.size': 'ZIP'
+      'foot.made': 'Hecho en Cádiz por Raúl Arcos', 'foot.coffee': 'Invítame a un café',
+      'release.latest': 'Última versión', 'release.size': 'zip'
     }
   };
 
@@ -224,27 +222,20 @@
       expand.dataset.i18n = 'ov.expand';
       const body = document.createElement('div');
       body.className = 'card__body';
-      const top = document.createElement('div');
-      top.className = 'card__top';
-      const num = document.createElement('span');
-      num.className = 'red';
-      num.textContent = String(i + 1).padStart(2, '0');
-      const tags = document.createElement('span');
-      tags.className = 'tags';
+      const tags = document.createElement('div');
+      tags.className = 'card__tags';
       tags.dataset.tags = o.id;
-      top.append(num, tags);
       const title = document.createElement('h3');
       title.textContent = o.name;
       const desc = document.createElement('p');
       desc.dataset.desc = o.id;
-      body.append(top, title, desc);
+      body.append(tags, title, desc);
       card.append(stage, expand, body);
       card.addEventListener('click', () => openViewer(i));
       grid.appendChild(card);
       mountStage(stage, o);
       watch(stage);
     });
-    $('count').textContent = String(OVERLAYS.length).padStart(2, '0');
   }
 
   /* ---------- Viewer ---------- */
@@ -253,7 +244,7 @@
     const dialog = $('viewer');
     const o = OVERLAYS[i];
     viewerIndex = i;
-    $('viewer-kicker').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(OVERLAYS.length).padStart(2, '0');
+    $('viewer-kicker').textContent = (i + 1) + ' / ' + OVERLAYS.length;
     $('viewer-title').textContent = o.name;
     $('viewer-desc').textContent = o[lang];
     const stage = $('viewer-stage');
@@ -305,7 +296,7 @@
     if ($('viewer').open) $('viewer-desc').textContent = OVERLAYS[viewerIndex][lang];
     $('lang').textContent = lang === 'en' ? 'EN / ES' : 'ES / EN';
     document.documentElement.lang = lang;
-    document.title = lang === 'en' ? 'RAH Overlays — free iRacing overlays' : 'RAH Overlays — overlays gratis para iRacing';
+    document.title = lang === 'en' ? 'RAH Overlays: free iRacing overlays' : 'RAH Overlays: overlays gratis para iRacing';
     store('rah-lang', lang);      // shared with the portfolio
     showRelease();
   }
@@ -317,7 +308,7 @@
     const t = I18N[lang];
     const date = new Date(release.published_at);
     const when = isNaN(date) ? '' : ' · ' + date.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB',
-      {day: 'numeric', month: 'short', year: 'numeric'}).toUpperCase();
+      {day: 'numeric', month: 'short', year: 'numeric'});
     const size = release.size ? ' · ' + t['release.size'] + ' ' + Math.round(release.size / 1048576) + ' MB' : '';
     el.textContent = t['release.latest'] + ': ' + release.tag + when + size;
   }

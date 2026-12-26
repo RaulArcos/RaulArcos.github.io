@@ -160,9 +160,8 @@ function makeEnv(opts = {}) {
   };
   env.addPhoto = () => {
     const mk = (tag, id) => { const e = new Element(tag); e.setAttribute('id', id); doc.body.appendChild(e); return e; };
-    const frame = mk('div', 'rah-photo-frame'); const photo = mk('img', 'rah-photo'); const label = mk('span', 'rah-race-label'); const tip = mk('span', 'rah-clickme');
-    photo._rect = { left: 700, top: 100, width: 300, height: 345, right: 1000, bottom: 445 };
-    return { frame, photo, label, tip };
+    const frame = mk('div', 'rah-photo-frame'); const photo = mk('img', 'rah-photo');
+    return { frame, photo };
   };
   env.opener = () => { const b = new Element('button'); b.setAttribute('id', 'opener'); doc.body.appendChild(b); b.focus(); return b; };
 
@@ -240,32 +239,26 @@ test('loading keeps the legacy Firebase sync, defines rahOpenRace and opens noth
   assert.equal(env.allListeners(), 0);
 });
 
-test('legacy: the attract glow still invites the first click after 5 s', () => {
-  const env = boot(); const { frame, tip } = env.addPhoto();
-  env.advance(5000);
-  assert.ok(frame.classList.contains('rah-photo-glow') && tip.classList.contains('rah-clickme-show'));
+test('clicking the photo does nothing, and it never glows to invite a click', () => {
+  const env = boot(); const { frame, photo } = env.addPhoto();
+  env.advance(6000); photo.click();
+  assert.equal(env.byId('rah-race-ov'), null);
+  assert.ok(!frame.classList.contains('rah-photo-glow'));
 });
 
-test('photo click and RACE label open the game from the photo, with no keyboard capture before Play', () => {
-  const env = boot(); const { photo, label, frame, tip } = env.addPhoto();
-  photo.click();
-  const ov = env.byId('rah-race-ov');
-  assert.ok(ov);
-  assert.equal(ov.dataset.mode, 'photo');
-  assert.equal(ov.style.left, '700px'); assert.equal(ov.style.width, '300px');
+test('the menu opens on the default track, with no keyboard capture before Play', () => {
+  const env = boot();
+  env.win.rahOpenRace();
   assert.deepEqual(pressed(env), ['cadiz-city-v3']);                       // default track
   assert.equal(env.doc.activeElement, env.byId('rr-input'));
   assert.equal(env.allListeners(), 1); // visibility-only polling listener, not gameplay keys
   assert.equal(env.listeners(env.win,'keydown'),0);assert.equal(env.listeners(env.win,'keyup'),0);
   for (const code of ['ArrowUp', 'Space', 'KeyW']) assert.equal(env.key('keydown', code).defaultPrevented, false);
   assert.equal(env.byId('rr-game').style.display, 'none');
-  env.key('keydown', 'Escape'); assert.equal(env.byId('rah-race-ov'), null);
-  label.click(); assert.ok(env.byId('rah-race-ov'));
   env.win.rahOpenRace(); assert.equal(env.all(n => n.id === 'rah-race-ov').length, 1);   // no second overlay
   env.byId('rr-x').click();
   assert.equal(env.byId('rah-race-ov'), null);
-  env.doc.body.click(); assert.equal(env.byId('rah-race-ov'), null);       // other clicks do nothing
-  assert.ok(!frame.classList.contains('rah-photo-glow') && !tip.classList.contains('rah-clickme-show'));
+  env.win.rahOpenRace(); env.key('keydown', 'Escape'); assert.equal(env.byId('rah-race-ov'), null);
 });
 
 test('rahOpenRace(trackId, challenge) opens the expanded menu on the requested track', () => {
@@ -601,12 +594,8 @@ test('closing while a request is in flight does not touch the removed dialog', a
   assert.equal(env.byId('rah-race-ov'), null);
 });
 
-test('touch devices get the controls and the photo-sized window auto-expands', () => {
-  const env = boot({ touch: true }); env.addPhoto().photo.click();
-  const ov = env.byId('rah-race-ov');
-  assert.equal(ov.dataset.mode, 'photo');
-  env.advance(100);
-  assert.equal(ov.dataset.mode, 'expanded');
+test('touch devices get the controls', () => {
+  const env = boot({ touch: true }); env.win.rahOpenRace();
   startRace(env);
   assert.equal(env.byId('rr-tch').style.display, 'block');
   assert.equal(env.byId('rr-export').style.display, 'none');
@@ -618,16 +607,10 @@ test('touch devices get the controls and the photo-sized window auto-expands', (
   env.dispatch(up, { type: 'touchend' });
 });
 
-test('expand button toggles photo-sized and expanded window', () => {
-  const env = boot(); env.addPhoto().photo.click();
-  const ov = env.byId('rah-race-ov');
-  const btn = env.all(n => n.attributes.class === 'rr-expbtn')[0];
-  btn.click(); assert.equal(ov.dataset.mode, 'expanded'); assert.equal(env.backdrops().length, 1);
-  btn.click(); assert.equal(ov.dataset.mode, 'photo'); assert.equal(env.backdrops().length, 0);
-  btn.click();
-  env.backdrops()[0].click();                          // backdrop click contracts again
-  assert.equal(ov.dataset.mode, 'photo');
-  env.key('keydown', 'Escape');
+test('clicking outside closes the menu and leaves no timers behind', () => {
+  const env = boot(); env.win.rahOpenRace();
+  env.backdrops()[0].click();
+  assert.equal(env.byId('rah-race-ov'), null); assert.equal(env.backdrops().length, 0);
   assert.equal(env.pendingTimers().length, 0);
 });
 

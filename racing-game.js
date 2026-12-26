@@ -221,16 +221,15 @@
   const nowMs = () => performance.now();
 
   const MONO = 'IBM Plex Mono,monospace';
-  const BTN = `background:none;border:1px solid rgba(255,255,255,.15);color:#5B5B58;font-family:${MONO};font-size:9px;padding:3px 8px;cursor:pointer;`;
+  const BTN = `background:none;border:1px solid rgba(255,255,255,.15);color:#5B5B58;font-family:${MONO};font-size:12px;padding:3px 8px;cursor:pointer;`;
 
   function fmtCountdown(ms) {
     const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), hh = Math.floor((m % 1440) / 60);
     return d ? `${d}d ${hh}h` : `${hh}h ${m % 60}m`;
   }
 
-  // ── Expand / backdrop ─────────────────────────────────────────────────────
+  // ── Backdrop ─────────────────────────────────────────────────────
   let backdrop  = null;
-  let photoRect = null;
   let onBackdrop = null;
 
   function showBackdrop() {
@@ -310,18 +309,11 @@
   }
 
   // ── Entry point ───────────────────────────────────────────────────────────
-  // rahOpenRace()                      → original behaviour: opens from the photo, default track
-  // rahOpenRace(trackId?) opens free play. The old challenge argument is ignored.
-  let rahHasRaced = false;
+  // rahOpenRace(trackId?) opens free play, on the default track if none is given. The old challenge argument is ignored.
 
-  function openRace(trackId, wantChallenge, fromPhoto) {
+  function openRace(trackId, wantChallenge) {
     if (document.getElementById('rah-race-ov')) return;
     if (!Core) { if (window.console) console.error('racing-core.js must be loaded before racing-game.js'); return; }
-    rahHasRaced = true;
-    const frame = document.getElementById('rah-photo-frame');
-    const tip   = document.getElementById('rah-clickme');
-    if (frame) frame.classList.remove('rah-photo-glow');
-    if (tip) tip.classList.remove('rah-clickme-show');
 
     // ── lifecycle bookkeeping: everything registered here is undone by close()
     const cleanups = [], timers = new Set();
@@ -384,9 +376,9 @@
     // Writes rows as text-only nodes. opts: pad (name width), limit, expanded, onToggle, me
     function renderBoard(el, b, title, opts) {
       el.textContent = '';
-      if (!b.rows.length) { el.appendChild(h('div', { text: b.note })); el.appendChild(h('div', { text: 'No times yet — be the first!' })); return; }
+      if (!b.rows.length) { el.appendChild(h('div', { text: b.note })); el.appendChild(h('div', { text: 'No times yet. Be the first!' })); return; }
       const shown = opts.expanded ? b.rows : b.rows.slice(0, opts.limit);
-      el.appendChild(h('div', { style: 'color:#E2483D;margin-bottom:4px;font-size:8px;letter-spacing:.18em;', text: title }));
+      el.appendChild(h('div', { style: 'color:#E2483D;margin-bottom:4px;font-size:12px;letter-spacing:.18em;', text: title }));
       shown.forEach((r, i) => el.appendChild(h('div', { style: 'white-space:pre;' + (opts.me && r.name.toUpperCase() === opts.me ? 'color:#EDEDEA;' : ''),
         text: `P${i + 1} ${r.name.slice(0, opts.pad).padEnd(opts.pad, ' ')} ${fmtT(r.ms)}` })));
       if (b.rows.length > opts.limit) {
@@ -402,18 +394,11 @@
 
     // ── overlay
     const ov = h('div', { id: 'rah-race-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Racing game', tabindex: '-1', style: '' });
-    ov.dataset.mode = 'photo';
-    const rect = fromPhoto ? document.getElementById('rah-photo').getBoundingClientRect() : null;
-    photoRect = rect;
-    const EXPANDED = 'left:50%;top:50%;width:min(96vw,1100px);height:min(90vh,660px);transform:translate(-50%,-50%);';
+    ov.dataset.mode = 'expanded';
     ov.style.cssText = `position:fixed;z-index:9999;overflow:hidden;
-      ${rect ? `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;` : EXPANDED}
+      left:50%;top:50%;width:min(96vw,1100px);height:min(90vh,660px);transform:translate(-50%,-50%);
       background:#0B0B0C;color:#EDEDEA;font-family:${MONO};
-      display:flex;align-items:center;justify-content:center;
-      ${rect ? `transition:left .36s cubic-bezier(.16,1,.3,1),top .36s cubic-bezier(.16,1,.3,1),
-                 width .36s cubic-bezier(.16,1,.3,1),height .36s cubic-bezier(.16,1,.3,1),
-                 transform .36s cubic-bezier(.16,1,.3,1);` : ''}`;
-    if (!rect) ov.dataset.mode = 'expanded';
+      display:flex;align-items:center;justify-content:center;`;
     // Address-bar and software-keyboard changes do not always fire window.resize on phones.
     if(window.visualViewport){
       const viewport=window.visualViewport;let lastHeight=null,lastTop=null;
@@ -430,32 +415,6 @@
       on(viewport,'resize',syncViewport);on(viewport,'scroll',syncViewport);syncViewport();
     }
 
-
-    const expBtns = [];
-    const mkExpBtn = style => {
-      const b = h('button', { type: 'button', class: 'rr-expbtn', title: 'Expand', 'aria-label': 'Expand or contract the game window',
-        style: style + 'background:rgba(226,72,61,.12);border:1px solid rgba(226,72,61,.6);color:#E2483D;font-family:' + MONO + ';font-size:14px;line-height:1;padding:4px 9px;cursor:pointer;', text: '⛶',
-        onclick: () => toggleExpand() });
-      if (!rect) b.style.display = 'none';
-      expBtns.push(b); return b;
-    };
-
-    function toggleExpand() {
-      if (!photoRect) return;
-      if (ov.dataset.mode === 'photo') {
-        ov.dataset.mode = 'expanded';
-        Object.assign(ov.style, {left:'50%',top:'50%',width:'min(96vw,1100px)',height:'min(90vh,660px)',transform:'translate(-50%,-50%)'});
-        showBackdrop();
-        expBtns.forEach(b => { b.textContent='⊡'; b.title='Contract'; });
-      } else {
-        ov.dataset.mode = 'photo';
-        Object.assign(ov.style, {left:photoRect.left+'px',top:photoRect.top+'px',width:photoRect.width+'px',height:photoRect.height+'px',transform:'none'});
-        hideBackdrop();
-        expBtns.forEach(b => { b.textContent='⛶'; b.title='Expand'; });
-      }
-      later(() => { if (window._rrResize) window._rrResize(); }, 380);
-    }
-
     // Menu
     const nameInput = h('input', { id: 'rr-input', placeholder: 'YOUR NAME', maxlength: '20', autocomplete: 'off', 'aria-label': 'Your name',
       style: `display:block;margin:0 auto 10px;background:transparent;border:1px solid rgba(255,255,255,.22);color:#EDEDEA;font-family:${MONO};font-size:12px;letter-spacing:.14em;padding:8px 14px;outline:none;width:min(200px,75%);box-sizing:border-box;text-transform:uppercase;text-align:center;` });
@@ -463,20 +422,20 @@
     const savedColor = lsGet('rah-race-color');
     colorInput.value = /^#[0-9a-f]{6}$/i.test(savedColor || '') ? savedColor : '#808080';
     colorInput.addEventListener('input', () => lsSet('rah-race-color', colorInput.value));
-    const startBtn = h('button', { id: 'rr-go', type: 'button', text: 'START ▶', style: `background:#E2483D;border:none;color:#0B0B0C;font-family:${MONO};font-size:10px;letter-spacing:.16em;padding:8px 22px;cursor:pointer;` });
+    const startBtn = h('button', { id: 'rr-go', type: 'button', text: 'START ▶', style: `background:#E2483D;border:none;color:#0B0B0C;font-family:${MONO};font-size:12px;letter-spacing:.16em;padding:8px 22px;cursor:pointer;` });
     const trackBtns = menuTracks.map(t => h('button', { type: 'button', 'data-track': t.id, 'aria-pressed': 'false',
-      style: `background:none;border:1px solid rgba(255,255,255,.22);color:#EDEDEA;font-family:${MONO};font-size:9px;letter-spacing:.1em;padding:5px 9px;margin:2px;cursor:pointer;`,
+      style: `background:none;border:1px solid rgba(255,255,255,.22);color:#EDEDEA;font-family:${MONO};font-size:12px;letter-spacing:.1em;padding:5px 9px;margin:2px;cursor:pointer;`,
       text: t.name.toUpperCase(), onclick: () => { sel.id = t.id; sel.challenge = false; renderMenu(); } }));
-    const descEl = h('div', { id: 'rr-desc', style: 'font-size:9px;color:#8a8a85;letter-spacing:.06em;line-height:1.6;margin:4px auto 6px;max-width:340px;' });
+    const descEl = h('div', { id: 'rr-desc', style: 'font-size:12px;color:#8a8a85;letter-spacing:.06em;line-height:1.6;margin:4px auto 6px;max-width:340px;' });
     const prev = h('canvas', { id: 'rr-prev', width: '160', height: '96', 'aria-hidden': 'true', style: 'display:block;margin:0 auto 6px;width:160px;max-width:60%;height:auto;' });
-    const lb0 = h('div', { id: 'rr-lb0', style: 'margin-top:14px;font-size:9px;color:#5B5B58;letter-spacing:.09em;line-height:1.9;' });
+    const lb0 = h('div', { id: 'rr-lb0', style: 'margin-top:14px;font-size:12px;color:#5B5B58;letter-spacing:.09em;line-height:1.9;' });
     const closeBtn = h('button', { id: 'rr-x', type: 'button', 'aria-label': 'Close', text: '✕', style: 'position:absolute;top:8px;right:8px;' + BTN, onclick: () => close() });
     const menu = h('div', { id: 'rr-name', style: 'text-align:center;position:relative;padding:18px 20px;width:100%;box-sizing:border-box;overflow-y:auto;max-height:100%;' },
-      h('div', { style: 'font-size:9px;letter-spacing:.18em;color:#E2483D;margin-bottom:10px;', text: 'RAH // CIRCUIT' }),
+      h('div', { style: 'font-size:12px;letter-spacing:.18em;color:#E2483D;margin-bottom:10px;', text: 'RAH // CIRCUIT' }),
       h('div', { style: 'font-family:Antonio,sans-serif;font-size:clamp(22px,5vw,50px);font-weight:700;text-transform:uppercase;line-height:1;margin-bottom:4px;', text: 'Race' }),
-      h('div', { style: 'font-size:9px;color:#5B5B58;letter-spacing:.12em;margin-bottom:10px;', text: 'ARROWS / WASD / TOUCH · COMPLETE LAPS' }),
+      h('div', { style: 'font-size:12px;color:#5B5B58;letter-spacing:.12em;margin-bottom:10px;', text: 'ARROWS / WASD / TOUCH · COMPLETE LAPS' }),
       h('div', { role: 'group', 'aria-label': 'Track', style: 'margin-bottom:4px;' }, ...trackBtns),
-      prev, descEl, nameInput, h('label', { class: 'rr-color-label' }, 'CAR COLOR ', colorInput), startBtn, lb0, closeBtn, mkExpBtn('position:absolute;top:8px;right:40px;'));
+      prev, descEl, nameInput, h('label', { class: 'rr-color-label' }, 'CAR COLOR ', colorInput), startBtn, lb0, closeBtn);
 
     let lb0Expanded = false;
     function refreshLB0() {
@@ -486,7 +445,7 @@
     function renderMenu() {
       const t = tracksById[sel.id];
       trackBtns.forEach((b, i) => b.setAttribute('aria-pressed', menuTracks[i].id === sel.id && !sel.challenge ? 'true' : 'false'));
-      descEl.textContent = `${t.name.toUpperCase()} · ${String(t.difficulty).toUpperCase()} — ${t.description}`;
+      descEl.textContent = `${t.name.toUpperCase()} · ${String(t.difficulty).toUpperCase()} · ${t.description}`;
       drawPreview(prev, t);
       lb0Expanded = false; refreshLB0();
       fetchRemote(sel, refreshLB0);scheduleBoardPoll();
@@ -497,8 +456,8 @@
     const game = h('div', { id: 'rr-game', tabindex: '-1', style: 'display:none;position:absolute;inset:0;outline:none;' });
     ov.appendChild(game);
     document.body.appendChild(ov);
-    if (!rect) { showBackdrop(); }
-    onBackdrop = () => { if (photoRect) toggleExpand(); else if (menu.style.display !== 'none') close(); };
+    showBackdrop();
+    onBackdrop = () => { if (menu.style.display !== 'none') close(); };
 
     // ── focus trap + Escape (menu); the running game handles the same keys in its capture listener
     function focusables() {
@@ -531,7 +490,7 @@
       closed = true;
       cleanups.forEach(f => f()); cleanups.length = 0;
       timers.forEach(clearTimeout); timers.clear();
-      window._rrResize = null; onBackdrop = null; photoRect = null;
+      window._rrResize = null; onBackdrop = null;
       hideBackdrop(); ov.remove();document.body.style.overflow=previousOverflow || '';
       if (opener && opener.isConnected !== false && typeof opener.focus === 'function') { try { opener.focus(); } catch {} }
     }
@@ -539,7 +498,6 @@
     // ── start
     const last = lsGet('rah-race-last'); if (last) nameInput.value = last;
     renderMenu();
-    if (rect && touchDevice) later(() => toggleExpand(), 60);   // photo-sized window is too small to play on mobile
     if (!(touchDevice)) nameInput.focus();
     startBtn.addEventListener('click', () => {
       const track = tracksById[sel.id];
@@ -561,16 +519,16 @@
       let netNote = '';
 
       const canvas = h('canvas', { id: 'rr-canvas', style: 'position:absolute;inset:0;display:block;width:100%;height:100%;' });
-      const hud = (label, id, extra) => h('div', null, h('div', { style: 'font-size:7px;color:#5B5B58;letter-spacing:.16em;margin-bottom:2px;', text: label }),
+      const hud = (label, id, extra) => h('div', null, h('div', { style: 'font-size:12px;color:#5B5B58;letter-spacing:.16em;margin-bottom:2px;', text: label }),
         h('div', { id, style: 'font-family:Antonio,sans-serif;font-size:clamp(14px,2.5vw,24px);' + (extra || ''), text: id === 'rr-hlap' ? '—' : '—:——.———' }));
-      const infoEl = h('div', { id: 'rr-info', style: 'position:absolute;top:92px;left:10px;font-size:8px;letter-spacing:.1em;line-height:1.7;color:#76766F;max-width:230px;pointer-events:none;white-space:pre-wrap;' });
+      const infoEl = h('div', { id: 'rr-info', style: 'position:absolute;top:92px;left:10px;font-size:12px;letter-spacing:.1em;line-height:1.7;color:#76766F;max-width:230px;pointer-events:none;white-space:pre-wrap;' });
       const msgEl = h('div', { id: 'rr-msg', 'aria-live': 'polite', style: `position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:Antonio,sans-serif;font-size:clamp(16px,4vw,38px);letter-spacing:.06em;color:#E2483D;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .2s;text-shadow:0 0 18px rgba(226,72,61,.55);` });
-      const lb1 = h('div', { id: 'rr-lb1', style: 'position:absolute;top:52px;right:6px;font-size:9px;letter-spacing:.09em;color:#5B5B58;line-height:1.9;background:rgba(11,11,12,.78);padding:6px 10px;border:1px solid rgba(255,255,255,.07);max-width:220px;box-sizing:border-box;' });
+      const lb1 = h('div', { id: 'rr-lb1', style: 'position:absolute;top:52px;right:6px;font-size:12px;letter-spacing:.09em;color:#5B5B58;line-height:1.9;background:rgba(11,11,12,.78);padding:6px 10px;border:1px solid rgba(255,255,255,.07);max-width:220px;box-sizing:border-box;' });
       const hudBox = h('div', { id: 'rr-hud', style: 'position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:flex-start;background:rgba(11,11,12,.82);border:1px solid rgba(255,255,255,.09);padding:6px 16px;pointer-events:none;white-space:nowrap;' },
         hud('LAP', 'rr-hlap'), hud('CURRENT', 'rr-hcur', 'color:#E2483D;'), hud('BEST', 'rr-hbest'));
       const quitBtn = h('button', { id: 'rr-quit', type: 'button', text: '✕ QUIT', 'aria-label': 'Quit the race', style: 'position:absolute;bottom:8px;right:8px;' + BTN, onclick: () => close() });
       const exportBtn = h('button', { id: 'rr-export', type: 'button', text: '↓ LB', title: 'Download leaderboard.json', 'aria-label': 'Download leaderboard',
-        style: `position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:none;border:1px solid rgba(255,255,255,.10);color:#3a3a38;font-family:${MONO};font-size:8px;letter-spacing:.12em;padding:3px 10px;cursor:pointer;`, onclick: exportLB });
+        style: `position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:none;border:1px solid rgba(255,255,255,.10);color:#3a3a38;font-family:${MONO};font-size:12px;letter-spacing:.12em;padding:3px 10px;cursor:pointer;`, onclick: exportLB });
       if (!legacy) exportBtn.style.display = 'none';
       const tbtn = (id, css, txt, label, color) => h('button', { id, type: 'button', 'aria-label': label, text: txt,
         style: `position:absolute;${css}width:68px;height:68px;background:rgba(0,0,0,.55);border:1px solid ${color || 'rgba(255,255,255,.2)'};color:${color ? '#E2483D' : 'rgba(255,255,255,.75)'};font-size:26px;border-radius:12px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;opacity:.5;` });
@@ -583,8 +541,8 @@
       }});
       game.appendChild(boardToggle);
       game.appendChild(canvas); game.appendChild(hudBox); game.appendChild(msgEl); game.appendChild(infoEl); game.appendChild(lb1);
-      game.appendChild(quitBtn); game.appendChild(mkExpBtn('position:absolute;bottom:8px;right:62px;')); game.appendChild(exportBtn);
-      game.appendChild(h('div', { id:'rr-help',style: 'position:absolute;bottom:10px;left:10px;font-size:8px;letter-spacing:.12em;color:#4a4a47;', text: touchDevice ? 'Hold arrows to steer + accelerate. Rotate for a wider track.' : 'CROSS S/F TO BEGIN TIMING · ESC TO QUIT' }));
+      game.appendChild(quitBtn); game.appendChild(exportBtn);
+      game.appendChild(h('div', { id:'rr-help',style: 'position:absolute;bottom:10px;left:10px;font-size:12px;letter-spacing:.12em;color:#4a4a47;', text: touchDevice ? 'Hold arrows to steer + accelerate. Rotate for a wider track.' : 'CROSS S/F TO BEGIN TIMING · ESC TO QUIT' }));
       game.appendChild(tchEl);
       game.focus();
 
@@ -681,7 +639,7 @@
       function updateInfo() {
         const lines = [track.name.toUpperCase() + (challengeId ? ` · WEEKLY ${challengeId}` : legacy ? '' : ' · FREE PLAY')];
         if (!legacy) {
-          lines.push(ghost ? `GHOST: YOUR BEST (THIS DEVICE) ${fmtT(ghost.ms)}` : 'GHOST: NONE YET — SET A VALID LAP');
+          lines.push(ghost ? `GHOST: YOUR BEST (THIS DEVICE) ${fmtT(ghost.ms)}` : 'GHOST: NONE YET, SET A VALID LAP');
           lines.push(netNote || board({ id: track.id, challenge: !!challengeId }).note);
         }
         infoEl.textContent = lines.join('\n');
@@ -909,7 +867,7 @@
           if (ev) {
             if (ev.type==='start') flash('GO!',80);
             else if (ev.type==='lap') onLap(ev);
-            else if (ev.reason==='shortcut') flash('INVALID — SHORTCUT',130);
+            else if (ev.reason==='shortcut') flash('INVALID: SHORTCUT',130);
             else flash('INVALID LAP',110);
           }
           drawDriftMarks(); acc-=STEP;
@@ -934,30 +892,5 @@
     }
   }
 
-  // ── Click delegation ──────────────────────────────────────────────────────
-  document.addEventListener('click', e => {
-    if (e.target.closest('#rah-photo') || e.target.closest('#rah-race-label')) window.rahOpenRace();
-  });
-
-  // ── Attract glow — invite the click if the photo hasn't been played yet ────
-  setTimeout(() => {
-    if (rahHasRaced) return;
-    const frame = document.getElementById('rah-photo-frame');
-    const tip   = document.getElementById('rah-clickme');
-    if (frame) frame.classList.add('rah-photo-glow');
-    if (tip) tip.classList.add('rah-clickme-show');
-  }, 5000);
-
-  window.rahOpenRace = function(trackId, challengeMode) {
-    // No arguments = the original photo click; anything else (parent buttons) opens the expanded menu.
-    let fromPhoto = false;
-    if (arguments.length === 0) {
-      const photoEl = document.getElementById('rah-photo');
-      if (photoEl) {
-        const r = photoEl.getBoundingClientRect();
-        fromPhoto = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
-      }
-    }
-    openRace(trackId, challengeMode, fromPhoto);
-  };
+  window.rahOpenRace = (trackId, challengeMode) => openRace(trackId, challengeMode);
 })();

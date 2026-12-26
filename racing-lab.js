@@ -12,23 +12,23 @@
 
   const I18N = {
     en: {
-      'target': 'TIME TO BEAT', 'empty': 'No time yet — set the first lap',
+      'target': 'TIME TO BEAT', 'empty': 'No time yet. Set the first one!',
       'browser': 'this browser', 'local': 'this device', 'online': 'community', 'unknown': 'Presence unavailable',
-      'racing': 'racing', 'kicker': '00 — RACING LAB',
-      'title': 'Race the circuits I built.',
-      'lead': 'Cádiz City, Spa-Francorchamps, Noob GP and the Legacy circuit. Pick one: nothing starts, and no keys are captured, until you press Start.',
+      'racing': 'racing', 'kicker': 'Racing Lab',
+      'title': 'Race on my circuits',
+      'lead': 'Pick a circuit and try to beat the best time. The race starts when you press Start.',
       'track.cta': 'RACE {name} ▶',
       'legacy.label': 'LEGACY CIRCUIT',
       'legacy.title': 'The original circuit',
-      'legacy.desc': 'The original outline with a wider road and a fresh leaderboard. Earlier records are kept separately.',
+      'legacy.desc': 'The original layout, with a wider road and a new leaderboard. Old times are kept separately.',
       'legacy.cta': 'RACE THE LEGACY CIRCUIT ▶',
       'ghost.label': 'PERSONAL GHOST',
       'ghost.title': 'Race your own best lap',
-      'ghost.body': 'Record your own first valid lap and it becomes your ghost on this device. Only a faster valid lap replaces it. No reference lap by anyone else is included.',
-      'ir.label': 'IRACING IDENTITY',
+      'ghost.body': 'Set your own first valid lap and it\'s saved as your ghost on this device. Beat it and the new lap takes its place.',
+      'ir.label': 'MY IRACING PROFILE',
       'ir.cust': 'CUSTOMER ID',
-      'ir.note': 'Static identity only. Ratings and results are unavailable: iRacing API access is not connected, so no live stats are shown. The profile page may ask you to log in to iRacing.',
-      'ir.link': 'OPEN IRACING PROFILE ↗',
+      'ir.note': 'iRacing may ask you to log in to see it.',
+      'ir.link': 'OPEN PROFILE ↗',
       'status.engine': 'The race engine did not load. Reload the page and try again.',
       'diff.Easy': 'Easy',
       'diff.Medium': 'Medium',
@@ -38,23 +38,23 @@
       'desc.noob-gp-v3': 'Long mountain grand prix: sweeping esses, a downhill double-apex and a fast final bend.',
     },
     es: {
-      'target': 'TIEMPO A BATIR', 'empty': 'Sin tiempo — marca la primera vuelta',
+      'target': 'TIEMPO A BATIR', 'empty': 'Aún no hay tiempos. ¡Marca el primero!',
       'browser': 'este navegador', 'local': 'este dispositivo', 'online': 'comunidad', 'unknown': 'Presencia no disponible',
-      'racing': 'corriendo', 'kicker': '00 — RACING LAB',
-      'title': 'Corre los circuitos que construí.',
-      'lead': 'Cádiz City, Spa-Francorchamps, Noob GP y el circuito clásico. Elige uno: nada empieza, y no se capturan teclas, hasta que pulses Start.',
+      'racing': 'corriendo', 'kicker': 'Racing Lab',
+      'title': 'Corre en mis circuitos',
+      'lead': 'Elige un circuito e intenta batir el mejor tiempo. La carrera empieza cuando pulsas Start.',
       'track.cta': 'CORRER {name} ▶',
       'legacy.label': 'CIRCUITO CLÁSICO',
       'legacy.title': 'El circuito original',
-      'legacy.desc': 'El trazado original con una pista más ancha y una clasificación nueva. Los récords anteriores se conservan por separado.',
+      'legacy.desc': 'El trazado original, con la pista más ancha y una clasificación nueva. Los tiempos antiguos se guardan aparte.',
       'legacy.cta': 'CORRER EL CIRCUITO CLÁSICO ▶',
       'ghost.label': 'FANTASMA PERSONAL',
       'ghost.title': 'Corre contra tu mejor vuelta',
-      'ghost.body': 'Registra tu primera vuelta válida y se convierte en tu fantasma en este dispositivo. Solo una vuelta válida más rápida lo reemplaza. No se incluye ninguna vuelta de referencia de otra persona.',
-      'ir.label': 'IDENTIDAD EN IRACING',
+      'ghost.body': 'Haz tu primera vuelta válida y se guarda como tu fantasma en este dispositivo. Si la mejoras, la nueva ocupa su lugar.',
+      'ir.label': 'MI PERFIL DE IRACING',
       'ir.cust': 'ID DE CLIENTE',
-      'ir.note': 'Solo identidad estática. Valoraciones y resultados no disponibles: el acceso a la API de iRacing no está conectado, así que no se muestran estadísticas en vivo. La página del perfil puede pedirte iniciar sesión en iRacing.',
-      'ir.link': 'ABRIR PERFIL DE IRACING ↗',
+      'ir.note': 'Puede que iRacing te pida iniciar sesión para verlo.',
+      'ir.link': 'ABRIR PERFIL ↗',
       'status.engine': 'El motor de carreras no se cargó. Recarga la página e inténtalo de nuevo.',
       'diff.Easy': 'Fácil',
       'diff.Medium': 'Media',
@@ -84,7 +84,7 @@
       const online = (remoteBoards.get(id) || [])[0];
       const useOnline = online && (!local || online.ms <= local.ms);
       const best = useOnline ? online : local;
-      setText(el, tr('target') + ' · ' + (best ? lapTime(best.ms) + ' — ' + best.name + ' (' + tr(useOnline ? 'online' : 'local') + ')' : tr('empty')));
+      setText(el, tr('target') + ' · ' + (best ? lapTime(best.ms) + ', ' + best.name + ' (' + tr(useOnline ? 'online' : 'local') + ')' : tr('empty')));
     });
     const local = win.RacingLive ? win.RacingLive.counts() : null;
     all('[data-lab-presence]').forEach(el => {

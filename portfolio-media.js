@@ -23,14 +23,27 @@
     position = (index + list.length) % list.length;
     const image = list[position];
     photo.src = image.currentSrc || image.src; photo.alt = image.alt;
-    caption.textContent = image.closest('li').querySelector('h3').textContent + ' · ' + (position + 1) + '/' + list.length;
+    caption.textContent = (image.dataset.place || image.closest('li').querySelector('h3').textContent) + ' · ' + (position + 1) + '/' + list.length;
+  }
+  // The photo grows out of the thumbnail that was clicked, cropped like it at first.
+  function growFrom(rect) {
+    if (motion.matches || typeof photo.animate !== 'function') return;
+    const end = photo.getBoundingClientRect();
+    if (!end.width || !end.height || !rect.width) return;
+    const scale = Math.max(rect.width / end.width, rect.height / end.height);
+    const x = rect.left + rect.width / 2 - end.left - end.width / 2, y = rect.top + rect.height / 2 - end.top - end.height / 2;
+    const cutX = Math.max(0, (end.width - rect.width / scale) / 2), cutY = Math.max(0, (end.height - rect.height / scale) / 2);
+    photo.animate([
+      { transform: `translate(${x}px, ${y}px) scale(${scale})`, clipPath: `inset(${cutY}px ${cutX}px)` },
+      { transform: 'none', clipPath: 'inset(0px 0px)' },
+    ], { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   function translate() {
     title.textContent = label('Photographs', 'Fotografías');
     close.textContent = label('Close', 'Cerrar');
     prev.textContent = label('Previous', 'Anterior'); next.textContent = label('Next', 'Siguiente');
     document.querySelectorAll('.photo-zoom').forEach(button => button.setAttribute('aria-label', label('Enlarge: ', 'Ampliar: ') + button.querySelector('img').alt));
-    document.querySelectorAll('[data-media-label="source"]').forEach(el => { el.textContent = label('Project source ↗', 'Código del proyecto ↗'); });
+    document.querySelectorAll('[data-media-label="source"]').forEach(el => { el.textContent = label('Source on GitHub ↗', 'Código en GitHub ↗'); });
     const control = document.getElementById('mosaic-playback');
     if (control) {
       control.textContent = paused ? label('Play demos', 'Reproducir demos') : label('Pause demos', 'Pausar demos');
@@ -60,31 +73,42 @@
       el.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
     });
   }
+  // The demos are four embedded pages. They load one at a time, stay loaded, and
+  // freeze while the page is scrolling so they never compete with it.
+  let scrolling = false, scrollEnd = 0;
   function updateDemos() {
     if (!mosaic) return;
-    mosaic.querySelectorAll('[data-demo]').forEach(cell => {
-      let frame = cell.querySelector('iframe');
-      if (visible && !paused && !document.hidden) {
-        if (!frame) {
-          frame = document.createElement('iframe');
-          frame.title = cell.querySelector('span').textContent + ' simulated demo';
-          frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
-          frame.addEventListener('load', () => { if (frame.isConnected) cell.dataset.running = 'true'; });
-          frame.src = 'overlays/demo/' + cell.dataset.demo + '.html?demo=1&embed=1&theme=original';
-          cell.append(frame);
-        }
-      } else {
-        if (frame) frame.remove();
-        delete cell.dataset.running;
-      }
+    const run = visible && !paused && !document.hidden && !scrolling;
+    const cells = [...mosaic.querySelectorAll('[data-demo]')];
+    cells.forEach(cell => {
+      const frame = cell.querySelector('iframe');
+      const demo = frame && cell.dataset.running && frame.contentWindow.RAHDemo;
+      if (demo && demo.paused === run) demo[run ? 'resume' : 'pause']();
       fitCell(cell);
     });
+    const next = cells.find(cell => !cell.dataset.running);
+    if (!run || !next || next.querySelector('iframe')) return;
+    const frame = document.createElement('iframe');
+    frame.title = next.querySelector('span').textContent + ' simulated demo';
+    frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
+    frame.addEventListener('load', () => { if (frame.isConnected) { next.dataset.running = 'true'; updateDemos(); } });
+    frame.src = 'overlays/demo/' + next.dataset.demo + '.html?demo=1&embed=1&theme=original&fps=12';
+    next.append(frame);
+    fitCell(next);
   }
+  addEventListener('scroll', () => {
+    if (!visible) return;
+    clearTimeout(scrollEnd);
+    scrollEnd = setTimeout(() => { scrolling = false; updateDemos(); }, 180);
+    if (!scrolling) { scrolling = true; updateDemos(); }
+  }, { passive: true });
   const resizer = new ResizeObserver(entries => entries.forEach(e => fitCell(e.target)));
   const watcher = new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting; updateDemos();
   });
   function mount() {
+    // <x-dc> is the raw template: anything added there is copied without its listeners.
+    if (document.querySelector('x-dc')) return;
     document.querySelectorAll('[data-project]').forEach(card => {
       const links = [...card.querySelectorAll('a')].filter(a => !a.closest('video'));
       links.forEach((a, i) => a.classList.add(i === 0 ? 'project-primary' : 'project-secondary'));
@@ -92,10 +116,12 @@
     document.querySelectorAll('#timeline .rah-tl-photos img').forEach(image => {
       if (image.parentElement.classList.contains('photo-zoom')) return;
       const button = document.createElement('button');
-      button.type = 'button'; button.className = 'photo-zoom';
+      button.type = 'button'; button.className = 'photo-zoom'; button.style.setProperty('--ratio', image.getAttribute('width') / image.getAttribute('height'));
       image.replaceWith(button); button.append(image);
       button.addEventListener('click', () => {
+        const from = button.getBoundingClientRect();
         opener = button; showPhoto(images().indexOf(image)); dialog.showModal();
+        photo.decode().then(() => growFrom(from), () => {});
       });
     });
     const current = document.getElementById('project-overlay-mosaic');
