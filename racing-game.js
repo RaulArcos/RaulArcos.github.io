@@ -221,7 +221,8 @@
   const nowMs = () => performance.now();
 
   const MONO = 'IBM Plex Mono,monospace';
-  const BTN = `background:none;border:1px solid rgba(255,255,255,.15);color:#5B5B58;font-family:${MONO};font-size:12px;padding:3px 8px;cursor:pointer;`;
+  const NO_TIME = '-:--.---';
+  const LABEL = '600 ', FONT = 'px Archivo,sans-serif'; // names drawn on the track
 
   function fmtCountdown(ms) {
     const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), hh = Math.floor((m % 1440) / 60);
@@ -308,6 +309,38 @@
     return oc;
   }
 
+  // ── Car ───────────────────────────────────────────────────────────────────
+  // A single-seater seen from above: 10 × 26 track units, nose towards -y, turning about (0, 0).
+  // Only the drawing: the physics sees a point, so lap times and ghosts are not affected.
+  function drawF1(c, body, helmet, steer) {
+    const shape = pts => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); };
+    const both = pts => { shape(pts); shape(pts.map((v, i) => i % 2 ? v : -v)); };
+    const wheel = (x, y, w, l, turn) => {
+      c.save(); c.translate(x, y); c.rotate(turn);
+      c.fillStyle = '#08080a'; c.fillRect(-w / 2 - .25, -l / 2 - .25, w + .5, l + .5);
+      c.fillStyle = '#505057'; c.fillRect(-w / 2, -l / 2, w, l);   // mid grey: reads on tarmac and on the menu
+      c.restore();
+    };
+    // suspension
+    c.strokeStyle = '#0c0c0e'; c.lineWidth = .5; c.beginPath();
+    for (const m of [-1, 1]) { c.moveTo(m, -6.6); c.lineTo(m * 3.9, -7.6); c.moveTo(m, -5.2); c.lineTo(m * 3.9, -6.4); c.moveTo(m, 6.4); c.lineTo(m * 3.8, 7.6); c.moveTo(m, 8.4); c.lineTo(m * 3.8, 8.4); }
+    c.stroke();
+    c.fillStyle = '#17171a'; both([0, -3.4, 2.6, -2.6, 3.5, -.8, 3.5, 5, 2.2, 8.4, 0, 9.4]);        // floor
+    wheel(-4, -7, 1.9, 4, steer); wheel(4, -7, 1.9, 4, steer); wheel(-3.9, 8, 2.3, 4.4, 0); wheel(3.9, 8, 2.3, 4.4, 0);
+    c.fillStyle = body;
+    both([0, -13, 1.6, -12.8, 5, -11.6, 5, -10.2, 1.4, -11.2, 0, -11.2]);                          // front wing
+    both([0, -12.4, .7, -12.2, 1.15, -7, 1.5, -3.4, 1.5, 0, 1.2, 7, .5, 11, 0, 11]);               // nose to gearbox
+    both([1.2, -1.8, 2.7, -1.6, 3.1, -.4, 2.9, 3, 1.5, 7.2, 1, 7.6]);                              // sidepods
+    c.fillRect(-3.6, 11, 7.2, 1.9);                                                                // rear wing
+    c.fillStyle = 'rgba(0,0,0,.42)';
+    c.fillRect(-3.6, 12.1, 7.2, .35); both([1.5, -1.6, 2.6, -1.4, 2.8, -.7, 1.5, -.7]);             // wing slot, air intakes
+    both([0, 2, .45, 2.2, .25, 9.6, 0, 9.6]);                                                      // engine cover
+    c.fillStyle = '#17171a'; both([4.5, -11.9, 5.2, -11.9, 5.2, -9.8, 4.5, -10]); both([3.3, 10.6, 3.9, 10.6, 3.9, 13.1, 3.3, 13.1]);   // end plates
+    both([0, -3.6, .8, -3, 1.05, -1, .9, 1.3, 0, 1.6]);                                            // cockpit
+    c.fillStyle = helmet; c.beginPath(); c.arc(0, -.5, .85, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#0c0c0e'; c.lineWidth = .4; c.beginPath(); c.moveTo(0, -3.4); c.lineTo(0, -1.9); c.stroke();                       // halo
+  }
+
   // ── Entry point ───────────────────────────────────────────────────────────
   // rahOpenRace(trackId?) opens free play, on the default track if none is given. The old challenge argument is ignored.
 
@@ -336,12 +369,12 @@
     const remote = {};              // scope → [{name,ms}] from the API, or null if it failed
     const scopeKey = s => s.id + '@' + (challengeOf(s) || '');
     function board(s) {
-      if (s.id === 'legacy') return { rows: getTop(999).map(([name, ms]) => ({ name, ms })), note: 'LEGACY BOARD · SHARED, UNVERIFIED' };
+      if (s.id === 'legacy') return { rows: getTop(999).map(([name, ms]) => ({ name, ms })), note: 'Shared times, not verified' };
       const r = remote[scopeKey(s)];
-      if (r) return { rows: r, note: 'ONLINE BOARD · COMMUNITY SCORES, UNVERIFIED' };
+      if (r) return { rows: r, note: 'Community times, not verified' };
       const local = Core.loadScores(store(), s.id, challengeOf(s));
-      if (!api) return { rows: local, note: 'SCORES: THIS DEVICE ONLY' };
-      return { rows: local, note: r === null ? 'ONLINE BOARD UNAVAILABLE · SHOWING THIS DEVICE' : 'CONNECTING TO ONLINE BOARD…' };
+      if (!api) return { rows: local, note: 'Times saved on this device only' };
+      return { rows: local, note: r === null ? 'Online times are unavailable. Showing this device.' : 'Loading online times…' };
     }
     const pendingBoards = new Map();
     let boardScope=null, refreshVisibleBoard=null, boardTimer=null, boardDelay=null, boardDriving=false;
@@ -376,28 +409,28 @@
     // Writes rows as text-only nodes. opts: pad (name width), limit, expanded, onToggle, me
     function renderBoard(el, b, title, opts) {
       el.textContent = '';
-      if (!b.rows.length) { el.appendChild(h('div', { text: b.note })); el.appendChild(h('div', { text: 'No times yet. Be the first!' })); return; }
+      el.appendChild(h('div', { class: 'rr-lb-title', text: title }));
+      if (!b.rows.length) { el.appendChild(h('div', { text: 'No times yet. Be the first!' })); el.appendChild(h('div', { class: 'rr-lb-note', text: b.note })); return; }
       const shown = opts.expanded ? b.rows : b.rows.slice(0, opts.limit);
-      el.appendChild(h('div', { style: 'color:#E2483D;margin-bottom:4px;font-size:12px;letter-spacing:.18em;', text: title }));
-      shown.forEach((r, i) => el.appendChild(h('div', { style: 'white-space:pre;' + (opts.me && r.name.toUpperCase() === opts.me ? 'color:#EDEDEA;' : ''),
-        text: `P${i + 1} ${r.name.slice(0, opts.pad).padEnd(opts.pad, ' ')} ${fmtT(r.ms)}` })));
+      shown.forEach((r, i) => el.appendChild(h('div', { class: 'rr-lb-row' + (opts.me && r.name.toUpperCase() === opts.me ? ' is-me' : '') },
+        h('span', { text: String(i + 1) }), h('span', { text: r.name.slice(0, opts.pad) }), h('span', { text: fmtT(r.ms) }))));
       if (b.rows.length > opts.limit) {
-        el.appendChild(h('button', { type: 'button', style: 'cursor:pointer;color:#76766F;background:none;border:0;border-top:1px solid rgba(255,255,255,.08);font:inherit;letter-spacing:inherit;margin-top:4px;padding-top:4px;width:100%;text-align:center;',
+        el.appendChild(h('button', { type: 'button', class: 'rr-lb-more',
           'aria-expanded': opts.expanded ? 'true' : 'false',
           title: opts.expanded ? `Show top ${opts.limit}` : 'Show full leaderboard',
-          text: opts.expanded ? '▴ SHOW LESS' : `▾ SHOW ALL (${b.rows.length})`,
+          text: opts.expanded ? 'Show less' : `Show all ${b.rows.length}`,
           onclick: e => { e.stopPropagation(); opts.onToggle(); } }));
       }
-      el.appendChild(h('div', { style: 'margin-top:4px;color:#3e3e3c;', text: b.note }));
+      el.appendChild(h('div', { class: 'rr-lb-note', text: b.note }));
     }
-    const boardTitle = () => 'LEADERBOARD';
+    const boardTitle = () => 'Best times';
 
     // ── overlay
     const ov = h('div', { id: 'rah-race-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Racing game', tabindex: '-1', style: '' });
     ov.dataset.mode = 'expanded';
     ov.style.cssText = `position:fixed;z-index:9999;overflow:hidden;
-      left:50%;top:50%;width:min(96vw,1100px);height:min(90vh,660px);transform:translate(-50%,-50%);
-      background:#0B0B0C;color:#EDEDEA;font-family:${MONO};
+      left:50%;top:50%;width:min(96vw,1100px);height:min(92vh,740px);transform:translate(-50%,-50%);
+      background:#0B0B0C;color:#EDEDEA;font-family:Archivo,sans-serif;
       display:flex;align-items:center;justify-content:center;`;
     // Address-bar and software-keyboard changes do not always fire window.resize on phones.
     if(window.visualViewport){
@@ -416,26 +449,34 @@
     }
 
     // Menu
-    const nameInput = h('input', { id: 'rr-input', placeholder: 'YOUR NAME', maxlength: '20', autocomplete: 'off', 'aria-label': 'Your name',
-      style: `display:block;margin:0 auto 10px;background:transparent;border:1px solid rgba(255,255,255,.22);color:#EDEDEA;font-family:${MONO};font-size:12px;letter-spacing:.14em;padding:8px 14px;outline:none;width:min(200px,75%);box-sizing:border-box;text-transform:uppercase;text-align:center;` });
-    const colorInput = h('input', { id: 'rr-color', type: 'color', 'aria-label': 'Car color', value: '#808080' });
+    const nameInput = h('input', { id: 'rr-input', placeholder: 'Your name', maxlength: '20', autocomplete: 'off', 'aria-label': 'Your name' });
+    const colorInput = h('input', { id: 'rr-color', type: 'color', 'aria-label': 'Car color', value: '#e2483d' });
+    const carView = h('canvas', { id: 'rr-car', width: '264', height: '116', 'aria-hidden': 'true' });
+    function drawCarView() {
+      const c = carView.getContext && carView.getContext('2d'); if (!c) return;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 264, 116);
+      c.translate(132, 58); c.rotate(Math.PI / 2); c.scale(9.4, 9.4); drawF1(c, colorInput.value, '#F4F4F2', 0);
+    }
     const savedColor = lsGet('rah-race-color');
-    colorInput.value = /^#[0-9a-f]{6}$/i.test(savedColor || '') ? savedColor : '#808080';
-    colorInput.addEventListener('input', () => lsSet('rah-race-color', colorInput.value));
-    const startBtn = h('button', { id: 'rr-go', type: 'button', text: 'START ▶', style: `background:#E2483D;border:none;color:#0B0B0C;font-family:${MONO};font-size:12px;letter-spacing:.16em;padding:8px 22px;cursor:pointer;` });
+    colorInput.value = /^#[0-9a-f]{6}$/i.test(savedColor || '') ? savedColor : '#e2483d';
+    colorInput.addEventListener('input', () => { lsSet('rah-race-color', colorInput.value); drawCarView(); });
+    const startBtn = h('button', { id: 'rr-go', type: 'button', text: 'Start race' });
     const trackBtns = menuTracks.map(t => h('button', { type: 'button', 'data-track': t.id, 'aria-pressed': 'false',
-      style: `background:none;border:1px solid rgba(255,255,255,.22);color:#EDEDEA;font-family:${MONO};font-size:12px;letter-spacing:.1em;padding:5px 9px;margin:2px;cursor:pointer;`,
-      text: t.name.toUpperCase(), onclick: () => { sel.id = t.id; sel.challenge = false; renderMenu(); } }));
-    const descEl = h('div', { id: 'rr-desc', style: 'font-size:12px;color:#8a8a85;letter-spacing:.06em;line-height:1.6;margin:4px auto 6px;max-width:340px;' });
-    const prev = h('canvas', { id: 'rr-prev', width: '160', height: '96', 'aria-hidden': 'true', style: 'display:block;margin:0 auto 6px;width:160px;max-width:60%;height:auto;' });
-    const lb0 = h('div', { id: 'rr-lb0', style: 'margin-top:14px;font-size:12px;color:#5B5B58;letter-spacing:.09em;line-height:1.9;' });
-    const closeBtn = h('button', { id: 'rr-x', type: 'button', 'aria-label': 'Close', text: '✕', style: 'position:absolute;top:8px;right:8px;' + BTN, onclick: () => close() });
-    const menu = h('div', { id: 'rr-name', style: 'text-align:center;position:relative;padding:18px 20px;width:100%;box-sizing:border-box;overflow-y:auto;max-height:100%;' },
-      h('div', { style: 'font-size:12px;letter-spacing:.18em;color:#E2483D;margin-bottom:10px;', text: 'RAH // CIRCUIT' }),
-      h('div', { style: 'font-family:Antonio,sans-serif;font-size:clamp(22px,5vw,50px);font-weight:700;text-transform:uppercase;line-height:1;margin-bottom:4px;', text: 'Race' }),
-      h('div', { style: 'font-size:12px;color:#5B5B58;letter-spacing:.12em;margin-bottom:10px;', text: 'ARROWS / WASD / TOUCH · COMPLETE LAPS' }),
-      h('div', { role: 'group', 'aria-label': 'Track', style: 'margin-bottom:4px;' }, ...trackBtns),
-      prev, descEl, nameInput, h('label', { class: 'rr-color-label' }, 'CAR COLOR ', colorInput), startBtn, lb0, closeBtn);
+      text: t.name, onclick: () => { sel.id = t.id; sel.challenge = false; renderMenu(); } }));
+    const descEl = h('p', { id: 'rr-desc' });
+    const prev = h('canvas', { id: 'rr-prev', width: '640', height: '384', 'aria-hidden': 'true' });
+    const lb0 = h('div', { id: 'rr-lb0' });
+    const closeBtn = h('button', { id: 'rr-x', type: 'button', 'aria-label': 'Close', text: '✕', onclick: () => close() });
+    const menu = h('div', { id: 'rr-name' },
+      h('h2', { text: 'Race' }),
+      h('div', { role: 'group', 'aria-label': 'Track', class: 'rr-tracks' }, ...trackBtns),
+      h('div', { class: 'rr-cols' },
+        h('div', null, prev, descEl),
+        h('div', null, nameInput,
+          h('label', { class: 'rr-color-label' }, carView, h('span', { text: 'Car color' }), colorInput), startBtn,
+          h('p', { class: 'rr-keys', text: touchDevice ? 'Use the buttons on screen to steer, accelerate and brake.' : 'Drive with the arrow keys or WASD. Esc to quit.' }), lb0)),
+      closeBtn);
+    drawCarView();
 
     let lb0Expanded = false;
     function refreshLB0() {
@@ -445,7 +486,7 @@
     function renderMenu() {
       const t = tracksById[sel.id];
       trackBtns.forEach((b, i) => b.setAttribute('aria-pressed', menuTracks[i].id === sel.id && !sel.challenge ? 'true' : 'false'));
-      descEl.textContent = `${t.name.toUpperCase()} · ${String(t.difficulty).toUpperCase()} · ${t.description}`;
+      descEl.textContent = `${String(t.difficulty).charAt(0).toUpperCase()}${String(t.difficulty).slice(1).toLowerCase()}. ${t.description}`;
       drawPreview(prev, t);
       lb0Expanded = false; refreshLB0();
       fetchRemote(sel, refreshLB0);scheduleBoardPoll();
@@ -519,30 +560,26 @@
       let netNote = '';
 
       const canvas = h('canvas', { id: 'rr-canvas', style: 'position:absolute;inset:0;display:block;width:100%;height:100%;' });
-      const hud = (label, id, extra) => h('div', null, h('div', { style: 'font-size:12px;color:#5B5B58;letter-spacing:.16em;margin-bottom:2px;', text: label }),
-        h('div', { id, style: 'font-family:Antonio,sans-serif;font-size:clamp(14px,2.5vw,24px);' + (extra || ''), text: id === 'rr-hlap' ? '—' : '—:——.———' }));
-      const infoEl = h('div', { id: 'rr-info', style: 'position:absolute;top:92px;left:10px;font-size:12px;letter-spacing:.1em;line-height:1.7;color:#76766F;max-width:230px;pointer-events:none;white-space:pre-wrap;' });
-      const msgEl = h('div', { id: 'rr-msg', 'aria-live': 'polite', style: `position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:Antonio,sans-serif;font-size:clamp(16px,4vw,38px);letter-spacing:.06em;color:#E2483D;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .2s;text-shadow:0 0 18px rgba(226,72,61,.55);` });
-      const lb1 = h('div', { id: 'rr-lb1', style: 'position:absolute;top:52px;right:6px;font-size:12px;letter-spacing:.09em;color:#5B5B58;line-height:1.9;background:rgba(11,11,12,.78);padding:6px 10px;border:1px solid rgba(255,255,255,.07);max-width:220px;box-sizing:border-box;' });
-      const hudBox = h('div', { id: 'rr-hud', style: 'position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:flex-start;background:rgba(11,11,12,.82);border:1px solid rgba(255,255,255,.09);padding:6px 16px;pointer-events:none;white-space:nowrap;' },
-        hud('LAP', 'rr-hlap'), hud('CURRENT', 'rr-hcur', 'color:#E2483D;'), hud('BEST', 'rr-hbest'));
-      const quitBtn = h('button', { id: 'rr-quit', type: 'button', text: '✕ QUIT', 'aria-label': 'Quit the race', style: 'position:absolute;bottom:8px;right:8px;' + BTN, onclick: () => close() });
-      const exportBtn = h('button', { id: 'rr-export', type: 'button', text: '↓ LB', title: 'Download leaderboard.json', 'aria-label': 'Download leaderboard',
-        style: `position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:none;border:1px solid rgba(255,255,255,.10);color:#3a3a38;font-family:${MONO};font-size:12px;letter-spacing:.12em;padding:3px 10px;cursor:pointer;`, onclick: exportLB });
+      const hud = (label, id) => h('div', null, h('div', { text: label }), h('div', { id, text: id === 'rr-hlap' ? '0' : NO_TIME }));
+      const infoEl = h('div', { id: 'rr-info' });
+      const msgEl = h('div', { id: 'rr-msg', 'aria-live': 'polite', style: 'opacity:0;' });
+      const lb1 = h('div', { id: 'rr-lb1' });
+      const hudBox = h('div', { id: 'rr-hud' }, hud('Lap', 'rr-hlap'), hud('Current', 'rr-hcur'), hud('Best', 'rr-hbest'));
+      const quitBtn = h('button', { id: 'rr-quit', type: 'button', text: 'Quit', 'aria-label': 'Quit the race', onclick: () => close() });
+      const exportBtn = h('button', { id: 'rr-export', type: 'button', text: 'Download times', title: 'Download leaderboard.json', onclick: exportLB });
       if (!legacy) exportBtn.style.display = 'none';
-      const tbtn = (id, css, txt, label, color) => h('button', { id, type: 'button', 'aria-label': label, text: txt,
-        style: `position:absolute;${css}width:68px;height:68px;background:rgba(0,0,0,.55);border:1px solid ${color || 'rgba(255,255,255,.2)'};color:${color ? '#E2483D' : 'rgba(255,255,255,.75)'};font-size:26px;border-radius:12px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;opacity:.5;` });
+      const tbtn = (id, css, txt, label) => h('button', { id, type: 'button', 'aria-label': label, text: txt, style: `position:absolute;${css}opacity:.5;` });
       const tchEl = h('div', { id: 'rr-tch', style: 'display:none;position:absolute;inset:0;pointer-events:none;' },
         tbtn('rr-tl', 'left:12px;bottom:70px;', '◄', 'Steer left'), tbtn('rr-tr', 'left:90px;bottom:70px;', '►', 'Steer right'),
-        tbtn('rr-tg', 'right:12px;bottom:148px;', '▲', 'Accelerate', 'rgba(226,72,61,.4)'), tbtn('rr-tb2', 'right:12px;bottom:70px;', '▼', 'Brake or reverse'));
-      const boardToggle=h('button',{id:'rr-board-toggle',type:'button',text:'LEADERBOARD','aria-controls':'rr-lb1','aria-expanded':'false',onclick:()=>{
+        tbtn('rr-tg', 'right:12px;bottom:148px;', '▲', 'Accelerate'), tbtn('rr-tb2', 'right:12px;bottom:70px;', '▼', 'Brake or reverse'));
+      const boardToggle=h('button',{id:'rr-board-toggle',type:'button',text:'Best times','aria-controls':'rr-lb1','aria-expanded':'false',onclick:()=>{
         const open=ov.dataset.boardOpen!=='true';ov.dataset.boardOpen=String(open);boardToggle.setAttribute('aria-expanded',String(open));
         resize();
       }});
       game.appendChild(boardToggle);
       game.appendChild(canvas); game.appendChild(hudBox); game.appendChild(msgEl); game.appendChild(infoEl); game.appendChild(lb1);
       game.appendChild(quitBtn); game.appendChild(exportBtn);
-      game.appendChild(h('div', { id:'rr-help',style: 'position:absolute;bottom:10px;left:10px;font-size:12px;letter-spacing:.12em;color:#4a4a47;', text: touchDevice ? 'Hold arrows to steer + accelerate. Rotate for a wider track.' : 'CROSS S/F TO BEGIN TIMING · ESC TO QUIT' }));
+      game.appendChild(h('div', { id: 'rr-help', text: touchDevice ? 'Hold the arrows to steer and accelerate. Rotate for a wider track.' : 'The lap starts when you cross the line. Esc to quit.' }));
       game.appendChild(tchEl);
       game.focus();
 
@@ -637,9 +674,9 @@
         msgEl.textContent=txt; msgEl.style.opacity='1'; msgFrames=frames;
       }
       function updateInfo() {
-        const lines = [track.name.toUpperCase() + (challengeId ? ` · WEEKLY ${challengeId}` : legacy ? '' : ' · FREE PLAY')];
+        const lines = [track.name];
         if (!legacy) {
-          lines.push(ghost ? `GHOST: YOUR BEST (THIS DEVICE) ${fmtT(ghost.ms)}` : 'GHOST: NONE YET, SET A VALID LAP');
+          lines.push(ghost ? `Ghost: your best lap, ${fmtT(ghost.ms)}` : 'Finish a valid lap to race your ghost');
           lines.push(netNote || board({ id: track.id, challenge: !!challengeId }).note);
         }
         infoEl.textContent = lines.join('\n');
@@ -659,11 +696,11 @@
 
       function onLap(ev) {
         const lapMs = ev.ms;
-        let msg=`LAP ${ev.lap}  ${fmtT(lapMs)}`;
+        let msg=`Lap ${ev.lap}  ${fmtT(lapMs)}`;
         if (legacy) {
           if (sessionBest===null || lapMs<sessionBest) {
             sessionBest=lapMs;
-            if (updateBest(username,lapMs)) { pushBest(username,lapMs).then(()=>fetchRemote({id:'legacy'},updateLBPanel)); msg+='  ★ BEST!'; } else msg+='  ✓';
+            if (updateBest(username,lapMs)) { pushBest(username,lapMs).then(()=>fetchRemote({id:'legacy'},updateLBPanel)); msg+='  Best lap!'; }
             updateLBPanel();
           }
           flash(msg,210); return;
@@ -673,19 +710,19 @@
         const res = Core.recordLap(store(), { trackId: track.id, challengeId, name: username, ms: lapMs, frames: ev.frames });
         if (res.ghost.improved) ghost = res.ghost.ghost;
         if (pb) {
-          msg += res.score.persisted ? '  ★ BEST!' : '  ★ BEST (NOT SAVED)';
+          msg += res.score.persisted ? '  Best lap!' : '  Best lap (not saved)';
           if (res.score.improved && api) submitOnline(lapMs, ev.frames);
-        } else msg += '  ✓';
+        }
         updateLBPanel(); updateInfo();
         if (typeof window.CustomEvent === 'function') document.dispatchEvent(new window.CustomEvent('racing-lap'));
         flash(msg,210);
       }
       function submitOnline(ms, frames) {
-        netNote = 'ONLINE: SENDING…'; updateInfo();
+        netNote = 'Sending your time…'; updateInfo();
         api.submit({ trackId: track.id, challengeId, name: username, ms, frames }).then(r => {
           if (closed) return;
-          netNote = r === 'saved' ? 'ONLINE: SAVED (COMMUNITY, UNVERIFIED)' : r === 'skipped' ? 'ONLINE: NOT SENT · SAVED ON THIS DEVICE' :
-                    r === 'not-saved' ? 'ONLINE: NOT ACCEPTED · SAVED ON THIS DEVICE' : 'ONLINE: UNAVAILABLE · SAVED ON THIS DEVICE';
+          netNote = r === 'saved' ? 'Time saved online' : r === 'skipped' ? 'Not sent. Saved on this device.' :
+                    r === 'not-saved' ? 'Not accepted online. Saved on this device.' : 'Online times are unavailable. Saved on this device.';
           updateInfo();
           if (typeof window.CustomEvent === 'function') document.dispatchEvent(new window.CustomEvent('racing-lap'));
           if (r === 'saved') fetchRemote({ id: track.id, challenge: !!challengeId }, () => { updateLBPanel(); updateInfo(); });
@@ -698,35 +735,36 @@
         if (power>0.0025 || reverse>0) {
           if ((reverse>=Core.PHYS.MAX_REVERSE || power>=Core.PHYS.MAX_POWER) && Math.abs(angVel)<0.002) return;
           driftCtx.fillStyle='rgba(170,158,140,0.28)';
-          // Left rear:  -cos(a+270°)=sin(a),  cos(a+180°)=-cos(a)
-          driftCtx.fillRect(x-Math.sin(a)*3-Math.cos(a)*3, y+Math.cos(a)*3-Math.sin(a)*3, 1.5,1.5);
-          // Right rear: -cos(a+270°)=sin(a),  cos(a+0°)=cos(a)
-          driftCtx.fillRect(x-Math.sin(a)*3+Math.cos(a)*3, y+Math.cos(a)*3+Math.sin(a)*3, 1.5,1.5);
+          // Under the rear tyres: (±3.9, 8) in the car's own axes, at the size it is drawn.
+          const k=carSize(), cos=Math.cos(a), sin=Math.sin(a);
+          for (const side of [-3.9*k, 3.9*k]) driftCtx.fillRect(x+side*cos-8*k*sin-.8, y+side*sin+8*k*cos-.8, 1.6,1.6);
         }
       }
 
       const hLap = hudBox.children[0].children[1], hCur = hudBox.children[1].children[1], hBest = hudBox.children[2].children[1];
       function updateHUD() {
         const el = session.elapsed();
-        hLap.textContent  = session.running ? String(session.lapCount) : '—';
-        hCur.textContent  = el !== null ? fmtT(el) : '—:——.———';
-        hBest.textContent = sessionBest!==null ? fmtT(sessionBest) : '—:——.———';
+        hLap.textContent  = session.running ? String(session.lapCount) : '0';
+        hCur.textContent  = el !== null ? fmtT(el) : NO_TIME;
+        hBest.textContent = sessionBest!==null ? fmtT(sessionBest) : NO_TIME;
       }
 
       const trackCanvas = buildTrackCanvas(track, session.finishGate);
 
-      function drawCar(c, x, y, angle, body, glass) {
-        c.save();
-        c.translate(x,y); c.rotate(angle);
-        const size=Math.max(1,5*pixelRatio/(8*sc));c.scale(size,size);
-        c.fillStyle=body;
-        // Body with 2px rounded corners (roundRect has broad support; fallback to rect)
-        if (c.roundRect) { c.beginPath(); c.roundRect(-4,-8,8,16,2); c.fill(); }
-        else { c.fillRect(-4,-8,8,16); }
-        c.fillStyle=glass; // windshield
-        c.fillRect(-4,-2,8,6);
+      // Never drawn narrower than 8 px, so it still reads on a phone.
+      const carSize = () => Math.max(1.35, .8*pixelRatio/sc);
+      function drawCar(c, x, y, angle, body, helmet, steer) {
+        const size = carSize();
+        c.save(); c.translate(x,y); c.rotate(angle); c.scale(size,size);
+        drawF1(c, body, helmet, steer || 0);
         c.restore();
       }
+      function label(c, text, x, y, color) {
+        c.save(); c.font=LABEL+Math.max(9,11*pixelRatio/sc)+FONT; c.textAlign='center';
+        c.lineJoin='round'; c.lineWidth=3*pixelRatio/sc; c.strokeStyle='rgba(11,11,12,.7)'; c.strokeText(text,x,y);
+        c.fillStyle=color; c.fillText(text,x,y); c.restore();
+      }
+      let wheels = 0; // front wheels, easing towards the steering input
 
       function render() {
         ctx.setTransform(1,0,0,1,0,0);
@@ -749,8 +787,8 @@
         if (ghost) {
           const el = session.elapsed(), gp = Core.ghostAt(ghost.frames, el === null ? 0 : el);
           if (gp) {
-            ctx.save(); ctx.globalAlpha = 0.45; drawCar(ctx, gp.x, gp.y, gp.angle, '#7fc4ff', 'hsla(0,0%,100%,0.375)'); ctx.restore();
-            ctx.save(); ctx.font=`${Math.max(8,10*pixelRatio/sc)}px ${MONO}`; ctx.fillStyle='rgba(127,196,255,0.7)'; ctx.textAlign='center'; ctx.fillText('GHOST', gp.x, gp.y-13); ctx.restore();
+            ctx.save(); ctx.globalAlpha = 0.45; drawCar(ctx, gp.x, gp.y, gp.angle, '#7fc4ff', '#F4F4F2'); ctx.restore();
+            label(ctx, 'Ghost', gp.x, gp.y-17*carSize(), '#a9d7ff');
           }
         }
 
@@ -763,20 +801,16 @@
             const time=nowMs();view.push(peer,time);const shown=view.sample(time);
             peerVisuals.set(peer.sessionId,view);
             if (!shown) continue;
-            drawCar(ctx,shown.x,shown.y,shown.angle,'#e8ba67','rgba(255,255,255,.6)');
-            ctx.save();ctx.font=`${Math.max(9,10*pixelRatio/sc)}px ${MONO}`;ctx.fillStyle='#e8ba67';ctx.textAlign='center';
-            ctx.strokeStyle='#e8ba67';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(shown.x,shown.y,12,0,Math.PI*2);ctx.stroke();
-            ctx.fillText(peer.name+(peer.driving?'':' · PAUSED'),shown.x,shown.y+24);ctx.restore();
+            drawCar(ctx,shown.x,shown.y,shown.angle,'#e8ba67','#17171a');
+            label(ctx,peer.name+(peer.driving?'':' (paused)'),shown.x,shown.y+22*carSize(),'#f3cf8c');
           }
           for(const id of peerVisuals.keys())if(!present.has(id))peerVisuals.delete(id);
         }
 
-        // Car — pakastin/car model: 8×16 body + windshield
-        drawCar(ctx, car.x, car.y, car.angle, colorInput.value, 'hsla(0,0%,100%,0.375)');
-
-        // Name
-        ctx.save(); ctx.font=`${Math.max(9,10*pixelRatio/sc)}px ${MONO}`; ctx.fillStyle='#E2483D'; ctx.textAlign='center';
-        ctx.fillText(username.slice(0,14).toUpperCase(), car.x, car.y-14); ctx.restore();
+        const held = inp();
+        wheels += (((held.right?1:0)-(held.left?1:0))*.38 - wheels)*.25;
+        drawCar(ctx, car.x, car.y, car.angle, colorInput.value, '#F4F4F2', wheels);
+        label(ctx, username.slice(0,14), car.x, car.y-17*carSize(), '#F4F4F2');
 
         renderMinimap(ctx);
       }
@@ -842,7 +876,7 @@
       function pause() {
         if (paused || !running) return;
         paused=true; pausedAt=nowMs(); clearInput(); reportPresence(false);
-        msgEl.textContent='PAUSED'; msgEl.style.opacity='1'; pausedMsg=true;
+        msgEl.textContent='Paused'; msgEl.style.opacity='1'; pausedMsg=true;
       }
       function resume() {
         if (!paused || !running) return;
@@ -865,10 +899,10 @@
         while (acc>=STEP) {
           const ev = session.step(inp());
           if (ev) {
-            if (ev.type==='start') flash('GO!',80);
+            if (ev.type==='start') flash('Go!',80);
             else if (ev.type==='lap') onLap(ev);
-            else if (ev.reason==='shortcut') flash('INVALID: SHORTCUT',130);
-            else flash('INVALID LAP',110);
+            else if (ev.reason==='shortcut') flash('Invalid lap: shortcut',130);
+            else flash('Invalid lap',110);
           }
           drawDriftMarks(); acc-=STEP;
         }

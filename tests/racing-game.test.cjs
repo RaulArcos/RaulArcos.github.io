@@ -269,7 +269,7 @@ test('rahOpenRace(trackId, challenge) opens the expanded menu on the requested t
     const ov = env.byId('rah-race-ov');
     assert.equal(ov.dataset.mode, 'expanded', id);
     assert.deepEqual(pressed(env), [id]);
-    assert.ok(env.byId('rr-desc').textContent.includes((Core.trackById(id) || { name: 'Legacy Circuit' }).name.toUpperCase()));
+    assert.ok(env.byId('rr-desc').textContent.length > 10 && env.all(n => n.attributes['data-track'] === id)[0].textContent === (Core.trackById(id) || { name: 'Legacy Circuit' }).name);
     assert.ok(env.backdrops().length === 1);   // backdrop
     env.key('keydown', 'Escape');
     assert.equal(env.backdrops().length, 0);
@@ -286,8 +286,8 @@ test('menu: buttons switch free-play tracks without a weekly toggle', () => {
   const btn = id => trackButtons(env).find(b => b.getAttribute('data-track') === id);
   btn('noob-gp-v3').click(); assert.deepEqual(pressed(env), ['noob-gp-v3']);
   btn('legacy').click(); assert.deepEqual(pressed(env), ['legacy']);
-  assert.ok(env.byId('rr-lb0').textContent.includes('LEGACY BOARD'));
-  btn('cadiz-city-v3').click(); assert.ok(env.byId('rr-lb0').textContent.includes('THIS DEVICE ONLY'));
+  assert.ok(env.byId('rr-lb0').textContent.includes('Shared times'));
+  btn('cadiz-city-v3').click(); assert.ok(env.byId('rr-lb0').textContent.includes('this device only'));
 });
 
 test('modal is accessible: dialog semantics, Tab stays inside, Escape closes and restores focus', () => {
@@ -377,12 +377,12 @@ test('blur and hidden tab pause the race: keys are released, the clock stops, no
   env.setKeys({ up: true }); env.frames(40);
   const v = Math.hypot(car.vx, car.vy); assert.ok(v > 0.3);
   env.dispatch(env.win, { type: 'blur' });
-  assert.equal(env.text('rr-msg'), 'PAUSED');
+  assert.equal(env.text('rr-msg'), 'Paused');
   const snap = [car.x, car.y, s.simMs];
   env.advance(30000); env.frames(120);
   assert.deepEqual([car.x, car.y, s.simMs], snap);                        // frozen while paused
   env.dispatch(env.win, { type: 'focus' });
-  assert.notEqual(env.text('rr-msg'), 'PAUSED');
+  assert.notEqual(env.text('rr-msg'), 'Paused');
   env.held = {};                                                          // the user released the keys while away: no keyup arrives
   env.frames(90);
   assert.equal(car.power, 0, 'no stuck throttle');
@@ -422,7 +422,7 @@ for (const id of Core.TRACK_IDS) {
     assert.equal(board.length, 1); assert.equal(board[0].name, 'ANA');
     const ms = board[0].ms;
     assert.ok(ms >= Core.trackById(id).minLapMs && ms < 80000);
-    assert.match(env.text('rr-msg'), /^LAP 1 {2}\d:\d\d\.\d{3} {2}★ BEST!$/);
+    assert.match(env.text('rr-msg'), /^Lap 1 {2}\d:\d\d\.\d{3} {2}Best lap!$/);
     assert.equal(env.text('rr-hbest'), `${Math.floor(ms / 60000)}:${String(Math.floor(ms % 60000 / 1000)).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`);
     const ghostRaw = env.ls.getItem(Core.ghostKey(id, 'ANA'));
     assert.ok(ghostRaw.length < 120000);
@@ -432,14 +432,14 @@ for (const id of Core.TRACK_IDS) {
     assert.equal(env.ls.getItem('rah-racing-lb-wide-v2'), null);
     await env.flush();
     assert.equal(env.fetchCalls.length, loadsAtStart);                     // Firebase and the API are untouched
-    assert.match(env.text('rr-info'), /GHOST: YOUR BEST \(THIS DEVICE\)/);
+    assert.match(env.text('rr-info'), /Ghost: your best lap/);
     assert.doesNotMatch(env.text('rr-info') + env.text('rr-name'), /raul|reference lap/i);
   });
 }
 
 test('the personal ghost replays the saved lap at the right time and is only replaced by a faster lap', async () => {
   const env = boot(); env.win.rahOpenRace('cadiz-city-v3'); startRace(env, 'Ana');
-  assert.match(env.text('rr-info'), /GHOST: NONE YET/);
+  assert.match(env.text('rr-info'), /Finish a valid lap/);
   env.race(lapDone(env), { maxFrames: 6000 });
   const key = Core.ghostKey('cadiz-city-v3', 'ANA'), first = JSON.parse(env.ls.getItem(key));
   const ctx = env.byId('rr-canvas').getContext();
@@ -447,10 +447,10 @@ test('the personal ghost replays the saved lap at the right time and is only rep
   let checked = 0;
   for (let i = 0; i < 6000 && env.session.lapCount < 2; i++) {
     env.autopilot({ vScale: 0.4 }); ctx.calls.length = 0; env.frame();
-    const el = env.session.elapsed(), mark = ctx.calls.filter(c => c[0] === 'fillText' && c[1] === 'GHOST').pop();
+    const el = env.session.elapsed(), mark = ctx.calls.filter(c => c[0] === 'fillText' && c[1] === 'Ghost').pop();
     if (el !== null && el > 2000 && el < first.ms && mark) {
       const exp = Core.ghostAt(first.frames, el);
-      assert.ok(Math.abs(mark[2] - exp.x) < 1e-6 && Math.abs(mark[3] - (exp.y - 13)) < 1e-6, `ghost at ${el}`);
+      assert.ok(Math.abs(mark[2] - exp.x) < 1e-6 && Math.abs(mark[3] - (exp.y - 17 * 1.35)) < 1e-6, `ghost at ${el}`);
       checked++;
     }
   }
@@ -459,12 +459,12 @@ test('the personal ghost replays the saved lap at the right time and is only rep
   const slow = JSON.parse(env.ls.getItem(key));
   assert.equal(slow.ms, first.ms); assert.deepEqual(slow.frames, first.frames);               // slower lap: untouched
   assert.equal(JSON.parse(env.ls.getItem(Core.scoresKey('cadiz-city-v3'))).entries[0].ms, first.ms);
-  assert.match(env.text('rr-msg'), /^LAP 2 {2}\d:\d\d\.\d{3} {2}✓$/);
+  assert.match(env.text('rr-msg'), /^Lap 2 {2}\d:\d\d\.\d{3}$/);
   // lap 3 (the original, quicker pace) can only replace it by being strictly faster
   env.race(lapDone(env, 3), { maxFrames: 6000 });
   const after = JSON.parse(env.ls.getItem(key));
   assert.ok(after.ms <= first.ms);
-  if (after.ms < first.ms) assert.match(env.text('rr-msg'), /BEST/); else assert.deepEqual(after, first);
+  if (after.ms < first.ms) assert.match(env.text('rr-msg'), /Best lap/); else assert.deepEqual(after, first);
 });
 
 
@@ -472,8 +472,8 @@ test('private/blocked storage is tolerated: the race runs and says the time was 
   const env = boot(); env.lsFail.get = true; env.lsFail.set = true;
   env.win.rahOpenRace('cadiz-city-v3'); startRace(env, 'Ana');
   env.race(lapDone(env), { maxFrames: 6000 });
-  assert.match(env.text('rr-msg'), /★ BEST \(NOT SAVED\)/);
-  assert.notEqual(env.text('rr-hbest'), '—:——.———');
+  assert.match(env.text('rr-msg'), /Best lap \(not saved\)/);
+  assert.notEqual(env.text('rr-hbest'), '-:--.---');
   env.key('keydown', 'Escape');
   env.lsFail.get = false; env.lsFail.set = false; env.lsFail.access = true;      // even window.localStorage throwing
   env.win.rahOpenRace('legacy'); startRace(env, 'Ana');
@@ -489,14 +489,14 @@ test('legacy circuit: same rules, local cache key and Firebase PATCH as before',
   assert.equal(env.session.track.legacy, true);
   assert.equal(env.session.track.points.length, 84);
   assert.deepEqual(Array.from(env.session.track.sectors), [12, 34, 48, 68]);
-  assert.match(env.text('rr-info'), /LEGACY CIRCUIT/);
+  assert.match(env.text('rr-info'), /Legacy Circuit/);
   assert.equal(env.byId('rr-export').style.display, undefined);          // legacy keeps its leaderboard download button
   env.race(lapDone(env), { maxFrames: 7000 });
   await env.flush();
   const lb = JSON.parse(env.ls.getItem('rah-racing-lb-wide-v2'));
   assert.deepEqual(Object.keys(lb), ['ANA']);
   assert.ok(lb.ANA > 5000 && lb.ANA < 80000);
-  assert.match(env.text('rr-msg'), /^LAP 1 {2}\d:\d\d\.\d{3} {2}★ BEST!$/);
+  assert.match(env.text('rr-msg'), /^Lap 1 {2}\d:\d\d\.\d{3} {2}Best lap!$/);
   const patch = env.fetchCalls.find(c => c.init && c.init.method === 'PATCH');
   assert.equal(patch.url, FB + '/rah-lb-wide-v2.json?auth=tok');
   assert.deepEqual(JSON.parse(patch.init.body), { ANA: lb.ANA });
@@ -504,7 +504,7 @@ test('legacy circuit: same rules, local cache key and Firebase PATCH as before',
   assert.ok(env.fetchCalls.filter(c => c.url.startsWith(FB)).length >= 3);
   assert.ok(!env.fetchCalls.some(c => c.url.startsWith(API)), 'legacy never talks to the new API');
   assert.ok(lsKeys(env).every(k => k === 'rah-racing-lb-wide-v2' || k === 'rah-race-last'), lsKeys(env).join());
-  assert.match(env.text('rr-lb1'), /P1 ANA {8}\d:\d\d\.\d{3}/);
+  assert.match(env.text('rr-lb1'), /1ANA\d:\d\d\.\d{3}/);
 });
 
 test('legacy leaderboard renders names as text, never as markup', async () => {
@@ -528,7 +528,7 @@ test('API: board is fetched for new tracks only, shown as text, laps are posted 
   assert.equal(env.fetchCalls.filter(c => c.url.startsWith(API)).map(c => c.url)[0], API + '/api/leaderboard?track=cadiz-city-v3');
   assert.equal(env.fetchCalls.find(c => c.url.startsWith(API)).init.credentials, 'omit');
   const lb = env.byId('rr-lb0').textContent;
-  assert.ok(lb.includes('ONLINE BOARD · COMMUNITY SCORES, UNVERIFIED') && lb.includes('Zed') && lb.includes('0:21.000'));
+  assert.ok(lb.includes('Community times, not verified') && lb.includes('Zed') && lb.includes('0:21.000'));
   assert.ok(!lb.includes('<') && !lb.includes('onerror=alert(1)>'));
   assert.equal(env.all(n => ['IMG', 'SCRIPT'].includes(n.tagName)).length, 0);
   const n = env.fetchCalls.length;
@@ -544,7 +544,7 @@ test('API: board is fetched for new tracks only, shown as text, laps are posted 
   assert.deepEqual(Object.keys(body), ['trackId', 'challengeId', 'name', 'ms', 'frames']);
   assert.deepEqual([body.trackId, body.challengeId, body.name], ['cadiz-city-v3', null, 'ANA']);
   assert.ok(g);
-  assert.match(env.text('rr-info'), /ONLINE: SAVED \(COMMUNITY, UNVERIFIED\)/);
+  assert.match(env.text('rr-info'), /Time saved online/);
   // a slower lap neither stores a new best nor posts
   env.race(lapDone(env, 2), { maxFrames: 6000, vScale: 0.75 }); await env.flush();
   assert.equal(posted.length, 1);
@@ -562,8 +562,8 @@ test('a slow valid lap (over 90 s, played with real key events) still stores its
   assert.equal(posted.length, 1);
   assert.deepEqual(posted[0].frames, stored.frames);
   assert.equal(posted[0].ms, stored.ms);
-  assert.match(env.text('rr-info'), /GHOST: YOUR BEST \(THIS DEVICE\) 1:\d\d\.\d{3}/);
-  assert.match(env.text('rr-info'), /ONLINE: SAVED/);
+  assert.match(env.text('rr-info'), /Ghost: your best lap, 1:\d\d\.\d{3}/);
+  assert.match(env.text('rr-info'), /Time saved online/);
 });
 
 
@@ -571,13 +571,13 @@ test('API unavailable or insecure: falls back to this device honestly', async ()
   const env = boot({ api: API });
   env.apiHandler = () => { throw new Error('down'); };
   env.win.rahOpenRace('cadiz-city-v3'); await env.flush();
-  assert.match(env.byId('rr-lb0').textContent, /ONLINE BOARD UNAVAILABLE · SHOWING THIS DEVICE/);
+  assert.match(env.byId('rr-lb0').textContent, /Online times are unavailable. Showing this device/);
   startRace(env, 'Ana'); env.race(lapDone(env), { maxFrames: 6000 }); await env.flush();
-  assert.match(env.text('rr-info'), /ONLINE: UNAVAILABLE · SAVED ON THIS DEVICE/);
+  assert.match(env.text('rr-info'), /Online times are unavailable. Saved on this device/);
   assert.equal(JSON.parse(env.ls.getItem(Core.scoresKey('cadiz-city-v3'))).entries.length, 1);
   const env2 = boot({ api: 'http://insecure.test' });
   env2.win.rahOpenRace('cadiz-city-v3'); await env2.flush();
-  assert.match(env2.byId('rr-lb0').textContent, /SCORES: THIS DEVICE ONLY/);
+  assert.match(env2.byId('rr-lb0').textContent, /Times saved on this device only/);
   assert.ok(!env2.fetchCalls.some(c => c.url.includes('insecure.test')));
   const env3 = boot({}); env3.win.rahOpenRace('cadiz-city-v3'); await env3.flush();
   assert.equal(env3.fetchCalls.length, 1);                               // only the legacy Firebase sync at load

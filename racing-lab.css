@@ -129,19 +129,75 @@
 .rl-target { color: #EDEDEA; font: 12px 'IBM Plex Mono', monospace; line-height: 1.6; min-height: 38px; }
 
 /* Game rules are external to React and apply to every entry point. */
-#rr-board-toggle {
-  display: block; position: absolute; z-index: 3; top: 8px; right: 8px;
-  min-height: 36px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.22);
-  background: #151517; color: #EDEDEA; font: 12px 'IBM Plex Mono', monospace;
-  cursor: pointer;
+#rah-race-ov button, #rah-race-ov input { font: 500 15px/1.4 Archivo, sans-serif; letter-spacing: 0; }
+#rah-race-ov { color-scheme: dark; }
+#rah-race-ov button { cursor: pointer; }
+#rah-race-ov :focus-visible { outline: 2px solid #EDEDEA; outline-offset: 2px; }
+#rr-name { position: relative; box-sizing: border-box; width: 100%; max-height: 100%; padding: 28px 36px 32px; overflow-y: auto; }
+#rr-name h2 { margin: 0 0 16px; color: #EDEDEA; font: 700 clamp(36px, 3.6vw, 52px)/1.05 Antonio, sans-serif; text-transform: uppercase; }
+.rr-tracks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.rr-tracks button, #rr-board-toggle, #rr-quit, #rr-export {
+  min-height: 38px; padding: 7px 18px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px;
+  color: #EDEDEA; background: rgba(255,255,255,.05); transition: background-color .16s, border-color .16s, color .16s;
 }
-.rr-color-label { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 10px; color: #9A9A95; font: 12px 'IBM Plex Mono', monospace; letter-spacing: .1em; }
-#rr-color { width: 44px; height: 32px; padding: 2px; border: 1px solid rgba(255,255,255,.22); background: transparent; cursor: pointer; }
+.rr-tracks button:hover, #rr-board-toggle:hover, #rr-quit:hover, #rr-export:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); }
+.rr-tracks button[aria-pressed="true"] { color: #0B0B0C; background: #F4F4F2; border-color: transparent; }
+.rr-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+#rr-prev { display: block; box-sizing: border-box; width: 100%; height: auto; border: 1px solid rgba(255,255,255,.13); background: #0E0E10; }
+#rr-desc { margin: 12px 0 0; color: #B4B4AF; font-size: 15px; line-height: 1.55; }
+#rah-race-ov #rr-input { display: block; box-sizing: border-box; width: 100%; min-height: 46px; padding: 10px 20px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; color: #EDEDEA; background: rgba(255,255,255,.05); font-size: 16px; }
+#rr-input::placeholder { color: #9A9A95; }
+.rr-color-label { display: flex; align-items: center; gap: 12px; margin: 14px 0; color: #B4B4AF; font-size: 15px; cursor: pointer; }
+#rr-car { width: 132px; height: 58px; }
+.rr-color-label span { margin-left: auto; }
+#rah-race-ov #rr-color { width: 44px; height: 32px; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+#rr-color::-webkit-color-swatch-wrapper { padding: 0; }
+#rr-color::-webkit-color-swatch { border: 1px solid rgba(255,255,255,.4); border-radius: 999px; }
+#rr-color::-moz-color-swatch { border: 1px solid rgba(255,255,255,.4); border-radius: 999px; }
+#rr-go { display: block; width: 100%; min-height: 46px; border: 0; border-radius: 999px; color: #0B0B0C; background: #F4F4F2; transition: background-color .16s; }
+#rr-go:hover { background: #D9D9D5; }
+.rr-keys { margin: 10px 0 0; color: #B4B4AF; font-size: 14px; }
+#rr-x { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; color: #EDEDEA; background: none; }
+#rr-x:hover { background: rgba(255,255,255,.14); }
+#rr-lb0 { margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); }
+#rr-lb0, #rr-lb1 { color: #C9C9C4; font-size: 14px; line-height: 1.75; }
+.rr-lb-title { margin-bottom: 4px; color: #EDEDEA; font: 600 18px/1.4 Antonio, sans-serif; text-transform: uppercase; }
+.rr-lb-row { display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; font-variant-numeric: tabular-nums; }
+.rr-lb-row span:nth-child(2) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rr-lb-row.is-me { color: #FFF; font-weight: 600; }
+#rah-race-ov .rr-lb-more { width: 100%; margin-top: 6px; padding: 4px; border: 0; color: #EDEDEA; background: none; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.rr-lb-note { margin-top: 4px; color: #A3A39E; font-size: 13px; line-height: 1.5; }
+
+#rr-hud { position: absolute; z-index: 2; top: 10px; left: 50%; display: flex; gap: 26px; padding: 7px 24px 8px; border: 1px solid rgba(255,255,255,.18); border-radius: 16px; background: rgba(16,16,18,.82); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+#rr-hud > div > div:first-child { color: #C9C9C4; font-size: 13px; line-height: 1.3; }
+#rr-hud > div > div:last-child { min-width: 1ch; color: #EDEDEA; font: 600 24px/1.25 Antonio, sans-serif; font-variant-numeric: tabular-nums; }
+#rr-hud > div:not(:first-child) > div:last-child { min-width: 78px; }
+#rr-info { position: absolute; top: 92px; left: 10px; max-width: 230px; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; color: #EDEDEA; background: rgba(16,16,18,.7); font-size: 13px; line-height: 1.55; white-space: pre-wrap; pointer-events: none; }
+#rr-msg { position: absolute; z-index: 2; top: 50%; left: 50%; color: #FFF; font: 600 clamp(22px, 4vw, 42px)/1.2 Antonio, sans-serif; text-align: center; text-transform: uppercase; text-shadow: 0 1px 10px rgba(0,0,0,.8); white-space: pre-wrap; pointer-events: none; transform: translate(-50%, -50%); transition: opacity .2s; }
+#rr-quit { position: absolute; z-index: 3; right: 10px; bottom: 10px; }
+#rr-export { position: absolute; z-index: 3; bottom: 10px; left: 50%; transform: translateX(-50%); }
+#rr-help { position: absolute; bottom: 14px; left: 14px; color: #D6D6D1; font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+#rr-lb1 { box-sizing: border-box; padding: 60px 16px 16px; background: #0E0E10; }
+#rr-board-toggle { position: absolute; z-index: 3; top: 10px; right: 10px; }
+#rr-tch button { width: 68px; height: 68px; border: 1px solid rgba(255,255,255,.24); border-radius: 16px; color: #F4F4F2; background: rgba(0,0,0,.55); font-size: 26px; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 #rah-race-ov[data-playing="true"] #rr-game { display: grid !important; grid-template-columns: minmax(0, 1fr); }
-#rah-race-ov[data-board-open="true"] #rr-game { grid-template-columns: minmax(0, 1fr) minmax(150px, 220px); }
-#rr-canvas { position: relative !important; inset: auto !important; grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; }
+#rah-race-ov[data-board-open="true"] #rr-game { grid-template-columns: minmax(0, 1fr) 250px; }
+#rr-canvas { display: block; width: 100%; height: 100%; position: relative !important; inset: auto !important; grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; }
 #rr-lb1 { display: none; }
 #rah-race-ov[data-board-open="true"] #rr-lb1 { display: block; position: relative !important; inset: auto !important; grid-column: 2; grid-row: 1; max-width: none !important; max-height: 100% !important; overflow: auto !important; }
+/* Desktop: everything that is read sits in a bar above the track, so nothing covers the road. */
+@media (min-width: 761px) and (pointer: fine) {
+  #rah-race-ov:not([data-playing="true"]) { height: auto !important; }
+  #rr-name { max-height: 92vh; }
+  #rah-race-ov[data-playing="true"] #rr-game { grid-template-rows: 72px minmax(0, 1fr); }
+  #rah-race-ov #rr-canvas { grid-row: 2; }
+  #rah-race-ov[data-board-open="true"] #rr-lb1 { grid-row: 2; padding-top: 16px; }
+  #rr-hud { top: 0; height: 72px; align-items: center; box-sizing: border-box; border: 0; background: none; }
+  #rr-info { top: 0; left: 0; display: flex; align-items: center; height: 72px; max-width: 370px; padding: 0 16px; background: none; line-height: 1.45; }
+  #rr-board-toggle { top: 17px; right: 92px; }
+  #rr-quit { top: 17px; right: 14px; bottom: auto; }
+}
+@media (min-width: 761px) and (max-width: 1060px) and (pointer: fine) { #rr-info { display: none; } #rr-hud { left: 16px; padding: 0; transform: none; } }
 @media (max-width: 1000px), (pointer: coarse) {
   .rah-nav a, #rah-lang, #hero a, #contact a {
     display: inline-flex; align-items: center; justify-content: center;
@@ -167,8 +223,9 @@
     padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
     overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   }
-  #rr-input { font-size: 16px !important; }
-  #rr-name [data-track] { font-size: 12px !important; padding: 10px !important; }
+  .rr-cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .rr-cols > div:last-child { order: -1; }
+  #rr-prev { max-width: 420px; }
   #rr-x { z-index: 4; top: max(4px, env(safe-area-inset-top)) !important; right: max(4px, env(safe-area-inset-right)) !important; }
   #rah-race-ov[data-playing="true"] #rr-game {
     display: grid !important; grid-template-columns: minmax(0, 1fr);
@@ -181,26 +238,25 @@
   #rr-hud {
     position: relative !important; top: auto !important; left: auto !important; transform: none !important;
     grid-column: 1; grid-row: 1; justify-content: flex-start; align-items: center !important;
-    padding: 6px 76px 6px 10px !important; gap: 12px !important; min-width: 0;
+    padding: 6px 84px 6px 14px !important; gap: 14px !important; min-width: 0; border: 0; border-radius: 0;
   }
-  #rr-hud > div > div:first-child { font-size: 12px !important; }
-  #rr-hud > div > div:last-child { font-size: clamp(16px, 3vw, 22px) !important; }
+  #rr-hud > div > div:last-child { font-size: clamp(16px, 3vw, 22px); }
+  #rr-hud > div:not(:first-child) > div:last-child { min-width: 64px; }
   #rr-info, #rr-help, #rr-export { display: none !important; }
   #rr-quit {
     top: calc(env(safe-area-inset-top) + 6px); bottom: auto !important;
     right: calc(env(safe-area-inset-right) + 8px) !important; z-index: 4;
-    color: #EDEDEA !important; font-size: 12px !important; background: #151517 !important;
+    background: #151517;
   }
   #rr-board-toggle {
     display: block; position: absolute; z-index: 3; top: calc(env(safe-area-inset-top) + 64px);
-    left: calc(env(safe-area-inset-left) + 132px); right: auto; padding: 8px 12px;
-    border: 1px solid #555; background: #151517; color: #EDEDEA; font: 12px 'IBM Plex Mono', monospace;
+    left: calc(env(safe-area-inset-left) + 132px); right: auto; background: #151517;
   }
   #rr-lb1 {
     display: none; z-index: 3; top: calc(env(safe-area-inset-top) + 148px) !important;
     right: calc(env(safe-area-inset-right) + 8px) !important; max-width: min(280px, calc(100% - 16px)) !important;
     max-height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 240px) !important; overflow: auto !important;
-    color: #B4B4AF !important; font-size: 12px !important; background: #151517 !important;
+    padding: 12px 16px; background: #151517;
   }
   #rah-race-ov[data-board-open="true"] #rr-lb1 { display: block; }
   #rah-race-ov[data-board-open="true"] #rr-lb1 { grid-column: 1; grid-row: 3; max-height: 100% !important; }
@@ -221,7 +277,7 @@
   #rah-race-ov[data-touch="true"] #rr-help {
     display: block !important; bottom: calc(env(safe-area-inset-bottom) + 100px) !important;
     left: calc(env(safe-area-inset-left) + 12px) !important; right: calc(env(safe-area-inset-right) + 12px);
-    color: #aaa !important; font-size: 12px !important; line-height: 1.5; pointer-events: none;
+    line-height: 1.5; pointer-events: none;
   }
 }
 
@@ -242,23 +298,6 @@
     -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.15);
     backdrop-filter: blur(22px) saturate(1.8) brightness(1.15);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.16);
-  }
-  #rah-race-ov[data-mode="expanded"] #rr-name > div:not([role]), #rah-race-ov[data-mode="expanded"] #rr-lb0, #rah-race-ov[data-mode="expanded"] .rr-color-label { color: #DADAD5 !important; }
-  #rah-race-ov[data-mode="expanded"] #rr-name > div:nth-child(1) { color: #E2483D !important; }
-  #rah-race-ov[data-mode="expanded"] #rr-name > div:nth-child(2) { color: #EDEDEA !important; }
-
-  @media (min-width: 761px) and (pointer: fine) {
-    #rr-hud, #rr-info, #rr-board-toggle, #rr-quit {
-      background: rgba(16,16,18,.3) !important;
-      border: 1px solid rgba(255,255,255,.18) !important;
-      -webkit-backdrop-filter: blur(10px) saturate(1.7) brightness(.85);
-      backdrop-filter: blur(10px) saturate(1.7) brightness(.85);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
-      color: #EDEDEA !important;
-    }
-    #rr-hud > div > div:first-child, #rr-help { color: #C9C9C4 !important; }
-    #rr-info { padding: 6px 10px; }
-    #rr-board-toggle:hover, #rr-quit:hover { background: rgba(255,255,255,.16) !important; }
   }
 }
 @media (prefers-reduced-transparency: reduce) {
