@@ -14,6 +14,10 @@ real photographs instead of adding generic decoration or rewriting personal fact
 
 ## Project media
 
+- WebGPU Water Physics and WebGPU Solids Physics: `assets/webgpu-water.webp` and
+  `assets/webgpu-solids.webp` are `docs/images/boat.gif` and `docs/images/excavator.gif`
+  from each repository's README, converted to animated WebP. Reduced-motion visitors get
+  the `-still.webp` frame. The picture opens the repository; "Try it now" opens a demo.
 - iRCopilot: logo paired with `assets/ircopilot-interface.png`, copied from the
   product website's existing public `running.png`. It is an existing real interface
   screenshot, not a new authenticated capture or a claim about the latest UI.

@@ -41,6 +41,14 @@ For same-browser tab sharing, use exactly the same origin in both tabs—do not 
 
 `coast-demo/` (<https://raularcos.github.io/coast-demo/>) is the built coast page of `webgpu-solids-physics`, which also uses `webgpu-water-physics`. It needs WebGPU and shares the `rah-lang` language preference. Do not edit it here: run `npm run build:coast` in that repo and replace the folder with `dist-coast/`.
 
+## Island demo
+
+`island-demo/` (<https://raularcos.github.io/island-demo/>) is the island page of the same repo, with the same rules: run `npm run build:island` there and replace the folder with `dist-island/`.
+
+## Test zone demo
+
+`testzone-demo/` (<https://raularcos.github.io/testzone-demo/>) is the test zone page of the same repo, with the same rules: run `npm run build:testzone` there and replace the folder with `dist-testzone/`.
+
 ## Files and load order
 
 `index.html` loads `racing-config.js`, `racing-core.js`, `racing-live.js`, `racing-game.js`, then `racing-lab.js`, with versioned URLs. `racing-lab.css` is in the head. The inert `#racing-lab-template` is outside `<x-dc>`; the runtime mounts it at `#racing-lab-slot`.

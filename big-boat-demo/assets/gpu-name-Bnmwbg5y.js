@@ -11,8 +11,8 @@ ${Object.keys(t).map(e=>`  item.${e} = ${n}[index].${e};
 ${Object.keys(t).map(e=>`  ${n}[index].${e} = item.${e};
 `).join(``)}}
 `}var w=class{layout;length;data;#e;#t;constructor(e,t=1){this.layout=e,this.length=t,this.data=new ArrayBuffer(e.size*t),this.#e=new Float32Array(this.data),this.#t=new Uint32Array(this.data)}set(e,t){if(e<0||e>=this.length)throw RangeError(`Struct index ${e} is invalid`);for(let n of Object.keys(t)){let r=t[n],i=this.layout.fields[n];if(r===void 0||i===void 0)continue;let a=y.has(i)?this.#t:this.#e,o=(e*this.layout.size+this.layout.offsets[n])/4;typeof r==`number`?a[o]=r:a.set(r,o)}}},T=x(`SimulationParams`,{gridSize:`vec3u`,particleCount:`u32`,gravity:`vec3f`,restDensity:`f32`,stiffness:`f32`,viscosity:`f32`,stirOrigin:`vec3f`,stirRadius:`f32`,stirDirection:`vec3f`,stirStrength:`f32`,stirVelocity:`vec3f`,timeStep:`f32`,cellSize:`f32`,substeps:`u32`,densityCorrection:`f32`,isLooped:`u32`,streamSpeed:`f32`,streamStrength:`f32`,streamReach:`f32`,hasSea:`u32`,worldSize:`vec3f`,waterDepth:`f32`,windowOrigin:`vec3i`,edgeWidth:`f32`,previousOrigin:`vec3i`,openSides:`vec4f`,previousOpenSides:`vec4f`,unsquashedDepth:`f32`,tilt:`vec2f`,isEndless:`u32`,shift:`vec3i`,gridOffset:`vec3u`,seaOffset:`vec2u`}),E=x(`SwellWave`,{slope:`vec2f`,phase:`f32`,frequency:`f32`,amplitude:`f32`,steepness:`f32`}),D=x(`FoamParticle`,{position:`vec3f`,life:`f32`,velocity:`vec3f`,wetness:`f32`}),O=x(`Collider`,{center:`vec3f`,shape:`u32`,extent:`vec3f`,radius:`f32`,velocity:`vec3f`,inverseMass:`f32`,angularVelocity:`vec3f`,rotation:`vec4f`,inverseInertia:`vec3f`,push:`vec3f`,twist:`vec3f`,lift:`vec3f`,rise:`vec3f`}),k=D.wgsl+S(D,`foam`),A=C(D,`foam`),j=O.wgsl+S(O,`colliders`)+`const MAX_COLLIDERS = 16;
-`,M=`${E.wgsl}const MAX_SWELLS = 8u;
-`,ee=C(O,`colliders`),N=`// Waves that cross the whole sea. They are an exact solution on their own, so they are simply added to
+`,ee=`${E.wgsl}const MAX_SWELLS = 8u;
+`,te=C(O,`colliders`),M=`// Waves that cross the whole sea. They are an exact solution on their own, so they are simply added to
 // whatever the sea and the particles do. Needs \`swells\`.
 
 // Cells above the water at rest, and the change per substep. \`position\` is in cells.
@@ -33,7 +33,7 @@ fn swellAt(position: vec2f) -> vec2f {
   }
   return sum;
 }
-`,P=`// Shapes of the solids. Used by the solver to push water and by the renderer to draw them.
+`,N=`// Shapes of the solids. Used by the solver to push water and by the renderer to draw them.
 
 const SHAPE_NONE = 0u;
 const SHAPE_SPHERE = 1u;
@@ -185,7 +185,7 @@ fn colliderSurface(collider: Collider, point: vec3f) -> Surface {
   }
   return Surface(surface.distance, rotate(collider.rotation, surface.normal));
 }
-`,F=`// Quadratic B-spline kernel over the 3x3x3 nodes around a particle. Nodes sit at cell centres.
+`,P=`// Quadratic B-spline kernel over the 3x3x3 nodes around a particle. Nodes sit at cell centres.
 
 // Each axis on its own: the entry [i].x is for the node i along x.
 struct Nodes {
@@ -242,7 +242,7 @@ fn fractionAt(position: vec3f) -> vec3f {
 fn weightsAt(f: vec3f) -> array<vec3f, 3> {
   return array(0.5 * (0.5 - f) * (0.5 - f), 0.75 - f * f, 0.5 * (0.5 + f) * (0.5 + f));
 }
-`,te=`// Moves the foam with the water. Runs once per frame, so velocities cover several substeps.
+`,ne=`// Moves the foam with the water. Runs once per frame, so velocities cover several substeps.
 
 @group(0) @binding(0) var<uniform> params: SimulationParams;
 @group(0) @binding(1) var<storage, read_write> foam: array<FoamParticle>;
@@ -250,6 +250,8 @@ fn weightsAt(f: vec3f) -> array<vec3f, 3> {
 @group(0) @binding(2) var<storage, read> grid: array<vec4f>;
 @group(0) @binding(3) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
 @group(0) @binding(4) var<storage, read_write> list: FoamList;
+// Speeds between the cells of the sea, see sea-flows.wgsl. Empty without a sea.
+@group(0) @binding(5) var<storage, read> flows: array<vec2f>;
 
 // Share of full water around a bubble. Below the first value it flies, above the second it is held
 // by the water. The surface itself is near one half.
@@ -266,7 +268,7 @@ struct Surroundings {
   wetness: f32,
 }
 
-fn waterAt(position: vec3f) -> Surroundings {
+fn particlesAt(position: vec3f) -> Surroundings {
   let sides = sideDistances(position.xz, params.windowOrigin);
   if (params.hasSea == 1 && min(min(sides.x, sides.y), min(sides.z, sides.w)) < 1.0) {
     // Out at sea there are no particles, only a surface.
@@ -287,6 +289,35 @@ fn waterAt(position: vec3f) -> Surroundings {
     }
   }
   return Surroundings(momentum / max(mass, 1e-6), mass / params.restDensity);
+}
+
+fn seaFlowAt(position: vec2f) -> vec2f {
+  // Flows along x are known at the west side of a cell and those along z at the north side.
+  let x = position - vec2f(0.0, 0.5);
+  let z = position - vec2f(0.5, 0.0);
+  let cellX = vec2i(floor(x));
+  let cellZ = vec2i(floor(z));
+  var flow = vec2f(0.0);
+  for (var i = 0; i < 4; i++) {
+    let step = vec2i(i & 1, i >> 1);
+    let weightX = mix(1.0 - fract(x), fract(x), vec2f(step));
+    let weightZ = mix(1.0 - fract(z), fract(z), vec2f(step));
+    flow.x += weightX.x * weightX.y * flows[seaIndex(cellX + step)].x;
+    flow.y += weightZ.x * weightZ.y * flows[seaIndex(cellZ + step)].y;
+  }
+  return flow;
+}
+
+// The particles slow down towards the sea, which carries on with what they lose. Foam that only followed
+// the particles would pile up along the edge.
+fn waterAt(position: vec3f) -> Surroundings {
+  var water = particlesAt(position);
+  if (params.hasSea == 1) {
+    let flow = seaFlowAt(position.xz);
+    water.velocity *= particleShare(position.xz, params.windowOrigin, params.openSides);
+    water.velocity += vec3f(flow.x, 0.0, flow.y);
+  }
+  return water;
 }
 
 @compute @workgroup_size(64)
@@ -345,7 +376,73 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     list.places[list.start + atomicAdd(&list.count, 1u)] = place;
   }
 }
-`,ne=`// Water that is torn or folded at the surface takes in air. Runs once per frame.
+`,F=`// Water outside the window: a height for every cell of the tank, and the flow between them.
+//
+// Inside the window the water is the sum of what the particles do and what the sea does. The particles
+// know nothing about the sea. Their share of the sum goes from 1 to 0 towards the open sides, and the
+// sea takes over exactly what they lose, so a wave crosses over without a seam.
+
+struct SeaHeight {
+  // Cells above the water at rest.
+  value: f32,
+  // Change per substep.
+  rate: f32,
+}
+
+// One column of cells of the window, as the particles fill it.
+struct Column {
+  // Cells above the water at rest.
+  height: f32,
+  // Average of the velocity along x and z.
+  flowX: f32,
+  flowZ: f32,
+}
+
+fn seaSize() -> vec2i {
+  return vec2i(params.worldSize.xz);
+}
+
+fn seaIndex(cell: vec2i) -> u32 {
+  let inside = vec2u(clamp(cell, vec2i(0), seaSize() - 1));
+  let stored = (inside + params.seaOffset) % vec2u(seaSize());
+  return stored.x + stored.y * u32(seaSize().x);
+}
+
+fn seaCell(index: u32) -> vec2i {
+  let size = vec2u(seaSize());
+  let stored = vec2u(index % size.x, index / size.x);
+  return vec2i((stored + size - params.seaOffset) % size);
+}
+
+// Share of the waves kept per substep. An endless sea has no walls, so waves have to end before they
+// reach the edge of what is simulated, or they would come back.
+const CALM_CELLS = 32.0;
+const CALMING = 0.06;
+
+fn calming(cell: vec2i) -> f32 {
+  let toEdge = min(cell, seaSize() - 1 - cell);
+  let outer = 1.0 - min(f32(min(toEdge.x, toEdge.y)) / CALM_CELLS, 1.0);
+  return select(1.0, 1.0 - CALMING * outer * outer, params.isEndless == 1);
+}
+
+fn isInWindow(cell: vec2i, origin: vec3i) -> bool {
+  let inside = cell - origin.xz;
+  return all(inside >= vec2i(0)) && all(inside < vec2i(params.gridSize.xz));
+}
+
+fn columnIndex(cell: vec2i) -> u32 {
+  let stored = (vec2u(cell) + params.gridOffset.xz) % params.gridSize.xz;
+  return stored.x + stored.y * params.gridSize.x;
+}
+
+// \`particleShare\` in the middle of a cell.
+fn cellShare(cell: vec2i, origin: vec3i, openSides: vec4f) -> f32 {
+  if (!isInWindow(cell, origin)) {
+    return 0.0;
+  }
+  return particleShare(vec2f(cell) + 0.5, origin, openSides);
+}
+`,re=`// Water that is torn or folded at the surface takes in air. Runs once per frame.
 //
 // Follows the idea of Ihmsen et al. (2012): foam comes from water that is both turbulent and fast.
 
@@ -431,7 +528,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     ));
   }
 }
-`,re=`// Turns the list of foam that the last frame made into the one that this frame goes through, and
+`,ie=`// Turns the list of foam that the last frame made into the one that this frame goes through, and
 // starts an empty one.
 
 @group(0) @binding(0) var<storage, read_write> list: FoamList;
@@ -501,8 +598,8 @@ fn shareAtSea(center: vec2f, radius: f32) -> f32 {
   let inside = min(min(open.x, open.y), min(open.z, open.w));
   return clamp(0.5 - 0.5 * inside / max(radius, 1e-3), 0.0, 1.0);
 }
-`,ie=64;function L(e,t,n,r){return oe(e,ae(e,t,n),r)}function ae(e,t,n){let r=[T.wgsl,...n].join(`
-`),i=e.createShaderModule({label:t,code:r});return e.createComputePipeline({label:t,layout:`auto`,compute:{module:i}})}function oe(e,t,n){return{pipeline:t,bindings:e.createBindGroup({label:t.label,layout:t.getBindGroupLayout(0),entries:n.map((e,t)=>({binding:t,resource:`mapAsync`in e?{buffer:e}:e}))})}}function R(e,t,n=1){e.setPipeline(t.pipeline),e.setBindGroup(0,t.bindings),e.dispatchWorkgroups(Math.ceil(n/ie))}var z=new Uint32Array([4,0,0,0,0,0,0]),B=e=>`
+`,ae=64;function L(e,t,n,r){return R(e,oe(e,t,n),r)}function oe(e,t,n){let r=[T.wgsl,...n].join(`
+`),i=e.createShaderModule({label:t,code:r});return e.createComputePipeline({label:t,layout:`auto`,compute:{module:i}})}function R(e,t,n){return{pipeline:t,bindings:e.createBindGroup({label:t.label,layout:t.getBindGroupLayout(0),entries:n.map((e,t)=>({binding:t,resource:`mapAsync`in e?{buffer:e}:e}))})}}function z(e,t,n=1){e.setPipeline(t.pipeline),e.setBindGroup(0,t.bindings),e.dispatchWorkgroups(Math.ceil(n/ae))}var B=new Uint32Array([4,0,0,0,0,0,0]),V=e=>`
 struct FoamList {
   vertexCount: u32,
   count: ${e},
@@ -513,75 +610,9 @@ struct FoamList {
   previousCount: u32,
   places: array<u32>,
 }
-`,se=B(`u32`),ce=class{buffer;capacity;liveOnly;list;spawns=!0;#e=!0;#t;#n;#r;#i;#a;#o;constructor(e,t){this.#t=e,this.capacity=t.capacity,this.liveOnly=t.liveOnly;let{STORAGE:n,INDIRECT:r,COPY_DST:i,COPY_SRC:a}=GPUBufferUsage,o=(t,r,o)=>e.createBuffer({label:t,size:r,usage:o|n|i|a});this.buffer=o(`foam`,this.capacity*D.size,0),this.list=o(`foam list`,z.byteLength+2*this.capacity*4,r),this.#n=o(`foam cursor`,4,0),this.#r=o(`foam move arguments`,12,r),this.#s();let s=`const CAPACITY = ${this.capacity}u;
+`,se=V(`u32`),ce=class{buffer;capacity;liveOnly;list;spawns=!0;#e=!0;#t;#n;#r;#i;#a;#o;#s;constructor(e,t){this.#t=e,this.capacity=t.capacity,this.liveOnly=t.liveOnly;let{STORAGE:n,INDIRECT:r,COPY_DST:i,COPY_SRC:a}=GPUBufferUsage,o=(t,r,o)=>e.createBuffer({label:t,size:r,usage:o|n|i|a});this.buffer=o(`foam`,this.capacity*D.size,0),this.list=o(`foam list`,B.byteLength+2*this.capacity*4,r),this.#n=o(`foam cursor`,4,0),this.#r=o(`foam move arguments`,12,r),this.#i=o(`no sea flows`,8,0),this.#c();let s=`const CAPACITY = ${this.capacity}u;
 const LIVE_ONLY = ${this.liveOnly};
-`+B(`atomic<u32>`);this.#i=L(e,`start foam list`,[s,re],[this.list,this.#r]),this.#a=L(e,`spawn foam`,[s,t.format.wgsl,k,A,ne],[t.params,t.particles,this.buffer,this.#n,this.list]),this.#o=L(e,`move foam`,[s,j,P,k,A,I,F,te],[t.params,this.buffer,t.grid,t.colliders,this.list])}get enabled(){return this.#e}set enabled(e){this.#e&&!e&&this.clear(),this.#e=e}step(e,t){this.#e&&(R(e,this.#i),this.liveOnly?function(e,t,n){e.setPipeline(t.pipeline),e.setBindGroup(0,t.bindings),e.dispatchWorkgroupsIndirect(n,0)}(e,this.#o,this.#r):R(e,this.#o,this.capacity),this.spawns&&R(e,this.#a,t))}clear(){this.#s();let e=this.#t.createCommandEncoder({label:`clear foam`});e.clearBuffer(this.buffer),this.#t.queue.submit([e.finish()])}destroy(){this.buffer.destroy(),this.list.destroy(),this.#n.destroy(),this.#r.destroy()}#s(){this.#t.queue.writeBuffer(this.list,0,z)}},le={low:4e4,medium:9e4,high:2e5,ultra:4e5},ue=4,de=3,V=7,et=2.5,tt=.5,nt=4194240,rt=9.81,it=.05;function at(e){let{tank:t,cells:n,gravity:r,viscosity:i,maxFill:a}=e;if(H(`tank.width`,t.width),H(`tank.height`,t.height),H(`tank.depth`,t.depth),H(`cells`,n),!(a>0&&a<=1))throw new d(`invalid-option`,`maxFill must be greater than 0 and at most 1`);if(!(i>=0))throw new d(`invalid-option`,`viscosity cannot be negative`);let{window:s,stepSize:l=tt}=e;s&&(H(`detailArea.width`,s.width),H(`detailArea.depth`,s.depth),H(`detailArea.edge`,s.edge));let u={width:Math.min(s?.width??1/0,t.width),depth:Math.min(s?.depth??1/0,t.depth)},f=u.width*t.height*u.depth,p=Math.cbrt(f/n),m=e=>Math.max(ue,Math.round(e/p)),h=[m(u.width),m(t.height),m(u.depth)],g=s!==void 0&&(e.isEndless??!1),_=g?80:0,v=[Math.max(m(t.width),h[0]+_),h[1],Math.max(m(t.depth),h[2]+_)],[y,b,x]=o(v,p),S={width:y,height:b,depth:x},C=Math.max(c(r),rt),w=Math.min(e.maxWaterDepth??S.height,S.height);H(`maxWaterDepth`,w);let T=et*Math.sqrt(C*w),E=l*p/T;return{tank:S,tankOrigin:[-S.width/2,0,-S.depth/2],cellSize:p,particleSpacing:p/Math.cbrt(4),timeStep:E,gridSize:h,worldSize:v,sea:s?{edgeWidth:Math.max(s.edge/p,de),isEndless:g}:null,maxParticles:Math.min(Math.ceil(h[0]*h[1]*h[2]*4*a),nt),stiffness:4*l**2/V,viscosity:i,isLooped:e.isLooped??!1,densityCorrection:1-Math.exp(-E/it)}}function ot({stiffness:e},t,n){let r=4*n/e;if(r<=0)return t;let i=1-1/V;return((1+r*t)**i-1)/(r*i)}function H(e,t){if(!(t>0&&Number.isFinite(t)))throw new d(`invalid-option`,`${e} must be a positive number`)}var U=[0,0,0,1];function st([e,t,n,r],a){let s=[e,t,n],c=o(l(s,a),2);return i(i(a,o(c,r)),l(s,c))}var ct={sphere:1,box:2,workboat:3,dinghy:4,freighter:5},lt={dinghy:.3,workboat:.36,freighter:.41},W=({model:e=`workboat`})=>e,ut=1e3,G=[0,0,0],dt=class{buffer;#e;#t;#n;#r=Array.from({length:16},()=>null);#i=!1;#a=G;#o=0;constructor(e,t){this.#e=e,this.#t=t;let n=O.size*16,{STORAGE:r,COPY_DST:i,COPY_SRC:a,MAP_READ:o}=GPUBufferUsage;this.buffer=e.createBuffer({label:`colliders`,size:n,usage:r|i|a}),this.#n=e.createBuffer({label:`collider readback`,size:n,usage:o|i})}get slots(){return this.#r.map(e=>e?.collider??null)}update(e,t){let n=new Set(e);this.#r.forEach((e,t)=>{e&&!n.has(e.collider)&&(this.#r[t]=null,this.#e.queue.writeBuffer(this.buffer,t*O.size,en))});let r=new Set(this.#r.map(e=>e?.collider));for(let e of n){if(r.has(e))continue;let t=this.#r.indexOf(null);if(t===-1)break;let{position:n,rotation:i=U}=e;this.#r[t]={collider:e,position:n,rotation:i,startPosition:n,startRotation:i,force:e.force??G,torque:e.torque??G,lift:0,moving:!1},this.#d(t,[0,0,0],[0,0,0])}this.#r.forEach((e,n)=>{e&&(this.#s(e,n,t),this.#c(e,n))})}set drift(e){this.#a=e}jump(e){this.#a=e,this.#r.forEach((e,t)=>this.#d(t,G,G))}reset(){this.#r.forEach((e,t)=>{e?.collider.density!==void 0&&(e.collider.position=e.position=e.startPosition,e.collider.rotation=e.rotation=e.startRotation,e.lift=0,this.#d(t,[0,0,0],[0,0,0]))})}recordRead(e){this.#i||e.copyBufferToBuffer(this.buffer,0,this.#n,0)}finishRead(){if(this.#i||!this.#r.some(e=>e?.collider.density!==void 0))return;this.#i=!0;let e=this.#o,t=this.#a;this.#n.mapAsync(GPUMapMode.READ).then(()=>{let n=new Float32Array(this.#n.getMappedRange().slice(0));this.#n.unmap(),this.#i=!1,e===this.#o&&this.#f(n,t)},()=>void 0)}destroy(){this.buffer.destroy(),this.#n.destroy()}#s(e,t,n){let{position:r,rotation:i=U,density:s}=e.collider,c=r!==e.position||i!==e.rotation;if(!c&&!e.moving)return;let l=s===void 0&&c&&n>0,u=l?o(a(r,e.position),1/n):[0,0,0],d=l?function(e,t,n){if(n<=0)return[0,0,0];let[r,i,a,o]=t,[s,c,l,u]=[-e[0],-e[1],-e[2],e[3]],d=o*s+r*u+i*l-a*c,f=o*c-r*l+i*u+a*s,p=o*l+r*c-i*s+a*u,m=o*u-r*s-i*c-a*l,h=Math.hypot(d,f,p);if(h<1e-9)return[0,0,0];let g=2*Math.atan2(h,Math.abs(m))*Math.sign(m||1)/h/n;return[d*g,f*g,p*g]}(e.rotation,i,n):[0,0,0];e.position=r,e.rotation=i,e.moving=l,this.#d(t,u,d)}#c(e,t){let{force:n=G,torque:r=G}=e.collider;if(n===e.force&&r===e.torque)return;e.force=n,e.torque=r;let{offsets:i,size:a}=O,o=new w(O);o.set(0,this.#l(e)),this.#e.queue.writeBuffer(this.buffer,t*a+i.push,o.data,i.push,i.lift-i.push)}#l({force:e,torque:t}){let{cellSize:n,timeStep:r}=this.#t,i=r**2/(this.#u()*n);return{push:o(e,i),twist:o(t,i/n)}}#u(){return ut*this.#t.cellSize**3/4}#d(e,t,n){var r;let s=this.#r[e];if(!s)return;this.#o++;let{collider:l,rotation:u}=s,f=a(s.position,[0,s.lift,0]),{cellSize:p,timeStep:m,tankOrigin:h}=this.#t,g=o(function(e){if(e.shape===`sphere`)return[e.radius,e.radius,e.radius];let[t,n,r]=e.size;return[t/2,n/2,r/2]}(l),1/p),_=function(e){let{density:t}=e;if(t===void 0)return null;if(!(t>0))throw new d(`invalid-option`,`density must be greater than 0`);if(e.shape===`sphere`){let n=4/3*t*Math.PI*e.radius**3,r=.4*n*e.radius**2;return{mass:n,inertia:[r,r,r]}}let[n,r,i]=e.size,a=t*n*r*i*(e.shape===`boat`?lt[W(e)]:1);return{mass:a,inertia:[a*(r*r+i*i)/12,a*(n*n+i*i)/12,a*(n*n+r*r)/12]}}(l),v=this.#u(),y=e=>v*p**2/e,b=new w(O);b.set(0,{center:o(a(f,i(h,this.#a)),1/p),shape:(r=l,ct[r.shape===`boat`?W(r):r.shape]),extent:g,radius:c(g),velocity:o(t,m/p),inverseMass:_?v/_.mass:0,angularVelocity:o(n,m),rotation:u,inverseInertia:_?_.inertia.map(y):G,...this.#l(s)}),this.#e.queue.writeBuffer(this.buffer,e*O.size,b.data)}#f(e,t){let{cellSize:n}=this.#t,r=i(this.#t.tankOrigin,t),{offsets:a,size:o}=O;this.#r.forEach((t,i)=>{if(t?.collider.density===void 0||t.collider.position!==t.position)return;let s=i*o/4,c=t=>e[s+t/4],{center:l,rotation:u,lift:d}=a;t.lift=c(d)*n,t.collider.position=t.position=[c(l)*n+r[0],c(l+4)*n+r[1]+t.lift,c(l+8)*n+r[2]],t.collider.rotation=t.rotation=[c(u),c(u+4),c(u+8),c(u+12)]})}},en=new ArrayBuffer(O.size),K=`// Water outside the window: a height for every cell of the tank, and the flow between them.
-//
-// Inside the window the water is the sum of what the particles do and what the sea does. The particles
-// know nothing about the sea. Their share of the sum goes from 1 to 0 towards the open sides, and the
-// sea takes over exactly what they lose, so a wave crosses over without a seam.
-
-struct SeaHeight {
-  // Cells above the water at rest.
-  value: f32,
-  // Change per substep.
-  rate: f32,
-}
-
-// One column of cells of the window, as the particles fill it.
-struct Column {
-  // Cells above the water at rest.
-  height: f32,
-  // Average of the velocity along x and z.
-  flowX: f32,
-  flowZ: f32,
-}
-
-fn seaSize() -> vec2i {
-  return vec2i(params.worldSize.xz);
-}
-
-fn seaIndex(cell: vec2i) -> u32 {
-  let inside = vec2u(clamp(cell, vec2i(0), seaSize() - 1));
-  let stored = (inside + params.seaOffset) % vec2u(seaSize());
-  return stored.x + stored.y * u32(seaSize().x);
-}
-
-fn seaCell(index: u32) -> vec2i {
-  let size = vec2u(seaSize());
-  let stored = vec2u(index % size.x, index / size.x);
-  return vec2i((stored + size - params.seaOffset) % size);
-}
-
-// Share of the waves kept per substep. An endless sea has no walls, so waves have to end before they
-// reach the edge of what is simulated, or they would come back.
-const CALM_CELLS = 32.0;
-const CALMING = 0.06;
-
-fn calming(cell: vec2i) -> f32 {
-  let toEdge = min(cell, seaSize() - 1 - cell);
-  let outer = 1.0 - min(f32(min(toEdge.x, toEdge.y)) / CALM_CELLS, 1.0);
-  return select(1.0, 1.0 - CALMING * outer * outer, params.isEndless == 1);
-}
-
-fn isInWindow(cell: vec2i, origin: vec3i) -> bool {
-  let inside = cell - origin.xz;
-  return all(inside >= vec2i(0)) && all(inside < vec2i(params.gridSize.xz));
-}
-
-fn columnIndex(cell: vec2i) -> u32 {
-  let stored = (vec2u(cell) + params.gridOffset.xz) % params.gridSize.xz;
-  return stored.x + stored.y * params.gridSize.x;
-}
-
-// \`particleShare\` in the middle of a cell.
-fn cellShare(cell: vec2i, origin: vec3i, openSides: vec4f) -> f32 {
-  if (!isInWindow(cell, origin)) {
-    return 0.0;
-  }
-  return particleShare(vec2f(cell) + 0.5, origin, openSides);
-}
-`,tn=`// Like shift-particles.wgsl, for solids.
+`+V(`atomic<u32>`);this.#a=L(e,`start foam list`,[s,ie],[this.list,this.#r]),this.#o=L(e,`spawn foam`,[s,t.format.wgsl,k,A,re],[t.params,t.particles,this.buffer,this.#n,this.list]),this.#s=L(e,`move foam`,[s,j,N,k,A,I,F,P,ne],[t.params,this.buffer,t.grid,t.colliders,this.list,t.seaFlows??this.#i])}get enabled(){return this.#e}set enabled(e){this.#e&&!e&&this.clear(),this.#e=e}step(e,t){this.#e&&(z(e,this.#a),this.liveOnly?function(e,t,n){e.setPipeline(t.pipeline),e.setBindGroup(0,t.bindings),e.dispatchWorkgroupsIndirect(n,0)}(e,this.#s,this.#r):z(e,this.#s,this.capacity),this.spawns&&z(e,this.#o,t))}clear(){this.#c();let e=this.#t.createCommandEncoder({label:`clear foam`});e.clearBuffer(this.buffer),this.#t.queue.submit([e.finish()])}destroy(){this.buffer.destroy(),this.list.destroy(),this.#n.destroy(),this.#r.destroy(),this.#i.destroy()}#c(){this.#t.queue.writeBuffer(this.list,0,B)}},le={low:4e4,medium:9e4,high:2e5,ultra:4e5},ue=4,de=3,H=7,et=2.5,tt=.5,nt=4194240,rt=9.81,it=.05;function at(e){let{tank:t,cells:n,gravity:r,viscosity:i,maxFill:a}=e;if(U(`tank.width`,t.width),U(`tank.height`,t.height),U(`tank.depth`,t.depth),U(`cells`,n),!(a>0&&a<=1))throw new d(`invalid-option`,`maxFill must be greater than 0 and at most 1`);if(!(i>=0))throw new d(`invalid-option`,`viscosity cannot be negative`);let{window:s,stepSize:l=tt}=e;s&&(U(`detailArea.width`,s.width),U(`detailArea.depth`,s.depth),U(`detailArea.edge`,s.edge));let u={width:Math.min(s?.width??1/0,t.width),depth:Math.min(s?.depth??1/0,t.depth)},f=u.width*t.height*u.depth,p=Math.cbrt(f/n),m=e=>Math.max(ue,Math.round(e/p)),h=[m(u.width),m(t.height),m(u.depth)],g=s!==void 0&&(e.isEndless??!1),_=g?80:0,v=[Math.max(m(t.width),h[0]+_),h[1],Math.max(m(t.depth),h[2]+_)],[y,b,x]=o(v,p),S={width:y,height:b,depth:x},C=Math.max(c(r),rt),w=Math.min(e.maxWaterDepth??S.height,S.height);U(`maxWaterDepth`,w);let T=et*Math.sqrt(C*w),E=l*p/T;return{tank:S,tankOrigin:[-S.width/2,0,-S.depth/2],cellSize:p,particleSpacing:p/Math.cbrt(4),timeStep:E,gridSize:h,worldSize:v,sea:s?{edgeWidth:Math.max(s.edge/p,de),isEndless:g}:null,maxParticles:Math.min(Math.ceil(h[0]*h[1]*h[2]*4*a),nt),stiffness:4*l**2/H,viscosity:i,isLooped:e.isLooped??!1,densityCorrection:1-Math.exp(-E/it)}}function ot({stiffness:e},t,n){let r=4*n/e;if(r<=0)return t;let i=1-1/H;return((1+r*t)**i-1)/(r*i)}function U(e,t){if(!(t>0&&Number.isFinite(t)))throw new d(`invalid-option`,`${e} must be a positive number`)}var W=[0,0,0,1];function st([e,t,n,r],a){let s=[e,t,n],c=o(l(s,a),2);return i(i(a,o(c,r)),l(s,c))}var ct={sphere:1,box:2,workboat:3,dinghy:4,freighter:5},lt={dinghy:.3,workboat:.36,freighter:.41},G=({model:e=`workboat`})=>e,ut=1e3,K=[0,0,0],dt=class{buffer;#e;#t;#n;#r=Array.from({length:16},()=>null);#i=!1;#a=K;#o=0;constructor(e,t){this.#e=e,this.#t=t;let n=O.size*16,{STORAGE:r,COPY_DST:i,COPY_SRC:a,MAP_READ:o}=GPUBufferUsage;this.buffer=e.createBuffer({label:`colliders`,size:n,usage:r|i|a}),this.#n=e.createBuffer({label:`collider readback`,size:n,usage:o|i})}get slots(){return this.#r.map(e=>e?.collider??null)}update(e,t){let n=new Set(e);this.#r.forEach((e,t)=>{e&&!n.has(e.collider)&&(this.#r[t]=null,this.#e.queue.writeBuffer(this.buffer,t*O.size,en))});let r=new Set(this.#r.map(e=>e?.collider));for(let e of n){if(r.has(e))continue;let t=this.#r.indexOf(null);if(t===-1)break;let{position:n,rotation:i=W}=e;this.#r[t]={collider:e,position:n,rotation:i,startPosition:n,startRotation:i,force:e.force??K,torque:e.torque??K,lift:0,moving:!1},this.#d(t,[0,0,0],[0,0,0])}this.#r.forEach((e,n)=>{e&&(this.#s(e,n,t),this.#c(e,n))})}set drift(e){this.#a=e}jump(e){this.#a=e,this.#r.forEach((e,t)=>this.#d(t,K,K))}reset(){this.#r.forEach((e,t)=>{e?.collider.density!==void 0&&(e.collider.position=e.position=e.startPosition,e.collider.rotation=e.rotation=e.startRotation,e.lift=0,this.#d(t,[0,0,0],[0,0,0]))})}recordRead(e){this.#i||e.copyBufferToBuffer(this.buffer,0,this.#n,0)}finishRead(){if(this.#i||!this.#r.some(e=>e?.collider.density!==void 0))return;this.#i=!0;let e=this.#o,t=this.#a;this.#n.mapAsync(GPUMapMode.READ).then(()=>{let n=new Float32Array(this.#n.getMappedRange().slice(0));this.#n.unmap(),this.#i=!1,e===this.#o&&this.#f(n,t)},()=>void 0)}destroy(){this.buffer.destroy(),this.#n.destroy()}#s(e,t,n){let{position:r,rotation:i=W,density:s}=e.collider,c=r!==e.position||i!==e.rotation;if(!c&&!e.moving)return;let l=s===void 0&&c&&n>0,u=l?o(a(r,e.position),1/n):[0,0,0],d=l?function(e,t,n){if(n<=0)return[0,0,0];let[r,i,a,o]=t,[s,c,l,u]=[-e[0],-e[1],-e[2],e[3]],d=o*s+r*u+i*l-a*c,f=o*c-r*l+i*u+a*s,p=o*l+r*c-i*s+a*u,m=o*u-r*s-i*c-a*l,h=Math.hypot(d,f,p);if(h<1e-9)return[0,0,0];let g=2*Math.atan2(h,Math.abs(m))*Math.sign(m||1)/h/n;return[d*g,f*g,p*g]}(e.rotation,i,n):[0,0,0];e.position=r,e.rotation=i,e.moving=l,this.#d(t,u,d)}#c(e,t){let{force:n=K,torque:r=K}=e.collider;if(n===e.force&&r===e.torque)return;e.force=n,e.torque=r;let{offsets:i,size:a}=O,o=new w(O);o.set(0,this.#l(e)),this.#e.queue.writeBuffer(this.buffer,t*a+i.push,o.data,i.push,i.lift-i.push)}#l({force:e,torque:t}){let{cellSize:n,timeStep:r}=this.#t,i=r**2/(this.#u()*n);return{push:o(e,i),twist:o(t,i/n)}}#u(){return ut*this.#t.cellSize**3/4}#d(e,t,n){var r;let s=this.#r[e];if(!s)return;this.#o++;let{collider:l,rotation:u}=s,f=a(s.position,[0,s.lift,0]),{cellSize:p,timeStep:m,tankOrigin:h}=this.#t,g=o(function(e){if(e.shape===`sphere`)return[e.radius,e.radius,e.radius];let[t,n,r]=e.size;return[t/2,n/2,r/2]}(l),1/p),_=function(e){let{density:t}=e;if(t===void 0)return null;if(!(t>0))throw new d(`invalid-option`,`density must be greater than 0`);if(e.shape===`sphere`){let n=4/3*t*Math.PI*e.radius**3,r=.4*n*e.radius**2;return{mass:n,inertia:[r,r,r]}}let[n,r,i]=e.size,a=t*n*r*i*(e.shape===`boat`?lt[G(e)]:1);return{mass:a,inertia:[a*(r*r+i*i)/12,a*(n*n+i*i)/12,a*(n*n+r*r)/12]}}(l),v=this.#u(),y=e=>v*p**2/e,b=new w(O);b.set(0,{center:o(a(f,i(h,this.#a)),1/p),shape:(r=l,ct[r.shape===`boat`?G(r):r.shape]),extent:g,radius:c(g),velocity:o(t,m/p),inverseMass:_?v/_.mass:0,angularVelocity:o(n,m),rotation:u,inverseInertia:_?_.inertia.map(y):K,...this.#l(s)}),this.#e.queue.writeBuffer(this.buffer,e*O.size,b.data)}#f(e,t){let{cellSize:n}=this.#t,r=i(this.#t.tankOrigin,t),{offsets:a,size:o}=O;this.#r.forEach((t,i)=>{if(t?.collider.density===void 0||t.collider.position!==t.position)return;let s=i*o/4,c=t=>e[s+t/4],{center:l,rotation:u,lift:d}=a;t.lift=c(d)*n,t.collider.position=t.position=[c(l)*n+r[0],c(l+4)*n+r[1]+t.lift,c(l+8)*n+r[2]],t.collider.rotation=t.rotation=[c(u),c(u+4),c(u+8),c(u+12)]})}},en=new ArrayBuffer(O.size),tn=`// Like shift-particles.wgsl, for solids.
 
 @group(0) @binding(0) var<uniform> params: SimulationParams;
 @group(0) @binding(1) var<storage, read_write> colliders: array<Collider, MAX_COLLIDERS>;
@@ -630,7 +661,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     flows[id.x] = vec2f(0.0);
   }
 }
-`,q=16,on=class{#e;#t;#n;#r;constructor(e,t,n){let{params:r,particles:i,format:a,colliders:o,foam:s,sea:c}=n;this.#e=t,this.#t=s.size/D.size,this.#n=t.worldSize[0]*t.worldSize[2],this.#r={particles:L(e,`shift particles`,[a.wgsl,rn],[r,i]),foam:L(e,`shift foam`,[D.wgsl,nn],[r,s]),colliders:L(e,`shift colliders`,[j,tn],[r,o]),sea:L(e,`shift sea`,[I,K,an],[r,c.heights,c.flows])}}shiftTowards([e,t]){let{cellSize:n}=this.#e,r=e=>Math.trunc(e/n/q)*q;return[r(e),r(t)]}record(e,t){R(e,this.#r.particles,t),R(e,this.#r.foam,this.#t),R(e,this.#r.colliders),R(e,this.#r.sea,this.#n)}};function J([e,t],n){let r=(e,t)=>(e%t+t)%t;return[r(e,n[0]),r(t,n[2])]}var Y=x(`Particle`,{position:`vec3f`,density:`f32`,velocity:`vec3f`,id:`u32`,affine:`mat3x3f`}),X=x(`CompactParticle`,{position:`vec3f`,id:`u32`,velocity:`vec3f`,densityAndGradient:`u32`,gradient:`vec4u`}),Z=(e,t)=>`
+`,q=16,on=class{#e;#t;#n;#r;constructor(e,t,n){let{params:r,particles:i,format:a,colliders:o,foam:s,sea:c}=n;this.#e=t,this.#t=s.size/D.size,this.#n=t.worldSize[0]*t.worldSize[2],this.#r={particles:L(e,`shift particles`,[a.wgsl,rn],[r,i]),foam:L(e,`shift foam`,[D.wgsl,nn],[r,s]),colliders:L(e,`shift colliders`,[j,tn],[r,o]),sea:L(e,`shift sea`,[I,F,an],[r,c.heights,c.flows])}}shiftTowards([e,t]){let{cellSize:n}=this.#e,r=e=>Math.trunc(e/n/q)*q;return[r(e),r(t)]}record(e,t){z(e,this.#r.particles,t),z(e,this.#r.foam,this.#t),z(e,this.#r.colliders),z(e,this.#r.sea,this.#n)}};function J([e,t],n){let r=(e,t)=>(e%t+t)%t;return[r(e,n[0]),r(t,n[2])]}var Y=x(`Particle`,{position:`vec3f`,density:`f32`,velocity:`vec3f`,id:`u32`,affine:`mat3x3f`}),X=x(`CompactParticle`,{position:`vec3f`,id:`u32`,velocity:`vec3f`,densityAndGradient:`u32`,gradient:`vec4u`}),Z=(e,t)=>`
 alias StoredParticle = ${e.name};
 fn particlePosition(index: u32) -> vec3f { return particles[index].position; }
 fn particleVelocity(index: u32) -> vec3f { return particles[index].velocity; }
@@ -708,7 +739,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   sums[id.x] = sum;
 }
 `,dn=64,er=class{#e=[];#t=[];constructor(e,t,n){let r=[],i=[],a=`const BLOCK_SIZE = ${dn}u;
-`,o=t,s=n;do{s=Math.ceil(s/dn);let t=e.createBuffer({label:`prefix sums`,size:s*4,usage:GPUBufferUsage.STORAGE});if(this.#e.push(t),s>1){let n=L(e,`sum blocks`,[a,un],[o,t]);r.push({stage:n,blocks:s})}let n=L(e,`spread sums`,[a,ln],[o,t]);i.unshift({stage:n,blocks:s}),o=t}while(s>1);this.#t=[...r,...i]}run(e){for(let{stage:t,blocks:n}of this.#t)R(e,t,n)}destroy(){for(let e of this.#e)e.destroy()}},tr=`// Counts the particles with each sort key.
+`,o=t,s=n;do{s=Math.ceil(s/dn);let t=e.createBuffer({label:`prefix sums`,size:s*4,usage:GPUBufferUsage.STORAGE});if(this.#e.push(t),s>1){let n=L(e,`sum blocks`,[a,un],[o,t]);r.push({stage:n,blocks:s})}let n=L(e,`spread sums`,[a,ln],[o,t]);i.unshift({stage:n,blocks:s}),o=t}while(s>1);this.#t=[...r,...i]}run(e){for(let{stage:t,blocks:n}of this.#t)z(e,t,n)}destroy(){for(let e of this.#e)e.destroy()}},tr=`// Counts the particles with each sort key.
 
 @group(0) @binding(0) var<uniform> params: SimulationParams;
 @group(0) @binding(1) var<storage, read> particles: array<StoredParticle>;
@@ -754,7 +785,7 @@ fn sortKey(position: vec3f) -> u32 {
   return stored.x + params.gridSize.x * (row.x + 2u * params.gridSize.y * row.y);
 }
 `,ir=4,ar=class{#e;#t;#n;#r;#i;#a;#o;constructor(e,{params:t,particles:n,format:r,cellCount:i}){let{STORAGE:a,COPY_DST:o,COPY_SRC:s}=GPUBufferUsage,c=i*ir;this.#e=n,this.#r=r.size,this.#t=e.createBuffer({label:`sorted particles`,size:n.size,usage:a|s}),this.#n=e.createBuffer({label:`particles per key`,size:c*4,usage:a|o}),this.#i=L(e,`count particles`,[I,rr,r.wgsl,tr],[t,n,this.#n]),this.#a=new er(e,this.#n,c),this.#o=L(e,`scatter particles`,[I,rr,`const PARTICLE_WORDS = ${r.size/4}u;
-`,nr],[t,n,this.#t,this.#n])}record(e,t){e.clearBuffer(this.#n);let n=e.beginComputePass({label:`sort particles`});R(n,this.#i,t),this.#a.run(n),R(n,this.#o,t),n.end();let r=t*this.#r;e.copyBufferToBuffer(this.#t,0,this.#e,0,r)}destroy(){this.#t.destroy(),this.#n.destroy(),this.#a.destroy()}},$=`// Reads what sea-columns.wgsl measured.
+`,nr],[t,n,this.#t,this.#n])}record(e,t){e.clearBuffer(this.#n);let n=e.beginComputePass({label:`sort particles`});z(n,this.#i,t),this.#a.run(n),z(n,this.#o,t),n.end();let r=t*this.#r;e.copyBufferToBuffer(this.#t,0,this.#e,0,r)}destroy(){this.#t.destroy(),this.#n.destroy(),this.#a.destroy()}},$=`// Reads what sea-columns.wgsl measured.
 fn columnAt(cell: vec2i, origin: vec3i) -> Column {
   if (!isInWindow(cell, origin)) {
     return Column(0.0, 0.0, 0.0);
@@ -1066,7 +1097,7 @@ fn stir(velocity: vec3f, position: vec3f) -> vec3f {
   let across = velocity - params.stirDirection * dot(velocity, params.stirDirection);
   return velocity + (params.stirVelocity - across) * falloff * params.stirStrength;
 }
-`,ni=8,ri=8,ii=12,ai=class{map;#e;#t;#n;heights;#r;flows;swells;#i;#a;#o;#s;#c;#l;#u;constructor(e,t,n){let{worldSize:r,gridSize:i}=t,{params:a,particles:o,format:s,grid:c,colliders:l}=n;this.#e=e,this.#t=r[0]*r[2],this.#n=i[0]*i[2];let u=(t,n)=>e.createBuffer({label:t,size:n,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});this.#r=u(`water columns`,this.#n*ii),this.heights=u(`sea heights`,this.#t*ni),this.flows=u(`sea flows`,this.#t*ri),this.swells=e.createBuffer({label:`swells`,size:E.size*8,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}),this.map=e.createTexture({label:`sea map`,size:[r[0],r[2]],format:`rgba16float`,usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING});let d=[I,K],f=M+N;this.#i=L(e,`move window`,[s.wgsl,s.storeWgsl,or],[a,o]),this.#a=L(e,`sea takes over`,[...d,$,ei],[a,this.#r,this.heights,this.flows]),this.#o=L(e,`sea flows`,[...d,$,ti,cr],[a,this.#r,this.heights,this.flows]),this.#s=L(e,`sea heights`,[...d,$,lr],[a,this.#r,this.flows,this.heights]),this.#c=L(e,`sea solids`,[...d,f,j,P,dr],[a,l,this.heights,this.swells]),this.#l=L(e,`sea columns`,[...d,sr],[a,c,this.#r]),this.#u=L(e,`sea map`,[...d,$,f,ur],[a,this.#r,this.heights,this.swells,this.map.createView()])}moveWindow(e,t){R(e,this.#a,this.#t),R(e,this.#i,t)}substep(e){R(e,this.#o,this.#t),R(e,this.#s,this.#t),R(e,this.#c)}finish(e){R(e,this.#l,this.#n),R(e,this.#u,this.#t)}clear(){let e=this.#e.createCommandEncoder({label:`clear sea`});for(let t of[this.#r,this.heights,this.flows])e.clearBuffer(t);this.#e.queue.submit([e.finish()])}destroy(){for(let e of[this.#r,this.heights,this.flows])e.destroy();this.swells.destroy(),this.map.destroy()}},oi=`// WGSL has no floating point atomics, so particles add to the grid in fixed point.
+`,ni=8,ri=8,ii=12,ai=class{map;#e;#t;#n;heights;#r;flows;swells;#i;#a;#o;#s;#c;#l;#u;constructor(e,t,n){let{worldSize:r,gridSize:i}=t,{params:a,particles:o,format:s,grid:c,colliders:l}=n;this.#e=e,this.#t=r[0]*r[2],this.#n=i[0]*i[2];let u=(t,n)=>e.createBuffer({label:t,size:n,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});this.#r=u(`water columns`,this.#n*ii),this.heights=u(`sea heights`,this.#t*ni),this.flows=u(`sea flows`,this.#t*ri),this.swells=e.createBuffer({label:`swells`,size:E.size*8,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}),this.map=e.createTexture({label:`sea map`,size:[r[0],r[2]],format:`rgba16float`,usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING});let d=[I,F],f=ee+M;this.#i=L(e,`move window`,[s.wgsl,s.storeWgsl,or],[a,o]),this.#a=L(e,`sea takes over`,[...d,$,ei],[a,this.#r,this.heights,this.flows]),this.#o=L(e,`sea flows`,[...d,$,ti,cr],[a,this.#r,this.heights,this.flows]),this.#s=L(e,`sea heights`,[...d,$,lr],[a,this.#r,this.flows,this.heights]),this.#c=L(e,`sea solids`,[...d,f,j,N,dr],[a,l,this.heights,this.swells]),this.#l=L(e,`sea columns`,[...d,sr],[a,c,this.#r]),this.#u=L(e,`sea map`,[...d,$,f,ur],[a,this.#r,this.heights,this.swells,this.map.createView()])}moveWindow(e,t){z(e,this.#a,this.#t),z(e,this.#i,t)}substep(e){z(e,this.#o,this.#t),z(e,this.#s,this.#t),z(e,this.#c)}finish(e){z(e,this.#l,this.#n),z(e,this.#u,this.#t)}clear(){let e=this.#e.createCommandEncoder({label:`clear sea`});for(let t of[this.#r,this.heights,this.flows])e.clearBuffer(t);this.#e.queue.submit([e.finish()])}destroy(){for(let e of[this.#r,this.heights,this.flows])e.destroy();this.swells.destroy(),this.map.destroy()}},oi=`// WGSL has no floating point atomics, so particles add to the grid in fixed point.
 // This scale keeps rounding error near 1e-7 and overflows only past 500 particles in one cell.
 const FIXED_POINT_SCALE = 4194304.0;
 
@@ -1479,6 +1510,6 @@ struct SurfaceList {
   firstInstance: u32,
   particles: array<u32>,
 }
-`,ra=new Uint32Array([4,0,0,0]),ia=class{buffer;#e;#t;constructor(e,{params:t,particles:n,grid:r,format:i,maxParticles:a}){this.#e=e;let{STORAGE:o,INDIRECT:s,COPY_DST:c,COPY_SRC:l}=GPUBufferUsage;this.buffer=e.createBuffer({label:`surface particles`,size:ra.byteLength+a*4,usage:o|s|c|l}),this.#t=L(e,`find surface`,[I,i.wgsl,na,ta],[t,n,r,this.buffer])}reset(){this.#e.queue.writeBuffer(this.buffer,0,ra)}step(e,t){R(e,this.#t,t)}destroy(){this.buffer.destroy()}};function aa(e,{cellSize:t,timeStep:n},{time:r,corner:i,depth:a,gravity:o}){let s=new w(E,8);return e.slice(0,8).forEach(({height:e,length:c,direction:l},u)=>{let d=Math.hypot(...l);if(!(e>0&&c>0&&d>0))return;let f=l[0]/d,p=l[1]/d,m=2*Math.PI/c,h=Math.sqrt(Math.max(o,0)*m*Math.tanh(m*a)),g=m*(f*i[0]+p*i[2])-h*r;s.set(u,{slope:[f*m*t,p*m*t],phase:g%(2*Math.PI),frequency:h*n,amplitude:e/2/t,steepness:m*e/2})}),s.data}function oa({gridSize:e,worldSize:t,tankOrigin:n,cellSize:r,sea:i},a){let o=(i,a)=>{let o=Math.round((a-n[i])/r-e[i]/2);return Math.min(Math.max(o,0),t[i]-e[i])},s=o(0,a[0]),c=o(2,a[1]),l=e=>e||i?.isEndless?1:0;return{origin:[s,0,c],openSides:[l(s>0),l(c>0),l(s+e[0]<t[0]),l(c+e[2]<t[2])]}}var sa=2**18,ca=16,la=16,ua=24,da=.02,eo=.08,to=.12,no=.15,ro=class{device;config;particleBuffer;colliders;foam;format;surface;sea;sortInterval=0;findsSurface=!1;#e=new w(T);#t;#n;#r;#i;#a;#o;#s;#c;#l;#u=null;#d=0;#f=0;#p=0;#m=null;#h=0;#g=!1;#_=!1;#v;#y=[0,0];#b;#x=[0,0];#S=[];#C=null;#w=0;constructor(e,t,n={}){this.device=e,this.config=t;let{gridSize:r,maxParticles:i}=t;this.format=Q(n.compactParticles??!1),this.#v=oa(t,this.#y),this.#a=r[0]*r[1]*r[2];let a=(t,n,r)=>e.createBuffer({label:t,size:n,usage:r}),{STORAGE:o,UNIFORM:s,COPY_DST:c,COPY_SRC:l}=GPUBufferUsage;this.particleBuffer=a(`particles`,i*this.format.size,o|c|l),this.#r=a(`grid accumulator`,this.#a*ca,o),this.#i=a(`grid`,this.#a*la,o),this.#t=a(`simulation params`,T.size,s|c),this.#n=a(`collider reactions`,16*ua,o),this.colliders=new dt(e,t),this.#e.set(0,{gridSize:r,restDensity:4,stiffness:t.stiffness,timeStep:t.timeStep,cellSize:t.cellSize,densityCorrection:t.densityCorrection,isLooped:+!!t.isLooped,streamStrength:1-Math.exp(-t.timeStep/eo),streamReach:r[0]*to,hasSea:+!!t.sea,worldSize:t.worldSize,edgeWidth:t.sea?.edgeWidth??2,isEndless:+!!t.sea?.isEndless}),this.setViscosity(t.viscosity);let u=[j,P];this.#o=L(e,`particles to grid`,[I,this.format.wgsl,F,oi,li],[this.#t,this.particleBuffer,this.#r]),this.#s=L(e,`update grid`,[...u,I,ti,oi,ui,ea],[this.#t,this.#r,this.#i,this.colliders.buffer,this.#n]),this.#c=L(e,`move colliders`,[...u,I,ee,ui,ci],[this.#t,this.colliders.buffer,this.#n]),this.#l=L(e,`grid to particles`,[...u,I,this.format.wgsl,this.format.storeWgsl,F,si],[this.#t,this.particleBuffer,this.#i,this.colliders.buffer]);let d={params:this.#t,particles:this.particleBuffer,format:this.format,grid:this.#i,colliders:this.colliders.buffer};this.foam=new ce(e,{...d,capacity:Math.min(n.maxFoam??sa,i),liveOnly:n.liveFoamOnly??!0}),this.surface=new ia(e,{...d,maxParticles:i}),this.sea=t.sea&&new ai(e,t,d),this.#b=this.sea&&t.sea?.isEndless?new on(e,t,{...d,foam:this.foam.buffer,sea:this.sea}):null}get particleCount(){return this.#d}get surfaceIsCurrent(){return this.#_}get coveredArea(){let{cellSize:e,gridSize:t}=this.config,n=i(this.#T,o(this.#v.origin,e));return{min:n,max:i(n,o(t,e))}}get drift(){let[e,t]=this.#x;return[e*this.config.cellSize,0,t*this.config.cellSize]}get#T(){return i(this.config.tankOrigin,this.drift)}get waterDepth(){return ot(this.config,this.#E,this.#p)*this.config.cellSize}get#E(){let{gridSize:e}=this.config;return this.#d/(4*e[0]*e[2])}moveWindow(e){this.#y=e,this.#d>0||this.#O().some(e=>e!==0)&&this.colliders.jump(this.drift)}setSwells(e){this.#S=e}addParticles(e,t=[0,0,0]){let{maxParticles:n}=this.config,r=Math.min(e.length/3,n);if(r===0)return;let i=this.#j(e,r,t);this.#g&&this.#d===n?this.#N(i,r):this.#M(i,r),this.#f=(this.#f+r)%n,this.#d=Math.min(this.#d+r,n),this.#_=!1}clear(){this.#d=0,this.#f=0,this.#g=!1,this.#h=0,this.#_=!1,this.foam.clear(),this.sea?.clear()}setGravity(e){let{timeStep:t,cellSize:n}=this.config,[r,i,a]=o(e,t**2/n);this.#p=-i,this.#b?this.#e.set(0,{gravity:[0,i,0]}):this.#e.set(0,this.sea?{gravity:[0,i,0],tilt:[r,a]}:{gravity:[r,i,a]})}setViscosity(e){let{timeStep:t,cellSize:n}=this.config,r=e*t/n**2;this.#e.set(0,{viscosity:Math.min(r,no)})}setStream(e){this.#e.set(0,{streamSpeed:this.#P([e,0,0])[0]})}setStir(e){this.#C=e}#D(){let e=this.#C;e?this.#e.set(0,{stirOrigin:function(e,t){let{tankOrigin:n,cellSize:r}=e;return[(t[0]-n[0])/r,(t[1]-n[1])/r,(t[2]-n[2])/r]}(this.config,a(e.origin,this.drift)),stirDirection:e.direction,stirRadius:e.radius/this.config.cellSize,stirVelocity:this.#P(e.velocity),stirStrength:1-Math.exp(-this.config.timeStep/da)}):this.#e.set(0,{stirStrength:0})}setColliders(e,t){this.colliders.update(e,t)}step(e,t){if(t===0||this.#d===0)return;let n=this.#v,[r,i]=this.#O(),o=r!==0||i!==0,s=a(n.origin,[r,0,i]),c=J(this.#x,this.config.gridSize);if(o&&(this.colliders.drift=this.drift),this.#D(),this.#k(t),this.#e.set(0,{particleCount:this.#d,substeps:t,waterDepth:this.waterDepth/this.config.cellSize,unsquashedDepth:this.#E,windowOrigin:this.#v.origin,openSides:this.#v.openSides,previousOrigin:s,previousOpenSides:n.openSides,shift:[r,0,i],gridOffset:[c[0],0,c[1]],seaOffset:J(this.#x,this.config.worldSize)}),this.device.queue.writeBuffer(this.#t,0,this.#e.data),o){let t=e.beginComputePass({label:`drift`});this.#b?.record(t,this.#d),t.end()}this.#A(e);let l=e.beginComputePass({label:`fluid simulation`});this.#v.origin.some((e,t)=>e!==s[t])&&this.sea?.moveWindow(l,this.#d);for(let e=0;e<t;e++)R(l,this.#o,this.#d),R(l,this.#s,this.#a),R(l,this.#c),this.sea?.substep(l),R(l,this.#l,this.#d);this.foam.step(l,this.#d),this.sea?.finish(l),this.findsSurface&&(this.surface.reset(),this.surface.step(l,this.#d)),this.#_=this.findsSurface,l.end()}destroy(){this.particleBuffer.destroy(),this.#r.destroy(),this.#i.destroy(),this.#t.destroy(),this.#n.destroy(),this.colliders.destroy(),this.foam.destroy(),this.surface.destroy(),this.sea?.destroy(),this.#m?.destroy()}#O(){let{cellSize:e}=this.config,t=()=>[this.#y[0]-this.#x[0]*e,this.#y[1]-this.#x[1]*e],n=this.#b?.shiftTowards(t())??[0,0];return this.#x=[this.#x[0]+n[0],this.#x[1]+n[1]],this.#v=oa(this.config,t()),n}#k(e){let{timeStep:t,cellSize:n}=this.config;if(this.#w+=e*t,!this.sea)return;let r=aa(this.#S,this.config,{time:this.#w,corner:this.#T,depth:this.waterDepth,gravity:this.#p*n/t**2});this.device.queue.writeBuffer(this.sea.swells,0,r)}#A(e){this.sortInterval<=0||this.#h-->0||(this.#h=this.sortInterval-1,this.#m??=new ar(this.device,{params:this.#t,particles:this.particleBuffer,format:this.format,cellCount:this.#a}),this.#m.record(e,this.#d),this.#g=!0)}#j(e,t,n){let{size:r,offsets:i,density:a}=this.format,{cellSize:o,maxParticles:s}=this.config,c=this.#T,l=new Uint32Array(t*r/4),u=new Float32Array(l.buffer),d=this.#P(n);for(let n=0;n<t;n++){let t=n*r/4;for(let r=0;r<3;r++){let a=e[n*3+r];u[t+i.position/4+r]=(a-c[r])/o}u.set(d,t+i.velocity/4),l[t+a.offset/4]=a.atRest,l[t+i.id/4]=(this.#f+n)%s}return l}#M(e,t){let{size:n}=this.format,{queue:r}=this.device,i=Math.min(t,this.config.maxParticles-this.#f),a=this.#f*n;r.writeBuffer(this.particleBuffer,a,e.buffer,0,i*n),i<t&&r.writeBuffer(this.particleBuffer,0,e.buffer,i*n)}#N(e,t){let{size:n,offsets:r}=this.format,i=new Uint32Array([this.#f,t,this.config.maxParticles]),a=this.device.createBuffer({label:`incoming particles`,size:i.byteLength+e.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});this.device.queue.writeBuffer(a,0,i),this.device.queue.writeBuffer(a,i.byteLength,e),this.#u??=ae(this.device,`recycle particles`,[`const PARTICLE_WORDS = ${n/4}u;
+`,ra=new Uint32Array([4,0,0,0]),ia=class{buffer;#e;#t;constructor(e,{params:t,particles:n,grid:r,format:i,maxParticles:a}){this.#e=e;let{STORAGE:o,INDIRECT:s,COPY_DST:c,COPY_SRC:l}=GPUBufferUsage;this.buffer=e.createBuffer({label:`surface particles`,size:ra.byteLength+a*4,usage:o|s|c|l}),this.#t=L(e,`find surface`,[I,i.wgsl,na,ta],[t,n,r,this.buffer])}reset(){this.#e.queue.writeBuffer(this.buffer,0,ra)}step(e,t){z(e,this.#t,t)}destroy(){this.buffer.destroy()}};function aa(e,{cellSize:t,timeStep:n},{time:r,corner:i,depth:a,gravity:o}){let s=new w(E,8);return e.slice(0,8).forEach(({height:e,length:c,direction:l},u)=>{let d=Math.hypot(...l);if(!(e>0&&c>0&&d>0))return;let f=l[0]/d,p=l[1]/d,m=2*Math.PI/c,h=Math.sqrt(Math.max(o,0)*m*Math.tanh(m*a)),g=m*(f*i[0]+p*i[2])-h*r;s.set(u,{slope:[f*m*t,p*m*t],phase:g%(2*Math.PI),frequency:h*n,amplitude:e/2/t,steepness:m*e/2})}),s.data}function oa({gridSize:e,worldSize:t,tankOrigin:n,cellSize:r,sea:i},a){let o=(i,a)=>{let o=Math.round((a-n[i])/r-e[i]/2);return Math.min(Math.max(o,0),t[i]-e[i])},s=o(0,a[0]),c=o(2,a[1]),l=e=>e||i?.isEndless?1:0;return{origin:[s,0,c],openSides:[l(s>0),l(c>0),l(s+e[0]<t[0]),l(c+e[2]<t[2])]}}var sa=2**18,ca=16,la=16,ua=24,da=.02,eo=.08,to=.12,no=.15,ro=class{device;config;particleBuffer;colliders;foam;format;surface;sea;sortInterval=0;findsSurface=!1;#e=new w(T);#t;#n;#r;#i;#a;#o;#s;#c;#l;#u=null;#d=0;#f=0;#p=0;#m=null;#h=0;#g=!1;#_=!1;#v;#y=[0,0];#b;#x=[0,0];#S=[];#C=null;#w=0;constructor(e,t,n={}){this.device=e,this.config=t;let{gridSize:r,maxParticles:i}=t;this.format=Q(n.compactParticles??!1),this.#v=oa(t,this.#y),this.#a=r[0]*r[1]*r[2];let a=(t,n,r)=>e.createBuffer({label:t,size:n,usage:r}),{STORAGE:o,UNIFORM:s,COPY_DST:c,COPY_SRC:l}=GPUBufferUsage;this.particleBuffer=a(`particles`,i*this.format.size,o|c|l),this.#r=a(`grid accumulator`,this.#a*ca,o),this.#i=a(`grid`,this.#a*la,o),this.#t=a(`simulation params`,T.size,s|c),this.#n=a(`collider reactions`,16*ua,o),this.colliders=new dt(e,t),this.#e.set(0,{gridSize:r,restDensity:4,stiffness:t.stiffness,timeStep:t.timeStep,cellSize:t.cellSize,densityCorrection:t.densityCorrection,isLooped:+!!t.isLooped,streamStrength:1-Math.exp(-t.timeStep/eo),streamReach:r[0]*to,hasSea:+!!t.sea,worldSize:t.worldSize,edgeWidth:t.sea?.edgeWidth??2,isEndless:+!!t.sea?.isEndless}),this.setViscosity(t.viscosity);let u=[j,N];this.#o=L(e,`particles to grid`,[I,this.format.wgsl,P,oi,li],[this.#t,this.particleBuffer,this.#r]),this.#s=L(e,`update grid`,[...u,I,ti,oi,ui,ea],[this.#t,this.#r,this.#i,this.colliders.buffer,this.#n]),this.#c=L(e,`move colliders`,[...u,I,te,ui,ci],[this.#t,this.colliders.buffer,this.#n]),this.#l=L(e,`grid to particles`,[...u,I,this.format.wgsl,this.format.storeWgsl,P,si],[this.#t,this.particleBuffer,this.#i,this.colliders.buffer]);let d={params:this.#t,particles:this.particleBuffer,format:this.format,grid:this.#i,colliders:this.colliders.buffer};this.sea=t.sea&&new ai(e,t,d),this.foam=new ce(e,{...d,seaFlows:this.sea?.flows??null,capacity:Math.min(n.maxFoam??sa,i),liveOnly:n.liveFoamOnly??!0}),this.surface=new ia(e,{...d,maxParticles:i}),this.#b=this.sea&&t.sea?.isEndless?new on(e,t,{...d,foam:this.foam.buffer,sea:this.sea}):null}get particleCount(){return this.#d}get surfaceIsCurrent(){return this.#_}get coveredArea(){let{cellSize:e,gridSize:t}=this.config,n=i(this.#T,o(this.#v.origin,e));return{min:n,max:i(n,o(t,e))}}get drift(){let[e,t]=this.#x;return[e*this.config.cellSize,0,t*this.config.cellSize]}get#T(){return i(this.config.tankOrigin,this.drift)}get waterDepth(){return ot(this.config,this.#E,this.#p)*this.config.cellSize}get#E(){let{gridSize:e}=this.config;return this.#d/(4*e[0]*e[2])}moveWindow(e){this.#y=e,this.#d>0||this.#O().some(e=>e!==0)&&this.colliders.jump(this.drift)}setSwells(e){this.#S=e}addParticles(e,t=[0,0,0]){let{maxParticles:n}=this.config,r=Math.min(e.length/3,n);if(r===0)return;let i=this.#j(e,r,t);this.#g&&this.#d===n?this.#N(i,r):this.#M(i,r),this.#f=(this.#f+r)%n,this.#d=Math.min(this.#d+r,n),this.#_=!1}clear(){this.#d=0,this.#f=0,this.#g=!1,this.#h=0,this.#_=!1,this.foam.clear(),this.sea?.clear()}setGravity(e){let{timeStep:t,cellSize:n}=this.config,[r,i,a]=o(e,t**2/n);this.#p=-i,this.#b?this.#e.set(0,{gravity:[0,i,0]}):this.#e.set(0,this.sea?{gravity:[0,i,0],tilt:[r,a]}:{gravity:[r,i,a]})}setViscosity(e){let{timeStep:t,cellSize:n}=this.config,r=e*t/n**2;this.#e.set(0,{viscosity:Math.min(r,no)})}setStream(e){this.#e.set(0,{streamSpeed:this.#P([e,0,0])[0]})}setStir(e){this.#C=e}#D(){let e=this.#C;e?this.#e.set(0,{stirOrigin:function(e,t){let{tankOrigin:n,cellSize:r}=e;return[(t[0]-n[0])/r,(t[1]-n[1])/r,(t[2]-n[2])/r]}(this.config,a(e.origin,this.drift)),stirDirection:e.direction,stirRadius:e.radius/this.config.cellSize,stirVelocity:this.#P(e.velocity),stirStrength:1-Math.exp(-this.config.timeStep/da)}):this.#e.set(0,{stirStrength:0})}setColliders(e,t){this.colliders.update(e,t)}step(e,t){if(t===0||this.#d===0)return;let n=this.#v,[r,i]=this.#O(),o=r!==0||i!==0,s=a(n.origin,[r,0,i]),c=J(this.#x,this.config.gridSize);if(o&&(this.colliders.drift=this.drift),this.#D(),this.#k(t),this.#e.set(0,{particleCount:this.#d,substeps:t,waterDepth:this.waterDepth/this.config.cellSize,unsquashedDepth:this.#E,windowOrigin:this.#v.origin,openSides:this.#v.openSides,previousOrigin:s,previousOpenSides:n.openSides,shift:[r,0,i],gridOffset:[c[0],0,c[1]],seaOffset:J(this.#x,this.config.worldSize)}),this.device.queue.writeBuffer(this.#t,0,this.#e.data),o){let t=e.beginComputePass({label:`drift`});this.#b?.record(t,this.#d),t.end()}this.#A(e);let l=e.beginComputePass({label:`fluid simulation`});this.#v.origin.some((e,t)=>e!==s[t])&&this.sea?.moveWindow(l,this.#d);for(let e=0;e<t;e++)z(l,this.#o,this.#d),z(l,this.#s,this.#a),z(l,this.#c),this.sea?.substep(l),z(l,this.#l,this.#d);this.foam.step(l,this.#d),this.sea?.finish(l),this.findsSurface&&(this.surface.reset(),this.surface.step(l,this.#d)),this.#_=this.findsSurface,l.end()}destroy(){this.particleBuffer.destroy(),this.#r.destroy(),this.#i.destroy(),this.#t.destroy(),this.#n.destroy(),this.colliders.destroy(),this.foam.destroy(),this.surface.destroy(),this.sea?.destroy(),this.#m?.destroy()}#O(){let{cellSize:e}=this.config,t=()=>[this.#y[0]-this.#x[0]*e,this.#y[1]-this.#x[1]*e],n=this.#b?.shiftTowards(t())??[0,0];return this.#x=[this.#x[0]+n[0],this.#x[1]+n[1]],this.#v=oa(this.config,t()),n}#k(e){let{timeStep:t,cellSize:n}=this.config;if(this.#w+=e*t,!this.sea)return;let r=aa(this.#S,this.config,{time:this.#w,corner:this.#T,depth:this.waterDepth,gravity:this.#p*n/t**2});this.device.queue.writeBuffer(this.sea.swells,0,r)}#A(e){this.sortInterval<=0||this.#h-->0||(this.#h=this.sortInterval-1,this.#m??=new ar(this.device,{params:this.#t,particles:this.particleBuffer,format:this.format,cellCount:this.#a}),this.#m.record(e,this.#d),this.#g=!0)}#j(e,t,n){let{size:r,offsets:i,density:a}=this.format,{cellSize:o,maxParticles:s}=this.config,c=this.#T,l=new Uint32Array(t*r/4),u=new Float32Array(l.buffer),d=this.#P(n);for(let n=0;n<t;n++){let t=n*r/4;for(let r=0;r<3;r++){let a=e[n*3+r];u[t+i.position/4+r]=(a-c[r])/o}u.set(d,t+i.velocity/4),l[t+a.offset/4]=a.atRest,l[t+i.id/4]=(this.#f+n)%s}return l}#M(e,t){let{size:n}=this.format,{queue:r}=this.device,i=Math.min(t,this.config.maxParticles-this.#f),a=this.#f*n;r.writeBuffer(this.particleBuffer,a,e.buffer,0,i*n),i<t&&r.writeBuffer(this.particleBuffer,0,e.buffer,i*n)}#N(e,t){let{size:n,offsets:r}=this.format,i=new Uint32Array([this.#f,t,this.config.maxParticles]),a=this.device.createBuffer({label:`incoming particles`,size:i.byteLength+e.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});this.device.queue.writeBuffer(a,0,i),this.device.queue.writeBuffer(a,i.byteLength,e),this.#u??=oe(this.device,`recycle particles`,[`const PARTICLE_WORDS = ${n/4}u;
 const ID_WORD = ${r.id/4}u;
-`,di]);let o=oe(this.device,this.#u,[a,this.particleBuffer]),s=this.device.createCommandEncoder({label:`recycle particles`}),c=s.beginComputePass({label:`recycle particles`});R(c,o,this.#d),c.end(),this.device.queue.submit([s.finish()]),a.destroy()}#P(e){return o(e,this.config.timeStep/this.config.cellSize)}},io=.25;function ao(e,t,n){let r=n=>Math.max(0,Math.floor((e.max[n]-e.min[n])/t+1e-6)),[i,a,o]=[r(0),r(1),r(2)],s=new Float32Array(i*a*o*3),c=()=>.5+(n()-.5)*io,l=0;for(let n=0;n<a;n++)for(let r=0;r<o;r++)for(let a=0;a<i;a++)s[l++]=e.min[0]+(a+c())*t,s[l++]=e.min[1]+(n+c())*t,s[l++]=e.min[2]+(r+c())*t;return s}function oo(){let e=document.createElement(`canvas`).getContext(`webgl2`),t=e?.getExtension(`WEBGL_debug_renderer_info`);if(!e||!t)return`Unknown`;let n=String(e.getParameter(t.UNMASKED_RENDERER_WEBGL));return e.getExtension(`WEBGL_lose_context`)?.loseContext(),/^ANGLE \([^,]+, (.+?)(?: \(0x| Direct3D|, |\)$)/.exec(n)?.[1]??n}export{c as C,t as D,a as E,e as O,s as S,o as T,_,st as a,i as b,se as c,D as d,j as f,x as g,w as h,Q as i,d as k,P as l,M as m,ao as n,le as o,k as p,ro as r,at as s,oo as t,N as u,g as v,n as w,l as x,r as y};
+`,di]);let o=R(this.device,this.#u,[a,this.particleBuffer]),s=this.device.createCommandEncoder({label:`recycle particles`}),c=s.beginComputePass({label:`recycle particles`});z(c,o,this.#d),c.end(),this.device.queue.submit([s.finish()]),a.destroy()}#P(e){return o(e,this.config.timeStep/this.config.cellSize)}},io=.25;function ao(e,t,n){let r=n=>Math.max(0,Math.floor((e.max[n]-e.min[n])/t+1e-6)),[i,a,o]=[r(0),r(1),r(2)],s=new Float32Array(i*a*o*3),c=()=>.5+(n()-.5)*io,l=0;for(let n=0;n<a;n++)for(let r=0;r<o;r++)for(let a=0;a<i;a++)s[l++]=e.min[0]+(a+c())*t,s[l++]=e.min[1]+(n+c())*t,s[l++]=e.min[2]+(r+c())*t;return s}function oo(){let e=document.createElement(`canvas`).getContext(`webgl2`),t=e?.getExtension(`WEBGL_debug_renderer_info`);if(!e||!t)return`Unknown`;let n=String(e.getParameter(t.UNMASKED_RENDERER_WEBGL));return e.getExtension(`WEBGL_lose_context`)?.loseContext(),/^ANGLE \([^,]+, (.+?)(?: \(0x| Direct3D|, |\)$)/.exec(n)?.[1]??n}export{c as C,t as D,a as E,e as O,s as S,o as T,_,st as a,i as b,se as c,D as d,j as f,x as g,w as h,Q as i,d as k,N as l,ee as m,ao as n,le as o,k as p,ro as r,at as s,oo as t,M as u,g as v,n as w,l as x,r as y};
