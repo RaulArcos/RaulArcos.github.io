@@ -37,6 +37,10 @@ For same-browser tab sharing, use exactly the same origin in both tabs—do not 
 - `overlays/demo/`: static exports of the overlay demos (HTML, CSS, JS, fonts, preview PNGs). Regenerate them from the overlay repo with `python scripts/build_web_demo.py <path-to-this-repo>/overlays`, then commit.
 - The download buttons point to the latest GitHub release of `RaulArcos/rah-iracing-overlay`; the page asks the GitHub API for the version and zip link and falls back to the releases page.
 
+## Coast demo
+
+`coast-demo/` (<https://raularcos.github.io/coast-demo/>) is the built coast page of `webgpu-solids-physics`, which also uses `webgpu-water-physics`. It needs WebGPU and shares the `rah-lang` language preference. Do not edit it here: run `npm run build:coast` in that repo and replace the folder with `dist-coast/`.
+
 ## Files and load order
 
 `index.html` loads `racing-config.js`, `racing-core.js`, `racing-live.js`, `racing-game.js`, then `racing-lab.js`, with versioned URLs. `racing-lab.css` is in the head. The inert `#racing-lab-template` is outside `<x-dc>`; the runtime mounts it at `#racing-lab-slot`.

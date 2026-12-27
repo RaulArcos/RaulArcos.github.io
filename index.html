@@ -132,6 +132,17 @@
 
     <div class="rah-proj-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch;">
 
+      <article data-project="coast" data-rh style="grid-column: 1 / -1; border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
+        <img loading="lazy" decoding="async" src="assets/coast-demo.webp" alt="An excavator loading soil into a cargo boat at a small harbour, next to a beach and a sandcastle" width="1600" height="760" style="display: block; width: 100%; height: clamp(200px, 36vw, 430px); object-fit: cover; background: #0B0B0C; border-bottom: 1px solid rgba(255,255,255,0.09);">
+        <div style="padding: 18px 22px 12px; display: flex; flex-direction: column; flex: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 14px;"><span style="color: #B4B4AF;">2026</span></div>
+          <h3 data-i18n="proj.coast.title" style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 6px; letter-spacing: 0.01em;">The Coast</h3>
+          <p data-i18n="proj.coast.desc" style="font-size: 15px; line-height: 1.55; color: #B4B4AF; margin: 0 0 14px; max-width: 760px; text-wrap: pretty;">A beach, a harbour, an excavator and a cargo boat, all in your browser. Every drop of water and every grain of sand is simulated live on your graphics card with two physics engines I wrote. Load the boat, or dig a ditch and let the sea in.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #B4B4AF;"><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">WEBGPU</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">WGSL</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">TYPESCRIPT</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">MLS-MPM</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: auto; padding-top: 8px; font-size: 15px;"><a href="coast-demo/" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;"><span data-i18n="proj.coast.cta">Play it →</span></a></div>
+        </div>
+      </article>
+
       <article data-project="ircopilot" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
         <div class="project-product-pair">
           <img loading="lazy" decoding="async" src="assets/ircopilot.jpeg" alt="iRCopilot logo" width="1024" height="1024">
@@ -466,6 +477,9 @@ const RAH_I18N = {
     'exp.edu': 'BSc in Computer Science Engineering, University of Cádiz (2018 to 2024)',
     'exp.lang': 'Native Spanish, English C1',
     'proj.title': 'Projects',
+    'proj.coast.title': 'The Coast',
+    'proj.coast.desc': 'A beach, a harbour, an excavator and a cargo boat, all in your browser. Every drop of water and every grain of sand is simulated live on your graphics card with two physics engines I wrote. Load the boat, or dig a ditch and let the sea in.',
+    'proj.coast.cta': 'Play it →',
     'proj.irc.desc': 'A race engineer for iRacing that you can talk to. Ask it something mid-session and it answers out loud, in several languages. It\'s a paid desktop app, and I built all of it: the app, the backend, the payments and the website.',
     'proj.overlays.src': 'Source on GitHub ↗',
     'proj.overlays.cta': 'Download and live demos →',
@@ -525,6 +539,9 @@ const RAH_I18N = {
     'exp.edu': 'Grado en Ingeniería Informática, Universidad de Cádiz (2018 a 2024)',
     'exp.lang': 'Español nativo, inglés C1',
     'proj.title': 'Proyectos',
+    'proj.coast.title': 'La costa',
+    'proj.coast.desc': 'Una playa, un puerto, una excavadora y un barco de carga, todo en tu navegador. Cada gota de agua y cada grano de arena se simula en directo en tu tarjeta gráfica con dos motores de física que he escrito yo. Carga el barco, o abre una zanja y deja entrar el mar.',
+    'proj.coast.cta': 'Jugar →',
     'proj.irc.desc': 'Un ingeniero de pista para iRacing con el que puedes hablar. Le preguntas algo en plena sesión y te contesta de viva voz, en varios idiomas. Es una app de escritorio de pago y la he hecho entera: la app, el backend, los pagos y la web.',
     'proj.overlays.src': 'Código en GitHub ↗',
     'proj.overlays.cta': 'Descarga y demos en vivo →',
