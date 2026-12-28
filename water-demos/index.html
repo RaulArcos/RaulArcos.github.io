@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Water demos | Raúl Arcos</title>
+<meta name="description" content="Drag the water to push it. Drag outside the tank to turn the camera.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portfolio-media.css?v=20261228-webgpu">
+<link rel="stylesheet" href="demos.css?v=1">
+<link rel="stylesheet" href="themes.css?v=12">
+<script src="themes.js?v=11"></script>
+<script src="demos.js?v=1" defer></script>
+</head>
+<body>
+<div class="demo-page">
+  <header id="site-header">
+    <a class="demo-brand" href="./"><span>RAH</span><span>PORTFOLIO</span></a>
+    <nav class="rah-nav">
+      <a href="water-demos/" aria-current="page" data-es="AGUA">WATER</a>
+      <a href="solids-demos/" data-es="SÓLIDOS">SOLIDS</a>
+    </nav>
+    <div class="demo-tools">
+      <div id="ui-slot"></div>
+      <button id="rah-lang" type="button" aria-label="Switch language / Cambiar idioma">EN / ES</button>
+    </div>
+  </header>
+  <main id="projects">
+    <h1 class="rah-h2" data-es="Demos de agua">Water demos</h1>
+    <p class="demo-lead"><span data-es="Arrastra el agua para empujarla. Arrastra fuera del tanque para girar la cámara.">Drag the water to push it. Drag outside the tank to turn the camera.</span> <a href="https://github.com/RaulArcos/webgpu-water-physics" target="_blank" rel="noopener" data-es="Código en GitHub ↗">Source on GitHub ↗</a></p>
+    <p id="no-webgpu" class="demo-lead" role="status" hidden data-es="Este navegador no tiene WebGPU, así que las demos no van a funcionar. Prueba con Chrome o Edge en un ordenador.">This browser doesn't have WebGPU, so the demos won't run. Try Chrome or Edge on a computer.</p>
+    <div class="demo-grid">
+      <a data-project="free-roam" class="demo-card" href="water-demos/free-roam/">
+        <img src="assets/demos/water-free-roam.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Mar abierto">Free roam</h3><p data-es="Un mar sin paredes para navegar hasta donde quieras.">An open sea without walls, to sail as far as you like.</p></div>
+      </a>
+      <a data-project="boat" class="demo-card" href="water-demos/boat/">
+        <img src="assets/demos/water-boat.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Barco">Boat</h3><p data-es="Lleva una lancha, un barco de trabajo o un carguero con el agua en calma o revuelta.">Drive a dinghy, a workboat or a freighter through calm or rough water.</p></div>
+      </a>
+      <a data-project="boat-big" class="demo-card" href="water-demos/boat-big/">
+        <img src="assets/demos/water-boat-big.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Barco en grande">Big boat</h3><p data-es="Los mismos barcos en un mar cuatro veces más grande.">The same boats on a sea four times the size.</p></div>
+      </a>
+      <a data-project="boat-online" class="demo-card" href="boat-online-demo/">
+        <img src="assets/demos/water-boat-online.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Barco online">Boat online</h3><p data-es="Comparte un enlace y navega con otras personas en la misma agua.">Share a link and sail the same water with other people.</p></div>
+      </a>
+      <a data-project="stream" class="demo-card" href="water-demos/stream/">
+        <img src="assets/demos/water-stream.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Corriente">Stream</h3><p data-es="Un barco grande, quieto, con el agua corriendo a su alrededor.">A big boat held still while water flows past it.</p></div>
+      </a>
+      <a data-project="cascade" class="demo-card" href="water-demos/cascade/">
+        <img src="assets/demos/water-cascade.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Cascada">Cascade</h3><p data-es="Agua que cae por repisas y pasa por encima de varias figuras.">Water running down shelves and over shapes.</p></div>
+      </a>
+      <a data-project="beach" class="demo-card" href="water-demos/beach/">
+        <img src="assets/demos/water-beach.webp" alt="" width="640" height="304" loading="lazy" decoding="async">
+        <div><h3 data-es="Playa">Beach</h3><p data-es="Olas que rompen en una orilla en pendiente.">Waves breaking on a sloping shore.</p></div>
+      </a>
+      <a data-project="flood" class="demo-card" href="water-demos/flood/">
+        <img src="assets/demos/water-flood.webp" alt="" width="640" height="304" loading="lazy" decoding="async">
+        <div><h3 data-es="Inundación">Flood</h3><p data-es="Un muro de agua llega a un pueblo pequeño.">A wall of water hits a small town.</p></div>
+      </a>
+      <a data-project="dam-break" class="demo-card" href="water-demos/dam-break/">
+        <img src="assets/demos/water-dam-break.webp" alt="" width="640" height="304" loading="lazy" decoding="async">
+        <div><h3 data-es="Rotura de presa">Dam break</h3><p data-es="Una columna de agua se derrumba por todo el tanque.">A column of water collapses across the tank.</p></div>
+      </a>
+      <a data-project="moving-ball" class="demo-card" href="water-demos/moving-ball/">
+        <img src="assets/demos/water-moving-ball.webp" alt="" width="640" height="304" loading="lazy" decoding="async">
+        <div><h3 data-es="Bola en movimiento">Moving ball</h3><p data-es="Una bola maciza se abre paso por una piscina.">A solid ball ploughs through a pool.</p></div>
+      </a>
+      <a data-project="fountain" class="demo-card" href="water-demos/fountain/">
+        <img src="assets/demos/water-fountain.webp" alt="" width="640" height="304" loading="lazy" decoding="async">
+        <div><h3 data-es="Fuente">Fountain</h3><p data-es="Un chorro que reutiliza su propia agua.">A jet that recycles its own water.</p></div>
+      </a>
+      <a data-project="embed" class="demo-card" href="water-demos/embed/">
+        <img src="assets/demos/water-embed.webp" alt="" width="640" height="304" loading="lazy" decoding="async">
+        <div><h3 data-es="Dentro de una página">Inside a page</h3><p data-es="El agua como una etiqueta HTML en medio de un texto.">The water as an HTML tag in the middle of some text.</p></div>
+      </a>
+    </div>
+  </main>
+</div>
+</body>
+</html>

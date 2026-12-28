@@ -1,0 +1,1 @@
+var e=matchMedia(`(pointer: coarse)`).matches&&Math.min(screen.width,screen.height)<600;function t(t,n=6e4){return e?Math.min(t,n):t}export{t as n,e as t};

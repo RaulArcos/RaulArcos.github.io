@@ -1,0 +1,3953 @@
+(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n).catch(()=>{})}})();var i=class extends Error{code;name=`SolidsError`;constructor(e,t,n){super(t,n),this.code=e}},x=new WeakMap,E=class{label;#e;#t=null;constructor(e,t,n,r){this.label=t,this.#e=n,x.get(e)?.push(r().then(e=>{this.#t??=e}))}get handle(){return this.#t??=this.#e()}},O=class{#e;#t=null;constructor(e){this.#e=e}get handle(){return this.#t??=this.#e()}};function e(e,t){let n=[];x.set(e,n);try{return{result:t(),compiled:Promise.all(n)}}finally{x.delete(e)}}var a=(e,t)=>[e[0]+t[0],e[1]+t[1],e[2]+t[2]],o=(e,t)=>[e[0]-t[0],e[1]-t[1],e[2]-t[2]],s=(e,t)=>[e[0]*t,e[1]*t,e[2]*t],c=(e,t)=>e[0]*t[0]+e[1]*t[1]+e[2]*t[2],l=e=>Math.sqrt(c(e,e)),u=(e,t)=>[e[1]*t[2]-e[2]*t[1],e[2]*t[0]-e[0]*t[2],e[0]*t[1]-e[1]*t[0]];function d(e){let t=l(e);if(t===0)throw RangeError(`Cannot normalize a zero-length vector`);return s(e,1/t)}var f={low:4e4,medium:9e4,high:2e5,ultra:4e5},p=4,m=2.5,h=.5,g=[.1,.7],_=1/3,v=.2,y=4194240,b=9.81;function t(e){let{tank:t,cells:n,gravity:r,maxFill:i}=e;T(`tank.width`,t.width),T(`tank.height`,t.height),T(`tank.depth`,t.depth),T(`cells`,n);let a=t.width*t.height*t.depth,o=Math.cbrt(a/n),c=e=>Math.max(p,Math.round(e/o)),l=[c(t.width),c(t.height),c(t.depth)],[u,d,f]=s(l,o),m={width:u,height:d,depth:f},h=w(e.stepMargin),g=Math.min(Math.max(e.stepHeight??d,d*v),d),{firmness:_=1}=e;return C({tank:m,tankOrigin:[-u/2,0,-f/2],cellSize:o,timeStep:S({cellSize:o,gravity:r,height:g,firmness:_,stepMargin:h}),gridSize:l},i,h)}function S(e){let{cellSize:t,gravity:n,height:r,firmness:a,stepMargin:o}=e;if(!(a>=.25&&a<=100))throw new i(`invalid-option`,`firmness must be between 0.25 and 100`);let s=Math.max(l(n),b),c=m*Math.sqrt(s*r*a);return o*t/c}function C(e,t,n=h){if(!(t>0&&t<=1))throw new i(`invalid-option`,`maxFill must be greater than 0 and at most 1`);let[r,a,o]=e.gridSize;return{...e,isLooped:e.isLooped??!1,worldSize:e.worldSize??e.gridSize,isWindowed:e.worldSize!==void 0,particleSpacing:e.cellSize/Math.cbrt(4),maxParticles:Math.min(Math.ceil(r*a*o*4*t),y),stiffness:w(n)**2}}function w(e=h){let[t,n]=g;if(!(e>=t&&e<=n))throw new i(`invalid-option`,`stepMargin must be between ${t} and ${n}`);return e}function T(e,t){if(!(t>0&&Number.isFinite(t)))throw new i(`invalid-option`,`${e} must be a positive number`)}var ee={targetFps:50,minScale:.5},n={sleep:!0,sleepSpeed:.01,activeLists:!0,sortEvery:12,packParticles:!0,cullHidden:!0,stepMargin:h,stepHeight:`tank`,firmness:1,smoothMotion:!0,halfSurface:!1,lightEvery:1,autoResolution:null,focus:void 0,timings:!1},D={quality:n,balanced:{...n,sleepSpeed:.02,stepHeight:`fill`,lightEvery:2},fast:{...n,sleepSpeed:.03,stepHeight:`fill`,stepMargin:.65,halfSurface:!0,lightEvery:3,autoResolution:ee}};function r(e={}){let{preset:t=`balanced`,...n}=typeof e==`string`?{preset:e}:e;if(!(t in D))throw new i(`invalid-option`,`Unknown performance preset "${String(t)}"`);let{autoResolution:r,...a}=n,o=Object.fromEntries(Object.entries(a).filter(([,e])=>e!==void 0)),s={...D[t],...o};if(!(s.sortEvery>=0&&s.lightEvery>=1&&s.sleepSpeed>0))throw new i(`invalid-option`,`sortEvery must be at least 0, lightEvery at least 1 and sleepSpeed above 0`);return{...s,sortEvery:Math.round(s.sortEvery),...r!==void 0&&{autoResolution:r?{...ee,...r===!0?{}:r}:null}}}var te=[1,.85,.7,.6,.5,.4,.3,.25],ne=.7,re=1,k=60,A=class{#e;#t=0;#n=0;#r=0;#i=0;#a=4;#o=!1;constructor(e){if(!(e.targetFps>0&&e.minScale>0&&e.minScale<=1))throw new i(`invalid-option`,`autoResolution needs a targetFps above 0 and a minScale from 0 to 1`);this.#e=e}get scale(){return Math.max(te[this.#t],this.#e.minScale)}update(e){if(e<=0||e>re||(this.#n+=e,this.#r++,this.#n<ne))return!1;let t=this.#r/this.#n,n=this.#n;this.#n=0,this.#r=0;let r=this.scale;return t<this.#e.targetFps?(this.#o&&(this.#a=Math.min(this.#a*2,k)),this.#o=!1,this.#i=0,r>this.#e.minScale&&this.#t<te.length-1&&this.#t++):(this.#i+=n,this.#i>=this.#a&&this.#t>0&&(this.#t--,this.#i=0,this.#o=!0)),this.scale!==r}},j={f32:{size:4,align:4},u32:{size:4,align:4},vec2f:{size:8,align:8},vec2u:{size:8,align:8},vec3f:{size:12,align:16},vec3u:{size:12,align:16},vec4u:{size:16,align:16},vec4f:{size:16,align:16},mat3x3f:{size:48,align:16},mat4x4f:{size:64,align:16}},ie=(e,t)=>Math.ceil(e/t)*t;function M(e,t){let n={},r=[],i=0;for(let[e,a]of Object.entries(t)){let{size:t,align:o}=j[a];i=ie(i,o),n[e]=i,r.push(`  ${r.length===0?`@align(16) `:``}${e}: ${a},`),i+=t}return{name:e,fields:t,offsets:n,size:ie(i,16),wgsl:`struct ${e} {
+${r.join(`
+`)}
+}
+`}}function N({name:e,fields:t},n){return`fn load${e}(index: u32) -> ${e} {
+  var item: ${e};
+${Object.keys(t).map(e=>`  item.${e} = ${n}[index].${e};
+`).join(``)}  return item;
+}
+`}function ae({name:e,fields:t},n){return`fn store${e}(index: u32, item: ${e}) {
+${Object.keys(t).map(e=>`  ${n}[index].${e} = item.${e};
+`).join(``)}}
+`}var P=class{layout;length;data;#e;#t;constructor(e,t=1){this.layout=e,this.length=t,this.data=new ArrayBuffer(e.size*t),this.#e=new Float32Array(this.data),this.#t=new Uint32Array(this.data)}set(e,t){if(e<0||e>=this.length)throw RangeError(`Struct index ${e} is invalid`);for(let n of Object.keys(t)){let r=t[n],i=this.layout.fields[n];if(r===void 0||i===void 0)continue;let a=i===`u32`||i===`vec2u`||i===`vec3u`||i===`vec4u`?this.#t:this.#e,o=(e*this.layout.size+this.layout.offsets[n])/4;typeof r==`number`?a[o]=r:a.set(r,o)}}},oe=[[1,0],[.77,.66],[.49,1],[.18,.83],[.03,.2]],F=({density:e,body:t})=>e!==void 0&&t===void 0,se={sphere:1,box:2,track:6,bucket:7,container:8};function ce(e){let{density:t}=e;if(t===void 0)return null;if(!(t>0))throw new i(`invalid-option`,`density must be greater than 0`);if(e.shape===`sphere`){let n=4/3*t*Math.PI*e.radius**3,r=.4*n*e.radius**2;return{mass:n,inertia:[r,r,r]}}let[n,r,a]=e.size,o=t*n*r*a;return{mass:o,inertia:[o*(r*r+a*a)/12,o*(n*n+a*a)/12,o*(n*n+r*r)/12]}}var le=`// A particle in 80 bytes instead of 112. Only values that are measured afresh every step go to half
+// precision. Those that add up tiny changes, like the strain, would stop changing.
+
+struct StoredParticle {
+  // 0-2 position, 3-5 velocity, 6-8 strain, 9-11 shear, 12 looseness, 13 wetness,
+  // 14-18 affine and density as halves, 19 material, seed and bond.
+  words: array<u32, 20>,
+}
+
+fn storedFloat(index: u32, word: u32) -> f32 {
+  return bitcast<f32>(particles[index].words[word]);
+}
+
+fn storedVector(index: u32, word: u32) -> vec3f {
+  return vec3f(
+    storedFloat(index, word),
+    storedFloat(index, word + 1u),
+    storedFloat(index, word + 2u),
+  );
+}
+
+fn particlePosition(index: u32) -> vec3f { return storedVector(index, 0u); }
+fn particleVelocity(index: u32) -> vec3f { return storedVector(index, 3u); }
+fn particleDensity(index: u32) -> f32 { return unpack2x16float(particles[index].words[18]).y; }
+fn particleWetness(index: u32) -> f32 { return storedFloat(index, 13u); }
+fn particleKind(index: u32) -> u32 { return particles[index].words[19] & 0xffffu; }
+
+fn loadParticle(index: u32) -> Particle {
+  let a = unpack2x16float(particles[index].words[14]);
+  let b = unpack2x16float(particles[index].words[15]);
+  let c = unpack2x16float(particles[index].words[16]);
+  let d = unpack2x16float(particles[index].words[17]);
+  let e = unpack2x16float(particles[index].words[18]);
+  var item: Particle;
+  item.position = particlePosition(index);
+  item.velocity = particleVelocity(index);
+  item.strain = storedVector(index, 6u);
+  item.shear = storedVector(index, 9u);
+  item.looseness = storedFloat(index, 12u);
+  item.wetness = storedFloat(index, 13u);
+  item.affineX = vec3f(a, b.x);
+  item.affineY = vec3f(b.y, c);
+  item.affineZ = vec3f(d, e.x);
+  item.density = e.y;
+  let last = particles[index].words[19];
+  item.kind = last & 0xffffu;
+  item.bond = f32(last >> 16u) / 65535.0;
+  return item;
+}
+// WRITE
+fn storeVector(index: u32, word: u32, value: vec3f) {
+  particles[index].words[word] = bitcast<u32>(value.x);
+  particles[index].words[word + 1u] = bitcast<u32>(value.y);
+  particles[index].words[word + 2u] = bitcast<u32>(value.z);
+}
+
+fn storeParticle(index: u32, item: Particle) {
+  storeVector(index, 0u, item.position);
+  storeVector(index, 3u, item.velocity);
+  storeVector(index, 6u, item.strain);
+  storeVector(index, 9u, item.shear);
+  particles[index].words[12] = bitcast<u32>(item.looseness);
+  particles[index].words[13] = bitcast<u32>(item.wetness);
+  particles[index].words[14] = pack2x16float(item.affineX.xy);
+  particles[index].words[15] = pack2x16float(vec2f(item.affineX.z, item.affineY.x));
+  particles[index].words[16] = pack2x16float(item.affineY.yz);
+  particles[index].words[17] = pack2x16float(item.affineZ.xy);
+  particles[index].words[18] = pack2x16float(vec2f(item.affineZ.z, item.density));
+  let bond = u32(round(clamp(item.bond, 0.0, 1.0) * 65535.0));
+  particles[index].words[19] = (item.kind & 0xffffu) | (bond << 16u);
+}
+`,ue=M(`SimulationParams`,{gridSize:`vec3u`,particleCount:`u32`,gravity:`vec3f`,stiffness:`f32`,stirOrigin:`vec3f`,stirRadius:`f32`,stirDirection:`vec3f`,stirStrength:`f32`,stirVelocity:`vec3f`,timeStep:`f32`,cellSize:`f32`,isLooped:`u32`,isFloorRough:`u32`,colliderFriction:`f32`,blockCount:`vec3u`,sleepSpeed:`f32`,settling:`f32`,sleepDelay:`u32`,drying:`f32`,drag:`f32`,erosionSpeed:`f32`,worldSize:`vec3u`,windowOrigin:`vec3u`,previousOrigin:`vec3u`,borrowedShift:`vec3f`}),de=M(`Particle`,{position:`vec3f`,density:`f32`,velocity:`vec3f`,looseness:`f32`,strain:`vec3f`,wetness:`f32`,shear:`vec3f`,bond:`f32`,affineX:`vec3f`,kind:`u32`,affineY:`vec3f`,affineZ:`vec3f`}),et=M(`Material`,{color:`vec3f`,grainSize:`f32`,density:`f32`,frictionSlope:`f32`,tension:`f32`,dampTension:`f32`,brittleness:`f32`,healing:`f32`,viscosity:`f32`,variation:`f32`,springiness:`f32`}),I=M(`Collider`,{center:`vec3f`,shape:`u32`,extent:`vec3f`,radius:`f32`,velocity:`vec3f`,inverseMass:`f32`,angularVelocity:`vec3f`,rotation:`vec4f`,inverseInertia:`vec3f`,push:`vec3f`,twist:`vec3f`}),L=M(`Attachment`,{offset:`vec3f`,body:`u32`,rotation:`vec4f`,friction:`f32`,belt:`f32`,measured:`u32`,digs:`f32`,moveRate:`f32`,turnRate:`f32`,heldOffset:`vec3f`,heldRotation:`vec4f`,force:`vec3f`,torque:`vec3f`}),R=M(`Body`,{position:`vec3f`,rotation:`vec4f`,velocity:`vec3f`,spin:`vec3f`,centerOfMass:`vec3f`,inverseMass:`f32`,inverseInertia:`mat3x3f`,push:`vec3f`,twist:`vec3f`,lift:`vec3f`}),z=`${et.wgsl}const MAX_MATERIALS = 8;
+`,tt=`alias StoredParticle = Particle;
+fn particlePosition(index: u32) -> vec3f { return particles[index].position; }
+fn particleVelocity(index: u32) -> vec3f { return particles[index].velocity; }
+fn particleDensity(index: u32) -> f32 { return particles[index].density; }
+fn particleWetness(index: u32) -> f32 { return particles[index].wetness; }
+fn particleKind(index: u32) -> u32 { return particles[index].kind; }
+`;function B(e,t=!1){let[n,r=``]=le.split(`// WRITE
+`),i=e?n+(t?r:``):tt+N(de,`particles`)+(t?ae(de,`particles`):``);return de.wgsl+i}var nt=e=>e?80:de.size,rt=oe.map(([e,t])=>`vec2f(${e}, ${t})`).join(`, `),it=I.wgsl+N(I,`colliders`)+`const MAX_COLLIDERS = 48;
+var<private> BUCKET_PROFILE: array<vec2f, 5> = array(${rt});
+`,at=ae(I,`colliders`),ot=I.wgsl.replace(`struct Collider`,`struct GrainCollider`),st=L.wgsl,ct=`${R.wgsl}const MAX_BODIES = 8;
+`,lt=M(`Land`,{focus:`vec2f`,reach:`f32`,release:`f32`,blend:`f32`,seaLevel:`f32`,give:`f32`,holdCount:`u32`,capacity:`u32`,nextOrigin:`vec3u`,pavement:`u32`,edgeLine:`f32`,seabedCorner:`vec2f`,seabedFirst:`vec2u`,seabedSize:`vec2u`,seabedPixel:`f32`,surveyPixel:`f32`,surveyCorner:`vec2f`,surveySize:`vec2u`,wetnessLow:`vec4f`,wetnessHigh:`vec4f`}),ut=M(`Hold`,{low:`vec3f`,collider:`u32`,high:`vec3f`}),dt=`${ut.wgsl}const MAX_HOLDS = 8;
+`,V=`// Where cells and blocks of cells are in their buffers.
+//
+// Usually the grid covers the whole tank. With \`WINDOWED\`, it is a window onto a much larger one. Cells
+// then stay where they are in memory when the window moves: what leaves on one side makes room for what
+// enters on the other. A cell is counted from the corner of the tank, and stored at its place modulo the
+// size of the grid.
+
+const ASLEEP = 0u;
+// Next to moving material: still pushes on it, but does not move itself.
+const BORDER = 1u;
+const AWAKE = 2u;
+
+fn storedCell(cell: vec3u) -> vec3u {
+  if (WINDOWED) {
+    return cell % params.gridSize;
+  }
+  return cell;
+}
+
+// The opposite: which cell of the tank is stored there.
+fn cellStoredAt(stored: vec3u) -> vec3u {
+  if (WINDOWED) {
+    let size = params.gridSize;
+    return params.windowOrigin + (stored + size - params.windowOrigin % size) % size;
+  }
+  return stored;
+}
+
+fn cellIndex(cell: vec3u) -> u32 {
+  let stored = storedCell(cell);
+  return stored.x + params.gridSize.x * (stored.y + params.gridSize.y * stored.z);
+}
+
+// Of a column of cells, as in \`ground\`.
+fn columnIndex(column: vec2u) -> u32 {
+  let stored = storedCell(vec3u(column.x, 0u, column.y));
+  return stored.x + params.gridSize.x * stored.z;
+}
+
+fn cellAt(position: vec3f) -> vec3u {
+  return min(vec3u(max(position, vec3f(0.0))), params.worldSize - 1u);
+}
+
+// Whether the grid covers a cell. What is outside does not move.
+fn isCovered(cell: vec3u) -> bool {
+  // Below the origin, the difference wraps around to something large.
+  return !WINDOWED || all(cell - params.windowOrigin < params.gridSize);
+}
+
+fn blockIndex(block: vec3u) -> u32 {
+  return block.x + params.blockCount.x * (block.y + params.blockCount.y * block.z);
+}
+
+fn blockOf(cell: vec3u) -> u32 {
+  return blockIndex(storedCell(cell) / BLOCK_SIZE);
+}
+
+// Places in the order of \`sortKey\` for particles outside of the grid, and for those that are not in use.
+fn outsideKey() -> u32 {
+  return params.blockCount.x * params.blockCount.y * params.blockCount.z *
+    BLOCK_SIZE * BLOCK_SIZE * BLOCK_SIZE;
+}
+
+// Orders cells block by block. Particles that are next to each other in memory then mostly share
+// a block, and sleep and wake up together.
+fn sortKey(position: vec3f) -> u32 {
+  if (LIVING && position.x <= 0.0) {
+    return outsideKey() + 1u;
+  }
+  let cell = cellAt(position);
+  if (!isCovered(cell)) {
+    return outsideKey();
+  }
+  let local = cell % BLOCK_SIZE;
+  return blockOf(cell) * BLOCK_SIZE * BLOCK_SIZE * BLOCK_SIZE +
+    local.x + BLOCK_SIZE * (local.y + BLOCK_SIZE * local.z);
+}
+`,en=`// Lists the blocks of the grid that anything can happen in. Around them is one more layer, which
+// collects what the outermost particles add.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read> blockStates: array<u32>;
+@group(0) @binding(2) var<storage, read_write> list: array<u32>;
+@group(0) @binding(3) var<storage, read_write> work: ActiveWork;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let count = vec3i(params.blockCount);
+  if (id.x >= arrayLength(&blockStates)) {
+    return;
+  }
+  let index = i32(id.x);
+  let block = vec3i(index % count.x, (index / count.x) % count.y, index / (count.x * count.y));
+  for (var i = 0; i < 27; i++) {
+    var other = block + vec3i(i % 3, (i / 3) % 3, i / 9) - 1;
+    if (params.isLooped == 1) {
+      other.x = (other.x + count.x) % count.x;
+    }
+    if (WINDOWED) {
+      // Those on the other side of the window sleep, so it does not matter that they are far away.
+      other = vec3i((other.x + count.x) % count.x, other.y, (other.z + count.z) % count.z);
+    }
+    if (any(other < vec3i(0)) || any(other >= count)) {
+      continue;
+    }
+    if (blockStates[blockIndex(vec3u(other))] != ASLEEP) {
+      list[atomicAdd(&work.blocks, 1u)] = id.x;
+      return;
+    }
+  }
+}
+`,tn=`// Lists the groups of 64 particles, side by side in memory, in which any is awake. Whole groups keep
+// the order that sorting gave them, which matters more than leaving out a few more particles.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read> particles: array<StoredParticle>;
+@group(0) @binding(2) var<storage, read> blockStates: array<u32>;
+@group(0) @binding(3) var<storage, read_write> list: array<u32>;
+@group(0) @binding(4) var<storage, read_write> work: ActiveWork;
+
+var<workgroup> isAwake: atomic<u32>;
+
+@compute @workgroup_size(64)
+fn main(
+  @builtin(global_invocation_id) id: vec3u,
+  @builtin(local_invocation_index) local: u32,
+  @builtin(workgroup_id) group: vec3u,
+) {
+  if (id.x < params.particleCount) {
+    let cell = cellAt(particlePosition(id.x));
+    if (blockStates[blockOf(cell)] != ASLEEP && isCovered(cell)) {
+      atomicStore(&isAwake, 1u);
+    }
+  }
+  workgroupBarrier();
+  if (local == 0u && atomicLoad(&isAwake) == 1u) {
+    list[atomicAdd(&work.particles, 1u)] = group.x;
+  }
+}
+`,nn=`// Before the lists are made it decides whether they have to be, and empties them. Afterwards it works
+// out how much there is to do for the solver.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read_write> work: ActiveWork;
+@group(0) @binding(2) var<storage, read_write> listing: Listing;
+
+override isStart: bool;
+// Makes new lists even when every block is still in the same state.
+override isForced: bool;
+
+fn groupsFor(items: u32) -> vec3u {
+  return vec3u((items + 63u) / 64u, 1u, 1u);
+}
+
+@compute @workgroup_size(1)
+fn main() {
+  if (!isStart) {
+    work.blockGroups = vec3u(atomicLoad(&work.blocks), 1u, 1u);
+    work.particleGroups = vec3u(atomicLoad(&work.particles), 1u, 1u);
+    return;
+  }
+  let changed = atomicExchange(&listing.changed, 0u) == 1u;
+  if (!changed && !isForced) {
+    listing.blockGroups = vec3u(0u);
+    listing.particleGroups = vec3u(0u);
+    return;
+  }
+  atomicStore(&work.blocks, 0u);
+  atomicStore(&work.particles, 0u);
+  let blocks = params.blockCount;
+  listing.blockGroups = groupsFor(blocks.x * blocks.y * blocks.z);
+  listing.particleGroups = groupsFor(params.particleCount);
+}
+`,rn=64;function H(e,t,n,r,i){let a={label:t,layout:`auto`,compute:{module:e.createShaderModule({label:t,code:[ue.wgsl,...n].join(`
+`)}),...i&&{constants:i}}},o=new E(e,t,()=>e.createComputePipeline(a),()=>e.createComputePipelineAsync(a));return{pipeline:o,bindings:new O(()=>e.createBindGroup({label:t,layout:o.handle.getBindGroupLayout(0),entries:r.map((e,t)=>({binding:t,resource:`mapAsync`in e?{buffer:e}:e}))}))}}function U(e,t,n=1){W(e,t,Math.ceil(n/rn))}function W(e,t,n){e.setPipeline(t.pipeline.handle),e.setBindGroup(0,t.bindings.handle),e.dispatchWorkgroups(n)}function an(e,t,n,r){e.setPipeline(t.pipeline.handle),e.setBindGroup(0,t.bindings.handle),e.dispatchWorkgroupsIndirect(n,r)}var on=0,sn=16,cn=32,ln=`struct ActiveWork {
+  blockGroups: vec3u,
+  blocks: atomic<u32>,
+  particleGroups: vec3u,
+  particles: atomic<u32>,
+}
+`,un=`struct Listing {
+  blockGroups: vec3u,
+  // 1 when a block fell asleep or woke up.
+  changed: atomic<u32>,
+  particleGroups: vec3u,
+}
+`,dn=class{blockList;particleList;#e;listing;#t;#n;#r;#i;constructor(e,t){let{params:n,particles:r,blockStates:i,packed:a,maxParticles:o,blocks:s,constants:c}=t,{STORAGE:l,INDIRECT:u}=GPUBufferUsage,d=(t,n,r)=>e.createBuffer({label:t,size:n,usage:r});this.blockList=d(`active blocks`,s*4,l),this.particleList=d(`active particles`,Math.ceil(o/64)*4,l),this.#e=d(`active work`,cn,l|u),this.listing=d(`listing`,32,l|u);let f=(t,r)=>H(e,`size work`,[ln,un,nn],[n,this.#e,this.listing],{isStart:t,isForced:r});this.#t={always:f(1,1),"if changed":f(1,0)},this.#i=f(0,0),this.#n=H(e,`list blocks`,[c,V,ln,en],[n,i,this.blockList,this.#e]),this.#r=H(e,`list particles`,[c,V,B(a),ln,tn],[n,r,i,this.particleList,this.#e])}update(e,t){U(e,this.#t[t]),an(e,this.#n,this.listing,on),an(e,this.#r,this.listing,sn),U(e,this.#i)}runBlocks(e,t){an(e,t,this.#e,on)}runParticles(e,t){an(e,t,this.#e,sn)}destroy(){for(let e of[this.blockList,this.particleList,this.#e,this.listing])e.destroy()}},er=`// Counts the particles in each cell.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read> particles: array<StoredParticle>;
+@group(0) @binding(2) var<storage, read_write> counts: array<atomic<u32>>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x < params.particleCount) {
+    atomicAdd(&counts[sortKey(particlePosition(id.x))], 1u);
+  }
+}
+`,tr=`// Copies every particle to its place in the order of \`sortKey\`. The words are copied as they are, so this works
+// for both sizes of particle.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+// Position is the first member in both.
+@group(0) @binding(1) var<storage, read> source: array<u32>;
+@group(0) @binding(2) var<storage, read_write> places: array<atomic<u32>>;
+@group(0) @binding(3) var<storage, read_write> sorted: array<u32>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= params.particleCount) {
+    return;
+  }
+  let first = id.x * PARTICLE_WORDS;
+  let position = bitcast<vec3f>(vec3u(source[first], source[first + 1u], source[first + 2u]));
+  let place = atomicAdd(&places[sortKey(position)], 1u) * PARTICLE_WORDS;
+  for (var word = 0u; word < PARTICLE_WORDS; word++) {
+    sorted[place + word] = source[first + word];
+  }
+}
+`,nr=`// Prefix sum, going down: adds what came before each run to every number in it.
+
+@group(0) @binding(0) var<storage, read_write> values: array<u32>;
+@group(0) @binding(1) var<storage, read> totals: array<u32>;
+
+const RUN = 64u;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x < arrayLength(&values)) {
+    values[id.x] += totals[id.x / RUN];
+  }
+}
+`,rr=`// Prefix sum, going up: replaces each run of 64 numbers by their running total, without the number
+// itself, and passes the total of the run to the next level.
+
+@group(0) @binding(0) var<storage, read_write> values: array<u32>;
+@group(0) @binding(1) var<storage, read_write> totals: array<u32>;
+
+const RUN = 64u;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let start = id.x * RUN;
+  if (start >= arrayLength(&values)) {
+    return;
+  }
+  let end = min(start + RUN, arrayLength(&values));
+  var total = 0u;
+  for (var i = start; i < end; i++) {
+    let value = values[i];
+    values[i] = total;
+    total += value;
+  }
+  totals[id.x] = total;
+}
+`,ir=64,ar=class{#e;#t;#n=[];#r;#i=[];#a=[];#o;#s;constructor(e,t){let{params:n,particles:r,packed:i,blocks:a,constants:o}=t;this.#e=r,this.#s=nt(i);let{STORAGE:s,COPY_SRC:c,COPY_DST:l}=GPUBufferUsage;this.#t=e.createBuffer({label:`sorted particles`,size:r.size,usage:s|c});let u=[a*64+2];for(;u.at(-1)>1;)u.push(Math.ceil(u.at(-1)/ir));for(let t of u)this.#n.push(e.createBuffer({label:`cell sums`,size:Math.max(t*4,16),usage:s|l}));this.#r=H(e,`count particles`,[o,B(i),V,er],[n,r,this.#n[0]]);for(let t=0;t+1<u.length;t++){let n=[this.#n[t],this.#n[t+1]];this.#i.push({stage:H(e,`sum cells`,[rr],n),items:u[t+1]}),t+2<u.length&&this.#a.unshift({stage:H(e,`spread sums`,[nr],n),items:u[t]})}this.#o=H(e,`place particles`,[o,`const PARTICLE_WORDS = ${this.#s/4}u;
+`,V,tr],[n,r,this.#n[0],this.#t])}record(e,t,n){for(let t of this.#n)e.clearBuffer(t);let r=e.beginComputePass({label:`sort particles`,...n});U(r,this.#r,t);for(let{stage:e,items:t}of this.#i)U(r,e,t);for(let{stage:e,items:t}of this.#a)U(r,e,t);U(r,this.#o,t),r.end();let i=t*this.#s;e.copyBufferToBuffer(this.#t,0,this.#e,0,i)}destroy(){this.#t.destroy();for(let e of this.#n)e.destroy()}},G=[0,0,0,1];function or(e,t){let n=t*Math.PI/360,[r,i,a]=d(e),o=Math.sin(n);return[r*o,i*o,a*o,Math.cos(n)]}function sr(e,t){let[n,r,i,a]=e,[o,s,c,l]=t;return[a*o+n*l+r*c-i*s,a*s-n*c+r*l+i*o,a*c+n*s-r*o+i*l,a*l-n*o-r*s-i*c]}function K([e,t,n,r],i){let o=[e,t,n],c=s(u(o,i),2);return a(a(i,s(c,r)),u(o,c))}function cr(e,t,n){if(n<=0)return[0,0,0];let[r,i,a,o]=t,[s,c,l,u]=[-e[0],-e[1],-e[2],e[3]],d=o*s+r*u+i*l-a*c,f=o*c-r*l+i*u+a*s,p=o*l+r*c-i*s+a*u,m=o*u-r*s-i*c-a*l,h=Math.hypot(d,f,p);if(h<1e-9)return[0,0,0];let g=2*Math.atan2(h,Math.abs(m))*Math.sign(m||1)/h/n;return[d*g,f*g,p*g]}var lr=[0,0,0],ur=L.size*48,dr=R.size*8,ei=1e-6,ti=class{attachmentBuffer;bodyBuffer;#e;#t;#n;#r=Array.from({length:48},()=>null);#i=Array.from({length:8},()=>null);#a=[];#o=new WeakMap;#s=!1;#c=!1;#l=!1;#u=0;constructor(e,t){this.#e=e,this.#t=t;let{STORAGE:n,COPY_DST:r,COPY_SRC:i,MAP_READ:a}=GPUBufferUsage,o=n|r|i;this.attachmentBuffer=e.createBuffer({label:`attachments`,size:ur,usage:o}),this.bodyBuffer=e.createBuffer({label:`bodies`,size:dr+R.size*16,usage:o}),this.#n=e.createBuffer({label:`body readback`,size:ur+dr,usage:a|r})}get active(){return this.#s}indexOf(e){let t=this.#i.findIndex(t=>t?.body===e);if(t!==-1)return t;let n=this.#a.indexOf(e);return n===-1?-1:8+n}update(e,t){let n=new Map;for(let t of e){if(!t?.body)continue;let e=n.get(t.body);e?e.push(t):n.set(t.body,[t])}this.#i.forEach((e,t)=>{e&&!n.has(e.body)&&(this.#i[t]=null)});for(let[e,t]of n)this.#f(e,t);e.forEach((e,n)=>this.#h(e,n,t)),this.#s=this.#r.some(e=>e!==null),this.#c=!1}reset(){this.#c=!0;for(let e of this.#i)e&&(e.body.position=e.position=e.startPosition,e.body.rotation=e.rotation=e.startRotation,this.#p(e))}get#d(){return this.#s||this.#a.length>0}borrow(e){this.#a=e,e.forEach((e,t)=>{e&&this.#m(8+t,e.position,e.rotation)})}loadOn(e){return this.#o.get(e)}recordRead(e){this.#l||!this.#d||(e.copyBufferToBuffer(this.attachmentBuffer,0,this.#n,0,ur),e.copyBufferToBuffer(this.bodyBuffer,0,this.#n,ur,dr))}finishRead(){if(this.#l||!this.#d)return;this.#l=!0;let e=this.#u;this.#n.mapAsync(GPUMapMode.READ).then(()=>{let t=new Float32Array(this.#n.getMappedRange().slice(0));this.#n.unmap(),this.#l=!1,this.#g(t),e===this.#u&&this.#_(t)},()=>void 0)}destroy(){this.attachmentBuffer.destroy(),this.bodyBuffer.destroy(),this.#n.destroy()}#f(e,t){let n=this.indexOf(e);if(n===-1){if((n=this.#i.indexOf(null))===-1)throw new i(`invalid-option`,`At most 8 bodies can be used`);let{position:t,rotation:r=G}=e,a={body:e,position:t,rotation:r,startPosition:t,startRotation:r};this.#i[n]=a,this.#p(a)}let r=this.#i[n],{position:c,rotation:l=G,force:u=lr,torque:d=lr}=e;(c!==r.position||l!==r.rotation)&&(r.position=c,r.rotation=l,this.#p(r));let{cellSize:f,timeStep:p}=this.#t,{mass:m,centerOfMass:h,inverseInertia:g}=function(e){let t=e.flatMap(e=>{let t=ce(e);return t?[{...t,part:e}]:[]}),n=t.reduce((e,t)=>e+t.mass,0);if(!(n>0))throw new i(`invalid-option`,`A body needs a collider with a density`);let r=[0,0,0];for(let{part:e,mass:i}of t)r=a(r,s(e.position,i/n));let c=[0,0,0,0,0,0];for(let{part:e,mass:n,inertia:i}of t){let t=e.rotation??G,a=[K(t,[1,0,0]),K(t,[0,1,0]),K(t,[0,0,1])],[s,l,u]=o(e.position,r),d=[l*l+u*u,s*s+u*u,s*s+l*l,-s*l,-s*u,-l*u],f=(e,t)=>i[0]*a[0][e]*a[0][t]+i[1]*a[1][e]*a[1][t]+i[2]*a[2][e]*a[2][t];c[0]+=f(0,0)+n*d[0],c[1]+=f(1,1)+n*d[1],c[2]+=f(2,2)+n*d[2],c[3]+=f(0,1)+n*d[3],c[4]+=f(0,2)+n*d[4],c[5]+=f(1,2)+n*d[5]}let[l,u,d,f,p,m]=c,h=u*d-m*m,g=p*m-f*d,_=f*m-p*u,v=l*h+f*g+p*_,y=(l*d-p*p)/v,b=(f*p-l*m)/v,x=(l*u-f*f)/v;return{mass:n,centerOfMass:r,inverseInertia:[[h/v,g/v,_/v],[g/v,y,b],[_/v,b,x]]}}(t),_=this.#y(),v=p**2/(_*f),y=new P(R);y.set(0,{centerOfMass:s(h,1/f),inverseMass:_/m,inverseInertia:g.flatMap(e=>[...s(e,_*f**2),0]),push:s(u,v),twist:s(d,v/f)});let{offsets:b,size:x}=R,S=b.centerOfMass;this.#v(this.bodyBuffer,n*x+S,y.data,S,x-S)}#p(e){this.#u++,this.#m(this.#i.indexOf(e),e.position,e.rotation)}#m(e,t,n=G){let{cellSize:r,tankOrigin:i}=this.#t,a=new P(R);a.set(0,{position:s(o(t,i),1/r),rotation:n});let{offsets:c,size:l}=R;this.#v(this.bodyBuffer,e*l,a.data,0,c.centerOfMass)}#h(e,t,n){let{size:r,offsets:i}=L,a=e&&!F(e)&&ni(e)?e:null,c=this.#r[t]??null;if(!a){c&&this.#v(this.attachmentBuffer,t*r,new ArrayBuffer(r)),this.#r[t]=null;return}let{position:u,rotation:d=G,body:f,belt:p=0,friction:m,measureLoad:h,digs:g=0}=a,_=c?.collider!==a||this.#c;(_||!c)&&(c={collider:a,position:u,rotation:d},this.#r[t]=c);let{cellSize:v,timeStep:y}=this.#t,b=n>0?y/n:0,x=cr(c.rotation,d,1),S=new P(L),C=s(u,1/v);S.set(0,{offset:C,body:f?this.indexOf(f)+1:0,rotation:d,friction:m===void 0?0:Math.max(m,ei),belt:p*y/v,measured:f||h?1:0,digs:Math.min(Math.max(g,0),1),moveRate:l(o(u,c.position))/v*b,turnRate:l(x)*b,heldOffset:C,heldRotation:d}),c.position=u,c.rotation=d;let w=_?r:i.heldOffset;this.#v(this.attachmentBuffer,t*r,S.data,0,w)}#g(e){let{cellSize:t,timeStep:n}=this.#t,{offsets:r,size:i}=L,a=this.#y()*t/n**2,o=n=>{let o=(t,r)=>s(ri(e,(n*i+t)/4),r);return{force:o(r.force,a),torque:o(r.torque,a*t)}};this.#r.forEach((e,t)=>{e&&(e.collider.load=o(t))}),this.#a.forEach((e,t)=>{e&&this.#o.set(e,o(32+t))})}#_(e){let{cellSize:t,tankOrigin:n}=this.#t,{offsets:r,size:i}=R;this.#i.forEach((a,o)=>{if(!a||a.body.position!==a.position)return;let c=(ur+o*i)/4,[l,u,d]=s(ri(e,c+r.position/4),t),f=c+r.rotation/4;a.body.position=a.position=[l+n[0],u+n[1],d+n[2]],a.body.rotation=a.rotation=[e[f],e[f+1],e[f+2],e[f+3]]})}#v(e,t,n,r=0,i=n.byteLength){this.#e.queue.writeBuffer(e,t,n,r,i)}#y(){return 1e3*this.#t.cellSize**3/4}},ni=({body:e,belt:t,friction:n,measureLoad:r})=>e!==void 0||t!==void 0||n!==void 0||r===!0,ri=(e,t)=>[e[t],e[t+1],e[t+2]],ii=1e3,ai=[0,0,0],oi=class{capacity;buffer;bodies;#e;#t;#n;#r;#i=!1;#a=new Set;constructor(e,t,n=48){this.capacity=n,this.#e=e,this.#r=Array.from({length:n},()=>null),this.#t=t,this.bodies=new ti(e,t);let r=I.size*48,{STORAGE:i,COPY_DST:a,COPY_SRC:o,MAP_READ:s}=GPUBufferUsage;this.buffer=e.createBuffer({label:`colliders`,size:r,usage:i|a|o}),this.#n=e.createBuffer({label:`collider readback`,size:r,usage:s|a})}get slots(){return this.#r.map(e=>e?.collider??null)}update(e,t){let n=new Set(e);this.#r.forEach((e,t)=>{e&&!n.has(e.collider)&&(this.#r[t]=null,this.#e.queue.writeBuffer(this.buffer,t*I.size,ci))});let r=new Set(this.#r.map(e=>e?.collider));for(let e of n){if(r.has(e))continue;let t=this.#r.indexOf(null);if(t===-1)break;let{position:n,rotation:i=G}=e;this.#r[t]={collider:e,position:n,rotation:i,startPosition:n,startRotation:i,force:e.force??ai,torque:e.torque??ai,moving:!1},this.#u(t,[0,0,0],[0,0,0])}this.#r.forEach((e,n)=>{e&&(this.#o(e,n,t),this.#s(e,n))}),this.bodies.update(this.slots,t)}reset(){this.bodies.reset(),this.#r.forEach((e,t)=>{e&&F(e.collider)&&(e.collider.position=e.position=e.startPosition,e.collider.rotation=e.rotation=e.startRotation,this.#u(t,[0,0,0],[0,0,0]))})}recordRead(e){this.bodies.recordRead(e),this.#i||e.copyBufferToBuffer(this.buffer,0,this.#n,0)}finishRead(){this.bodies.finishRead(),this.#i||!this.#r.some(e=>e&&F(e.collider))||(this.#i=!0,this.#a.clear(),this.#n.mapAsync(GPUMapMode.READ).then(()=>{let e=new Float32Array(this.#n.getMappedRange().slice(0));this.#n.unmap(),this.#i=!1,this.#d(e)},()=>void 0))}destroy(){this.bodies.destroy(),this.buffer.destroy(),this.#n.destroy()}#o(e,t,n){if(e.collider.body)return;let{position:r,rotation:i=G,density:a}=e.collider,c=r!==e.position||i!==e.rotation;if(!c&&!e.moving)return;let l=a===void 0&&c&&n>0,u=l?s(o(r,e.position),1/n):[0,0,0],d=l?cr(e.rotation,i,n):[0,0,0];e.position=r,e.rotation=i,e.moving=l,this.#u(t,u,d)}#s(e,t){let{force:n=ai,torque:r=ai}=e.collider;if(n===e.force&&r===e.torque)return;e.force=n,e.torque=r;let{offsets:i,size:a}=I,o=new P(I);o.set(0,this.#c(e)),this.#e.queue.writeBuffer(this.buffer,t*a+i.push,o.data,i.push,a-i.push)}#c({force:e,torque:t}){let{cellSize:n,timeStep:r}=this.#t,i=r**2/(this.#l()*n);return{push:s(e,i),twist:s(t,i/n)}}#l(){return ii*this.#t.cellSize**3/4}#u(e,t,n){let r=this.#r[e];if(!r)return;this.#a.add(e);let{collider:i}=r,{position:a,rotation:c}=si(r),{cellSize:u,timeStep:d,tankOrigin:f}=this.#t,p=s(function(e){if(e.shape===`sphere`)return[e.radius,e.radius,e.radius];let[t,n,r]=e.size;return[t/2,n/2,r/2]}(i),1/u),m=F(i)?ce(i):null,h=this.#l(),g=e=>h*u**2/e,_=new P(I);_.set(0,{center:s(o(a,f),1/u),shape:function(e){return se[e.shape]}(i),extent:p,radius:function(e,t){return l(t)+(e.shape===`bucket`?1.7:0)}(i,p),velocity:s(t,d/u),inverseMass:m?h/m.mass:0,angularVelocity:s(n,d),rotation:c,inverseInertia:m?m.inertia.map(g):ai,...this.#c(r)}),this.#e.queue.writeBuffer(this.buffer,e*I.size,_.data)}#d(e){let{cellSize:t,tankOrigin:n}=this.#t,{offsets:r,size:i}=I;this.#r.forEach((a,o)=>{if(this.#a.has(o)||!a||!F(a.collider)||a.collider.position!==a.position)return;let s=o*i/4,c=t=>e[s+t/4],{center:l,rotation:u}=r;a.collider.position=a.position=[c(l)*t+n[0],c(l+4)*t+n[1],c(l+8)*t+n[2]],a.collider.rotation=a.rotation=[c(u),c(u+4),c(u+8),c(u+12)]})}};function si({collider:e,position:t,rotation:n}){let{body:r}=e;if(!r)return{position:t,rotation:n};let i=r.rotation??G;return{position:a(r.position,K(i,t)),rotation:sr(i,n)}}var ci=new ArrayBuffer(I.size),li=`// Shapes of the solids. Used by the solver to push grains and by the renderer to draw them.
+// Kept the same as in webgpu-water-physics, boats included, though only that engine draws those. Only
+// this one has tracks, buckets and containers.
+
+const SHAPE_NONE = 0u;
+const SHAPE_SPHERE = 1u;
+const SHAPE_BOX = 2u;
+const SHAPE_WORKBOAT = 3u;
+const SHAPE_DINGHY = 4u;
+const SHAPE_FREIGHTER = 5u;
+const SHAPE_TRACK = 6u;
+const SHAPE_BUCKET = 7u;
+const SHAPE_CONTAINER = 8u;
+
+struct Surface {
+  // Negative inside the solid.
+  distance: f32,
+  normal: vec3f,
+}
+
+fn rotate(rotation: vec4f, v: vec3f) -> vec3f {
+  let t = 2.0 * cross(rotation.xyz, v);
+  return v + rotation.w * t + cross(rotation.xyz, t);
+}
+
+fn unrotate(rotation: vec4f, v: vec3f) -> vec3f {
+  return rotate(vec4f(-rotation.xyz, rotation.w), v);
+}
+
+fn colliderVelocityAt(collider: Collider, point: vec3f) -> vec3f {
+  return collider.velocity + cross(collider.angularVelocity, point - collider.center);
+}
+
+fn isBoat(shape: u32) -> bool {
+  return shape >= SHAPE_WORKBOAT && shape <= SHAPE_FREIGHTER;
+}
+
+fn boxDistance(point: vec3f, extent: vec3f) -> f32 {
+  let q = abs(point) - extent;
+  return length(max(q, vec3f(0.0))) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+
+// Outline of the boat's hull at one point along its length and height.
+struct HullSection {
+  halfWidth: f32,
+  // Height of the deck, which rises towards both ends.
+  deck: f32,
+}
+
+fn hullSection(point: vec3f, extent: vec3f) -> HullSection {
+  let rise = clamp((point.y + extent.y) / (1.2 * extent.y), 0.0, 1.0);
+  // The bow leans forward: the hull is shorter at the keel than at the deck.
+  let along = point.x / (extent.x * mix(0.8, 1.0, rise));
+  let bow = clamp(along, 0.0, 1.0);
+  let stern = clamp(-along, 0.0, 1.0);
+
+  let outline = 1.0 - bow * bow * mix(1.0, bow, 0.4) - 0.18 * stern * stern;
+  // Round bilges in the middle, turning into a sharp V at the bow.
+  let round = 1.0 - (1.0 - rise) * (1.0 - rise);
+  let fullness = mix(mix(0.4, 1.0, round), mix(0.1, 1.0, rise), bow);
+  return HullSection(
+    extent.z * outline * fullness,
+    extent.y * (0.02 + 0.3 * bow * bow + 0.08 * stern * stern),
+  );
+}
+
+// Roughly the distance to the hull below the height \`top\`. Too large where the sides slope.
+fn hullDistance(point: vec3f, extent: vec3f, section: HullSection, top: f32) -> f32 {
+  return max(
+    abs(point.z) - section.halfWidth,
+    max(abs(point.x) - extent.x, max(point.y - top, -extent.y - point.y)),
+  );
+}
+
+// The solid that the water feels: a hull with a flat deck and what stands on it. The renderer draws
+// a more detailed boat with the same outline, see boat.wgsl.
+fn boatDistance(shape: u32, point: vec3f, extent: vec3f) -> f32 {
+  let section = hullSection(point, extent);
+  let hull = hullDistance(point, extent, section, section.deck);
+  if (shape == SHAPE_DINGHY) {
+    return hull;
+  }
+  if (shape == SHAPE_FREIGHTER) {
+    let bridge = boxDistance(
+      point - extent * vec3f(-0.7, 0.45, 0.0),
+      extent * vec3f(0.16, 0.5, 0.6),
+    );
+    let cargo = boxDistance(
+      point - extent * vec3f(0.04, 0.24, 0.0),
+      extent * vec3f(0.48, 0.24, 0.6),
+    );
+    return min(hull, min(bridge, cargo));
+  }
+  let cabin = boxDistance(
+    point - extent * vec3f(-0.3, 0.45, 0.0),
+    extent * vec3f(0.26, 0.5, 0.5),
+  );
+  return min(hull, cabin);
+}
+
+fn boxSurface(point: vec3f, extent: vec3f) -> Surface {
+  let q = abs(point) - extent;
+  let side = select(vec3f(-1.0), vec3f(1.0), point >= vec3f(0.0));
+  let outside = max(q, vec3f(0.0));
+  let outsideLength = length(outside);
+  if (outsideLength > 0.0) {
+    return Surface(outsideLength, side * outside / outsideLength);
+  }
+  // Inside: the nearest face is the one with the smallest penetration.
+  let nearest = max(q.x, max(q.y, q.z));
+  let axis = vec3f(q >= vec3f(nearest));
+  return Surface(nearest, normalize(side * axis));
+}
+
+// A box with a round front and back, like the track of a digger.
+fn trackSurface(point: vec3f, extent: vec3f) -> Surface {
+  let flat = max(extent.x - extent.y, 0.0);
+  let spoke = vec2f(point.x - clamp(point.x, -flat, flat), point.y);
+  let reach = length(spoke);
+  let around = reach - extent.y;
+  let beside = abs(point.z) - extent.z;
+  let outward = vec3f(spoke / max(reach, 1e-6), 0.0);
+  let sideways = vec3f(0.0, 0.0, select(-1.0, 1.0, point.z >= 0.0));
+  if (around > 0.0 && beside > 0.0) {
+    let distance = length(vec2f(around, beside));
+    return Surface(distance, (outward * around + sideways * beside) / distance);
+  }
+  if (around > beside) {
+    return Surface(around, outward);
+  }
+  return Surface(beside, sideways);
+}
+
+// Thickness of the walls of a bucket in cells. Anything thinner than a cell leaks.
+const BUCKET_WALL = 1.5;
+// Share of the wall from which grains are pushed back into the bucket and not out of it.
+// It has to be more than a cell, or some places have no grid node that holds the grains.
+const BUCKET_HOLD = 0.7;
+
+// An open shell between two side plates. The outline, seen from the side, is in BUCKET_PROFILE.
+fn bucketSurface(point: vec3f, extent: vec3f) -> Surface {
+  let scale = 2.0 * extent.xy;
+  let place = point.xy + extent.xy;
+  var nearest = vec2f(0.0);
+  var gap = 1e9;
+  // Largest distance beyond any piece of the shell. Negative on the inside.
+  var beyond = -1e9;
+  for (var i = 0; i < 4; i++) {
+    let a = BUCKET_PROFILE[i] * scale;
+    let along = BUCKET_PROFILE[i + 1] * scale - a;
+    let share = clamp(dot(place - a, along) / dot(along, along), 0.0, 1.0);
+    let on = a + along * share;
+    let distance = length(place - on);
+    if (distance < gap) {
+      gap = distance;
+      nearest = on;
+    }
+    let outward = vec2f(along.y, -along.x) / length(along);
+    beyond = max(beyond, dot(place - a, outward));
+  }
+  let tip = BUCKET_PROFILE[0] * scale;
+  let mouth = BUCKET_PROFILE[4] * scale - tip;
+  // Positive in front of the opening.
+  let ahead = dot(place - tip, vec2f(-mouth.y, mouth.x) / length(mouth));
+  let away = vec3f((place - nearest) / max(gap, 1e-6), 0.0);
+  let side = vec3f(0.0, 0.0, select(-1.0, 1.0, point.z >= 0.0));
+  let beside = abs(point.z) - extent.z;
+
+  if (beside < 0.0) {
+    if (beyond < 0.0) {
+      // In the bucket or in front of it.
+      if (ahead < 0.0 && -beside < gap) {
+        return Surface(-beside, -side);
+      }
+      return Surface(gap, away);
+    }
+    if (gap < BUCKET_HOLD * BUCKET_WALL) {
+      return Surface(-gap, -away);
+    }
+    return Surface(gap - BUCKET_WALL, away);
+  }
+  // Level with a side plate, or past it.
+  let around = max(select(-1e9, gap - BUCKET_WALL, beyond > 0.0), ahead);
+  if (around >= 0.0) {
+    return Surface(
+      max(around, beside - BUCKET_WALL),
+      select(away, vec3f(normalize(vec2f(-mouth.y, mouth.x)), 0.0), ahead >= around),
+    );
+  }
+  if (beside < BUCKET_HOLD * BUCKET_WALL) {
+    return Surface(-beside, -side);
+  }
+  return Surface(beside - BUCKET_WALL, side);
+}
+
+// Thickness of the walls and the floor of a container in cells.
+const CONTAINER_WALL = 2.0;
+// Share of a wall from which grains are pushed back into the container.
+const CONTAINER_HOLD = 0.6;
+
+// A box that is open at the top. \`extent\` is that of its outside.
+fn containerSurface(point: vec3f, extent: vec3f) -> Surface {
+  let side = select(vec3f(-1.0), vec3f(1.0), point >= vec3f(0.0));
+  // How far beyond each wall and the floor, seen from the room inside.
+  let past = vec3f(abs(point.xz) - (extent.xz - CONTAINER_WALL), CONTAINER_WALL - extent.y - point.y);
+  let deepest = max(past.x, max(past.y, past.z));
+  var inwards = vec3f(0.0, 1.0, 0.0);
+  if (deepest == past.x) {
+    inwards = vec3f(-side.x, 0.0, 0.0);
+  } else if (deepest == past.y) {
+    inwards = vec3f(0.0, 0.0, -side.z);
+  }
+  let isBelowRim = point.y < extent.y;
+  if (deepest < 0.0) {
+    // Above the rim, the walls are no longer beside it but below.
+    let rise = max(point.y - extent.y, 0.0);
+    return Surface(length(vec2f(deepest, rise)), inwards);
+  }
+  let isOutside = any(abs(point.xz) > extent.xz) || point.y < -extent.y;
+  if (isBelowRim && !isOutside && deepest < CONTAINER_HOLD * CONTAINER_WALL) {
+    return Surface(-deepest, inwards);
+  }
+  return boxSurface(point, extent);
+}
+
+fn boatSurface(shape: u32, point: vec3f, extent: vec3f) -> Surface {
+  let step = vec2f(1.0, -1.0) * 0.01 * extent.y;
+  let gradient = step.xyy * boatDistance(shape, point + step.xyy, extent) +
+    step.yyx * boatDistance(shape, point + step.yyx, extent) +
+    step.yxy * boatDistance(shape, point + step.yxy, extent) +
+    step.xxx * boatDistance(shape, point + step.xxx, extent);
+  // Dividing by the slope turns the rough distance into a good one near the surface.
+  let slope = max(length(gradient) / (4.0 * step.x), 1e-3);
+  return Surface(
+    boatDistance(shape, point, extent) / max(slope, 1.0),
+    normalize(gradient + vec3f(0.0, 1e-9, 0.0)),
+  );
+}
+
+fn colliderSurface(collider: Collider, point: vec3f) -> Surface {
+  let offset = point - collider.center;
+  let fromCenter = length(offset);
+  if (collider.shape == SHAPE_SPHERE) {
+    return Surface(fromCenter - collider.extent.x, offset / max(fromCenter, 1e-6));
+  }
+  // Skip the exact shape when the point is outside the bounding sphere.
+  if (fromCenter > collider.radius + 1.0) {
+    return Surface(fromCenter - collider.radius, offset / fromCenter);
+  }
+  let local = unrotate(collider.rotation, offset);
+  // The same for the box around long hulls, whose exact shape takes many steps.
+  if (isBoat(collider.shape)) {
+    let beyond = boxDistance(local, collider.extent);
+    if (beyond > 1.0) {
+      return Surface(beyond, offset / fromCenter);
+    }
+  }
+  var surface: Surface;
+  if (collider.shape == SHAPE_BOX) {
+    surface = boxSurface(local, collider.extent);
+  } else if (collider.shape == SHAPE_TRACK) {
+    surface = trackSurface(local, collider.extent);
+  } else if (collider.shape == SHAPE_BUCKET) {
+    surface = bucketSurface(local, collider.extent);
+  } else if (collider.shape == SHAPE_CONTAINER) {
+    surface = containerSurface(local, collider.extent);
+  } else {
+    surface = boatSurface(collider.shape, local, collider.extent);
+  }
+  return Surface(surface.distance, rotate(collider.rotation, surface.normal));
+}
+`,ui=`// Tells the water where there is land now. Hollows that the sea does not get to count as land.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<uniform> area: Land;
+@group(0) @binding(2) var<storage, read> land: array<LandColumn>;
+@group(0) @binding(3) var seabed: texture_storage_2d<rg32float, write>;
+
+// Metres that a dry hollow is above the sea in this picture.
+const DRY = 0.7;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (any(id.xy >= area.seabedSize)) {
+    return;
+  }
+  let pixel = area.seabedFirst + id.xy;
+  let place = area.seabedCorner + (vec2f(pixel) + 0.5) * area.seabedPixel;
+  let column = vec2u(clamp(place, vec2f(0.0), vec2f(params.worldSize.xz) - 1.0));
+  let index = landIndex(column);
+  let state = land[index].state;
+  var height = land[index].height * params.cellSize;
+  if ((state & WET) == 0u && land[index].height < area.seaLevel) {
+    height = area.seaLevel * params.cellSize + DRY;
+  }
+  textureStore(seabed, vec2i(pixel), vec4f(height, f32(state & 0xffu) / 255.0, 0.0, 0.0));
+}
+`,di=`// Boxes that travel with a machine: a bucket, a bed or the hold of a ship. What is in them belongs to the
+// machine and never becomes part of the ground.
+
+fn isHeld(position: vec3f) -> bool {
+  for (var i = 0u; i < area.holdCount; i++) {
+    let index = holds[i].collider;
+    let place = unrotate(colliders[index].rotation, position - colliders[index].center);
+    if (all(place > holds[i].low) && all(place < holds[i].high)) {
+      return true;
+    }
+  }
+  return false;
+}
+`,ea=`// The ground of a whole world: one column for every column of cells. Near the machine at work, its loose
+// part is made of grains. Everywhere else it is firm, and this is all there is of it.
+
+struct LandColumn {
+  // Of the surface, in cells above the floor.
+  height: f32,
+  // Bits 0-15: height of the bedrock, in steps of BED_STEP. Then 4 bits each for the soil, for what lies
+  // on top of it, and for what covers it until somebody disturbs it.
+  layers: u32,
+  // Bits 0-7: share of the swell that gets here. 8-15: how much lies on top, in eighths of a cell. Then
+  // the flags below. 24-31: how far away the pavement is.
+  state: u32,
+}
+
+const BED_STEP = 1.0 / 512.0;
+// Made of grains right now.
+const LOOSE = 0x10000u;
+// Belongs to the sea, and is not just a hollow that is deeper than its surface.
+const WET = 0x20000u;
+// The cover is gone.
+const BARE = 0x40000u;
+// The surface is no longer the one that the grains started with.
+const CHANGED = 0x80000u;
+// Grains moved here since the last survey.
+const STIRRED = 0x100000u;
+// Waits for its grains.
+const SEED = 0x200000u;
+// A wheel or a belt went over it.
+const PRESSED = 0x400000u;
+
+// Metres to the pavement, negative on it.
+const PAVEMENT_RANGE = vec2f(-5.0, 2.5);
+
+fn pavementGap(state: u32) -> f32 {
+  return mix(PAVEMENT_RANGE.x, PAVEMENT_RANGE.y, f32(state >> 24u) / 255.0);
+}
+
+// Numbers per column that the survey adds up: grains of loose ground, those that ended up on firm
+// ground, and how much there is of each material. In \`SUM_SCALE\` per cell of height.
+const SUM_WORDS = 10u;
+const SUM_SCALE = 65536.0;
+
+// Free places in the list of particles have all zeros for a position.
+fn isFree(position: vec3f) -> bool {
+  return position.x <= 0.0;
+}
+
+fn bedOf(layers: u32) -> f32 {
+  return f32(layers & 0xffffu) * BED_STEP;
+}
+
+fn soilOf(layers: u32) -> u32 {
+  return (layers >> 16u) & 15u;
+}
+
+fn topOf(layers: u32) -> u32 {
+  return (layers >> 20u) & 15u;
+}
+
+fn coverOf(layers: u32) -> u32 {
+  return (layers >> 24u) & 15u;
+}
+
+// Cells of \`topOf\` above the soil.
+fn crustOf(state: u32) -> f32 {
+  return f32((state >> 8u) & 0xffu) / 8.0;
+}
+`,ta=`fn landIndex(column: vec2u) -> u32 {
+  return column.x + params.worldSize.x * column.y;
+}
+`,na=`// Survey, part 2: how high the grains reach in every column. Firm ground next to them counts as if it was
+// made of grains as well, so nothing bulges or sinks along its edge.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read> land: array<LandColumn>;
+@group(0) @binding(2) var<storage, read> sums: array<u32>;
+// The new height, and how much it differs from the old one.
+@group(0) @binding(3) var<storage, read_write> measured: array<vec2f>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= arrayLength(&measured)) {
+    return;
+  }
+  let size = params.gridSize;
+  let column = vec2i(cellStoredAt(vec3u(id.x % size.x, 0u, id.x / size.x)).xz);
+  let last = vec2i(params.worldSize.xz) - 1;
+  var height = f32(sums[id.x * SUM_WORDS]) / SUM_SCALE;
+  var before = 0.0;
+  for (var i = 0; i < 9; i++) {
+    let offset = vec2i(i % 3, i / 3) - 1;
+    let weight = select(1.0 / 6.0, 2.0 / 3.0, offset.x == 0) * select(1.0 / 6.0, 2.0 / 3.0, offset.y == 0);
+    let other = landIndex(vec2u(clamp(column + offset, vec2i(0), last)));
+    let isLoose = (land[other].state & LOOSE) != 0u;
+    height += weight * select(land[other].height, bedOf(land[other].layers), isLoose);
+    before += weight * land[other].height;
+  }
+  measured[id.x] = vec2f(height, height - before);
+}
+`,ra=`// Survey, part 4: grains of firm ground are not needed any more. Sorting moves them to the end of the
+// list, where new ones take their place.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<uniform> area: Land;
+@group(0) @binding(2) var<uniform> holds: array<Hold, MAX_HOLDS>;
+@group(0) @binding(3) var<storage, read_write> particles: array<StoredParticle>;
+@group(0) @binding(4) var<storage, read> land: array<LandColumn>;
+@group(0) @binding(5) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+// How many are left.
+@group(0) @binding(6) var<storage, read_write> count: atomic<u32>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= params.particleCount) {
+    return;
+  }
+  let position = particlePosition(id.x);
+  if (isFree(position)) {
+    return;
+  }
+  let cell = cellAt(position);
+  let isLoose = isCovered(cell) && (land[landIndex(cell.xz)].state & LOOSE) != 0u;
+  if (isLoose || isHeld(position)) {
+    atomicAdd(&count, 1u);
+    return;
+  }
+  var gone: Particle;
+  storeParticle(id.x, gone);
+}
+`,ia=`// Survey, part 5: fills ground that has just become loose with grains, already under the strain that
+// carries what is above them.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<uniform> area: Land;
+@group(0) @binding(2) var<uniform> materials: array<Material, MAX_MATERIALS>;
+@group(0) @binding(3) var<storage, read_write> particles: array<StoredParticle>;
+@group(0) @binding(4) var<storage, read_write> land: array<LandColumn>;
+@group(0) @binding(5) var<storage, read_write> count: atomic<u32>;
+
+// Share of their weight that the solids of a bed have under water.
+const UNDER_WATER = 0.62;
+
+fn randomFrom(seed: u32) -> f32 {
+  var hash = seed * 747796405u + 2891336453u;
+  hash = ((hash >> ((hash >> 28u) + 4u)) ^ hash) * 277803737u;
+  return f32(((hash >> 22u) ^ hash) >> 8u) / 16777216.0;
+}
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let size = params.gridSize;
+  if (id.x >= size.x * size.z) {
+    return;
+  }
+  let column = cellStoredAt(vec3u(id.x % size.x, 0u, id.x / size.x)).xz;
+  let index = landIndex(column);
+  let state = land[index].state;
+  if ((state & SEED) == 0u) {
+    return;
+  }
+  land[index].state = state & ~SEED;
+  let layers = land[index].layers;
+  let height = land[index].height;
+  let bed = bedOf(layers);
+  let seed = column.x * 7919u + column.y * 104729u;
+  let amount = u32(max((height - bed) * PARTICLES_PER_CELL + randomFrom(seed), 0.0));
+  if (amount == 0u) {
+    return;
+  }
+  let first = atomicAdd(&count, amount);
+  let start = vec2f(randomFrom(seed + 1u), randomFrom(seed + 2u));
+  let shear = params.stiffness * SHEAR_SHARE;
+  let crust = crustOf(state);
+  for (var i = 0u; i < amount; i++) {
+    if (first + i >= area.capacity) {
+      return;
+    }
+    let chance = randomFrom(seed + 3u + i);
+    let depth = (f32(i) + 0.5 + 0.3 * (chance - 0.5)) * (height - bed) / f32(amount);
+    let y = height - depth;
+    let kind = select(soilOf(layers), topOf(layers), depth < crust);
+    // Spread evenly over the column, whatever the number (Roberts, 2018).
+    let across = fract(start + f32(i) * vec2f(0.7548777, 0.5698403));
+
+    let sine = materials[kind].frictionSlope * 0.848528;
+    let wet = select(0.0, clamp(area.seaLevel - y, 0.0, depth), (state & WET) != 0u);
+    let pressure = (depth - wet * (1.0 - UNDER_WATER)) * -params.gravity.y;
+    let sideways = pressure * (1.0 - sine);
+    let trace = -(pressure + 2.0 * sideways) / (5.0 * shear);
+
+    var grain: Particle;
+    grain.position = vec3f(f32(column.x) + across.x, y, f32(column.y) + across.y);
+    grain.density = 1.0;
+    grain.bond = 1.0;
+    grain.strain = vec3f(-sideways - shear * trace, -pressure - shear * trace, -sideways - shear * trace) /
+      (2.0 * shear);
+    grain.wetness = select(select(area.wetnessLow[kind % 4u], area.wetnessHigh[kind % 4u], kind >= 4u), 1.0, wet > 0.0);
+    grain.kind = kind | (u32(randomFrom(seed + 77u + i) * 4095.0) << 4u);
+    storeParticle(first + i, grain);
+  }
+}
+`,aa=`// Survey, part 3: writes down what changed, and decides which ground is loose from now on.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<uniform> area: Land;
+@group(0) @binding(2) var<storage, read> sums: array<u32>;
+@group(0) @binding(3) var<storage, read> measured: array<vec2f>;
+@group(0) @binding(4) var<storage, read_write> land: array<LandColumn>;
+@group(0) @binding(5) var<storage, read_write> ground: array<vec2f>;
+// Height of the surface, or -1 where the grains themselves are drawn, and of what machines stand on.
+@group(0) @binding(6) var<storage, read_write> cover: array<vec2f>;
+@group(0) @binding(7) var<storage, read_write> grid: array<vec4f>;
+@group(0) @binding(8) var<storage, read> waterGrid: array<vec4f>;
+@group(0) @binding(9) var<storage, read_write> restlessness: array<u32>;
+
+// Cells by which the surface has to differ, on average around a column or in it alone. Less is just the
+// unevenness of the grains.
+const NOTICEABLE = 0.3;
+const NOTICEABLE_ALONE = 0.9;
+// Blocks that stay firm along the sides of the window, where nothing moves.
+const FIRM_BLOCKS = 3.0;
+
+fn isDisturbed(stored: vec2u) -> bool {
+  let size = params.gridSize.xz;
+  var total = 0.0;
+  for (var i = 0u; i < 25u; i++) {
+    let other = (stored + size + vec2u(i % 5u, i / 5u) - 2u) % size;
+    total += measured[other.x + size.x * other.y].y;
+  }
+  return abs(total) > 25.0 * NOTICEABLE || abs(measured[stored.x + size.x * stored.y].y) > NOTICEABLE_ALONE;
+}
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= arrayLength(&measured)) {
+    return;
+  }
+  let size = params.gridSize;
+  let stored = vec3u(id.x % size.x, 0u, id.x / size.x);
+  let column = cellStoredAt(stored).xz;
+  let index = landIndex(column);
+  var height = land[index].height;
+  var layers = land[index].layers;
+  var state = land[index].state;
+  let bed = bedOf(layers);
+  let wasLoose = (state & LOOSE) != 0u;
+
+  // The most common of what is not the soil that was always here.
+  let soil = soilOf(layers);
+  var other = 0.0;
+  var most = 0u;
+  var top = topOf(layers);
+  for (var kind = 0u; kind < 8u; kind++) {
+    let amount = sums[id.x * SUM_WORDS + 2u + kind];
+    if (kind == soil) {
+      continue;
+    }
+    other += f32(amount) / SUM_SCALE;
+    if (amount > most) {
+      most = amount;
+      top = kind;
+    }
+  }
+  var crust = crustOf(state);
+  if (wasLoose) {
+    if ((state & STIRRED) != 0u && ((state & CHANGED) != 0u || isDisturbed(stored.xz))) {
+      state |= CHANGED | BARE;
+      height = max(measured[id.x].x, bed);
+    }
+    if ((state & CHANGED) != 0u) {
+      crust = min(other, height - bed);
+    }
+  } else {
+    let strays = f32(sums[id.x * SUM_WORDS + 1u]) / SUM_SCALE;
+    if (strays > 0.0) {
+      height += strays;
+      crust += other;
+      state = select(state, state | BARE, strays > 0.1);
+    }
+  }
+  layers = (layers & ~(15u << 20u)) | (top << 20u);
+  state = (state & ~(0xff00u | STIRRED)) | (min(u32(round(crust * 8.0)), 255u) << 8u);
+
+  if (height >= area.seaLevel - 1.0) {
+    state &= ~WET;
+  } else {
+    // Hollows stay dry until water gets in.
+    let middle = u32(max(mix(height, area.seaLevel, 0.3), height + 0.7));
+    let water = waterGrid[stored.x + size.x * (middle + size.y * stored.z)].w;
+    state = select(state, state | WET, water > 0.5 * PARTICLES_PER_CELL);
+  }
+
+  // Whole blocks, since those fall asleep together.
+  let middle = (vec2f(column / BLOCK_SIZE) + 0.5) * f32(BLOCK_SIZE);
+  let away = abs(middle - area.focus);
+  let fromSide = min(
+    middle - vec2f(max(params.windowOrigin.xz, area.nextOrigin.xz)),
+    vec2f(min(params.windowOrigin.xz, area.nextOrigin.xz) + size.xz) - middle,
+  );
+  // Just before the window moves, no more of it comes loose, and what is about to leave settles.
+  let isLeaving = any(params.windowOrigin != area.nextOrigin);
+  let isLoose = max(away.x, away.y) < select(area.reach, area.release, wasLoose) &&
+    min(fromSide.x, fromSide.y) > FIRM_BLOCKS * f32(BLOCK_SIZE) && (wasLoose || !isLeaving);
+  if (isLoose != wasLoose) {
+    state = select(state & ~(LOOSE | SEED | CHANGED), (state | LOOSE | SEED) & ~CHANGED, isLoose);
+    for (var y = 0u; y < size.y; y++) {
+      grid[stored.x + size.x * (y + size.y * stored.z)] = vec4f(0.0);
+    }
+    if (all(column % BLOCK_SIZE == vec2u(0u))) {
+      for (var y = 0u; y < params.blockCount.y; y++) {
+        restlessness[blockIndex(vec3u(stored.x / BLOCK_SIZE, y, stored.z / BLOCK_SIZE))] = ENTERING * 2u;
+      }
+    }
+  }
+  land[index].height = height;
+  land[index].layers = layers;
+  land[index].state = state;
+  ground[id.x] = vec2f(select(height, bed, isLoose), f32(soil));
+  cover[id.x] = vec2f(
+    select(height, -1.0, (state & CHANGED) != 0u),
+    select(height, max(height - area.give, bed), isLoose),
+  );
+}
+`,oa=`// Fills in the whole world from a coarse survey, at the start and after a restart.
+
+struct SurveyPoint {
+  // Cells.
+  height: f32,
+  bed: f32,
+  // Metres from the edge of the pavement, negative on it.
+  pavement: f32,
+  // Soil in bits 0-3, cover in 4-7, share of the swell in 8-15.
+  look: u32,
+}
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<uniform> area: Land;
+@group(0) @binding(2) var<storage, read> survey: array<SurveyPoint>;
+@group(0) @binding(3) var<storage, read_write> land: array<LandColumn>;
+
+// Cells. Less loose ground than this would be a few single grains.
+const THINNEST = 1.5;
+
+fn surveyIndex(point: vec2i) -> u32 {
+  let inside = vec2u(clamp(point, vec2i(0), vec2i(area.surveySize) - 1));
+  return inside.x + area.surveySize.x * inside.y;
+}
+
+fn chanceAt(column: vec2u) -> vec2f {
+  var hash = (column.x * 1664525u + 1013904223u) ^ (column.y * 22695477u + 1u);
+  hash = (hash ^ (hash >> 15u)) * 747796405u;
+  hash = (hash ^ (hash >> 13u)) * 2891336453u;
+  return vec2f(f32(hash >> 16u), f32(hash & 0xffffu)) / 65535.0;
+}
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let column = id.xy;
+  if (any(column >= params.worldSize.xz)) {
+    return;
+  }
+  let place = (vec2f(column) + 0.5 - area.surveyCorner) / area.surveyPixel;
+  let low = floor(place);
+  let f = place - low;
+  let corner = vec2i(low);
+  let points = array(
+    surveyIndex(corner),
+    surveyIndex(corner + vec2i(1, 0)),
+    surveyIndex(corner + vec2i(0, 1)),
+    surveyIndex(corner + vec2i(1, 1)),
+  );
+  let shares = vec4f((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+  var height = 0.0;
+  var bed = 0.0;
+  var pavement = 0.0;
+  var isDry = false;
+  for (var i = 0u; i < 4u; i++) {
+    height += shares[i] * survey[points[i]].height;
+    bed += shares[i] * survey[points[i]].bed;
+    pavement += shares[i] * survey[points[i]].pavement;
+    isDry = isDry || ((survey[points[i]].look >> 16u) & 1u) == 1u;
+  }
+  // Soils mix a little where they meet.
+  let nearby = vec2i(round(place + 1.6 * (chanceAt(column) - 0.5)));
+  let look = survey[surveyIndex(nearby)].look;
+  var cover = (look >> 4u) & 15u;
+  if (pavement < 0.0) {
+    cover = area.pavement;
+    bed = height;
+  } else {
+    // Its foundation gets out of the way over a metre.
+    bed = min(mix(height, bed, min(pavement, 1.0)), height);
+  }
+  if (height - bed < THINNEST) {
+    bed = height;
+  }
+  let soil = look & 15u;
+  let layers = min(u32(max(bed, 0.0) / BED_STEP), 0xffffu);
+  let isSea = height < area.seaLevel - 1.0 && !isDry;
+  let index = landIndex(column);
+  // Never below its bed, however that was rounded.
+  land[index].height = max(height, f32(layers) * BED_STEP);
+  land[index].layers = layers | (soil << 16u) | (soil << 20u) | (cover << 24u);
+  let gap = (pavement - PAVEMENT_RANGE.x) / (PAVEMENT_RANGE.y - PAVEMENT_RANGE.x);
+  land[index].state = ((look >> 8u) & 0xffu) | select(0u, WET, isSea) |
+    (u32(round(clamp(gap, 0.0, 1.0) * 255.0)) << 24u);
+}
+`,sa=`// Notes in which columns grains are moving, and where wheels and belts press on the ground. One invocation for each column of blocks.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read> restlessness: array<u32>;
+@group(0) @binding(2) var<storage, read_write> land: array<LandColumn>;
+@group(0) @binding(3) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+
+// Cells between a belt and the ground that it still presses on.
+const CLOSE = 0.6;
+
+fn isUnderBelt(position: vec3f) -> bool {
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    if (colliders[i].shape != SHAPE_TRACK) {
+      continue;
+    }
+    let collider = loadCollider(i);
+    let place = unrotate(collider.rotation, position - collider.center);
+    if (all(abs(place) < collider.extent + vec3f(0.0, CLOSE, 0.0)) && place.y < 0.0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let blocks = params.blockCount;
+  if (id.x >= blocks.x * blocks.z) {
+    return;
+  }
+  let stored = vec3u(id.x % blocks.x, 0u, id.x / blocks.x);
+  var isMoving = false;
+  for (var y = 0u; y < blocks.y; y++) {
+    isMoving = isMoving || (restlessness[blockIndex(vec3u(stored.x, y, stored.z))] & RESTLESS) != 0u;
+  }
+  let corner = cellStoredAt(stored * BLOCK_SIZE).xz;
+  for (var i = 0u; i < BLOCK_SIZE * BLOCK_SIZE; i++) {
+    let column = corner + vec2u(i % BLOCK_SIZE, i / BLOCK_SIZE);
+    if (all(column < params.worldSize.xz)) {
+      let index = landIndex(column);
+      let isPressed = isUnderBelt(vec3f(f32(column.x) + 0.5, land[index].height, f32(column.y) + 0.5));
+      land[index].state |= select(0u, STIRRED, isMoving) | select(0u, BARE | PRESSED, isPressed);
+    }
+  }
+}
+`,ca=`// Survey, part 1: adds up the grains of every column of the grid.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<uniform> area: Land;
+@group(0) @binding(2) var<uniform> holds: array<Hold, MAX_HOLDS>;
+@group(0) @binding(3) var<storage, read> particles: array<StoredParticle>;
+@group(0) @binding(4) var<storage, read> land: array<LandColumn>;
+@group(0) @binding(5) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+@group(0) @binding(6) var<storage, read_write> sums: array<atomic<u32>>;
+
+// Grains in the air this thin and this many cells up are not part of the ground.
+const FLYING_DENSITY = 0.35;
+const FLYING_HEIGHT = 1.0;
+
+fn share(offset: f32) -> vec3f {
+  let near = 0.5 - offset;
+  let far = 0.5 + offset;
+  return vec3f(0.5 * near * near, 0.75 - offset * offset, 0.5 * far * far);
+}
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= params.particleCount) {
+    return;
+  }
+  let position = particlePosition(id.x);
+  let cell = cellAt(position);
+  if (isFree(position) || !isCovered(cell) || isHeld(position)) {
+    return;
+  }
+  let own = land[landIndex(cell.xz)];
+  let sum = columnIndex(cell.xz) * SUM_WORDS;
+  // Height of the column that one grain fills.
+  let volume = SUM_SCALE / PARTICLES_PER_CELL;
+  if ((own.state & LOOSE) == 0u) {
+    atomicAdd(&sums[sum + 1u], u32(volume));
+  } else {
+    if (particleDensity(id.x) < FLYING_DENSITY && position.y > own.height + FLYING_HEIGHT) {
+      return;
+    }
+    let offset = fract(position.xz) - 0.5;
+    let sharesX = share(offset.x);
+    let sharesZ = share(offset.y);
+    for (var i = 0u; i < 9u; i++) {
+      let column = cell.xz + vec2u(i % 3u, i / 3u) - 1u;
+      let weight = sharesX[i % 3u] * sharesZ[i / 3u];
+      atomicAdd(&sums[columnIndex(column) * SUM_WORDS], u32(round(volume * weight)));
+    }
+  }
+  atomicAdd(&sums[sum + 2u + (particleKind(id.x) & 7u)], u32(volume));
+}
+`,la=12,ua=4,da=40,eo=3;function to(e,t){let n=2*e.reach/t+32;return Math.ceil(n**2*(e.depth/t+1)*4*1.1)}var no=class{device;config;options;sources;columns;cover;settings;#e=new P(lt);#t=new P(ut,8);#n;#r;#i;#a;#o;#s;#c;#l=[0,0];#u=!0;#d;#f=`free`;#p=0;constructor(e,t,n,r){this.device=e,this.config=t,this.options=n,this.sources=r;let{worldSize:i,gridSize:a,cellSize:o}=t,{params:s,particles:c,colliders:l,seabed:u,constants:d,packed:f}=r,{STORAGE:p,UNIFORM:m,COPY_DST:h,COPY_SRC:g}=GPUBufferUsage,_=(t,n,r)=>e.createBuffer({label:t,size:n,usage:r}),v=a[0]*a[2];this.columns=_(`land`,i[0]*i[2]*la,p|g),this.cover=_(`cover`,v*8,p|g),this.settings=_(`land settings`,lt.size,m|h),this.#n=_(`holds`,this.#t.data.byteLength,m|h),this.#i=_(`land sums`,v*da,p|h),this.#a=_(`grain count`,4,p|h|g),this.#d=_(`grain tally`,4,GPUBufferUsage.MAP_READ|h),this.#o=_(`measured land`,v*8,p),this.#r=this.#h();let y=[...n.wetness,...Array(8).fill(0)];this.#e.set(0,{reach:n.reach/o,release:n.reach/o+eo*4,blend:n.blend/o,seaLevel:n.seaLevel/o,give:n.give/o,capacity:r.capacity,pavement:n.pavement,edgeLine:n.edgeLine,wetnessLow:y.slice(0,4),wetnessHigh:y.slice(4,8)});let{settings:b,columns:x,cover:S}=this,[C,w,T,ee]=[this.#i,this.#a,this.#o,this.#n],E=[d,V,lt.wgsl,ea,ta],D=[it,li,dt,di],O=(t,n,r)=>H(e,t,[...E,...n],r);this.#s={start:O(`survey land`,[oa],[s,b,this.#r,x]),touch:O(`touch land`,[it,li,sa],[s,r.restlessness,x,l]),weigh:O(`weigh land`,[B(f),...D,ca],[s,b,ee,c,x,l,C]),measure:O(`measure land`,[na],[s,x,C,T]),settle:O(`settle land`,[aa],[s,b,C,T,x,r.ground,S,r.grid,r.waterGrid,r.restlessness]),remove:O(`remove grains`,[B(f,!0),...D,ra],[s,b,ee,c,x,l,w]),seed:O(`seed grains`,[B(f,!0),z,ia],[s,b,r.materials,c,x,w])},this.#c=u?O(`draw seabed`,[ui],[s,b,x,u.texture.createView()]):null}get isNew(){return this.#u}get grainCount(){return this.#p}get countBuffer(){return this.#a}update(e,t){this.#f===`copied`&&this.#m();let{cellSize:n,tankOrigin:r}=this.config;t.slice(0,8).forEach(({collider:e,min:t,max:r},i)=>{let a=e=>e.map(e=>e/n);this.#t.set(i,{collider:e,low:a(t),high:a(r)})}),this.device.queue.writeBuffer(this.#n,0,this.#t.data),this.#e.set(0,{focus:[(e[0]-r[0])/n,(e[1]-r[2])/n],holdCount:Math.min(t.length,8)}),this.device.queue.writeBuffer(this.settings,0,this.#e.data)}prepare(e){let{cellSize:t,tankOrigin:n,gridSize:r}=this.config,{seabed:i}=this.sources;if(this.#e.set(0,{nextOrigin:e}),i){let{corner:a,pixel:o,texture:s}=i,c=[a[0]-n[0],a[1]-n[2]],l=(n,i)=>{let a=[e[n*2],e[n*2]+r[n*2]],s=e=>(e*t-c[n])/o,l=Math.min(Math.max(Math.floor(s(a[0])),0),i);return[l,Math.min(Math.max(Math.ceil(s(a[1])),l),i)-l]},[u,d]=[l(0,s.width),l(1,s.height)];this.#l=[u[1],d[1]],this.#e.set(0,{seabedCorner:[c[0]/t,c[1]/t],seabedPixel:o/t,seabedFirst:[u[0],d[0]],seabedSize:this.#l})}this.device.queue.writeBuffer(this.settings,0,this.#e.data)}survey(e){let{worldSize:t,gridSize:n,isWindowed:r}=this.config;e.clearBuffer(this.#i),e.clearBuffer(this.#a),this.#u&&e.clearBuffer(this.sources.particles);let i=n[0]*n[2],a=e.beginComputePass({label:`survey`});this.#u&&=(a.setPipeline(this.#s.start.pipeline.handle),a.setBindGroup(0,this.#s.start.bindings.handle),a.dispatchWorkgroups(Math.ceil(t[0]/8),Math.ceil(t[2]/8)),!1),U(a,this.#s.touch,i/16),U(a,this.#s.weigh,this.sources.capacity),U(a,this.#s.measure,i),U(a,this.#s.settle,i),U(a,this.#s.remove,this.sources.capacity),this.#c&&r&&this.#l[0]*this.#l[1]>0&&(a.setPipeline(this.#c.pipeline.handle),a.setBindGroup(0,this.#c.bindings.handle),a.dispatchWorkgroups(...this.#l.map(e=>Math.ceil(e/8))),this.sources.seabed.changed()),a.end()}seed(e){let t=e.beginComputePass({label:`seed grains`});U(t,this.#s.seed,this.config.gridSize[0]*this.config.gridSize[2]),t.end(),this.#f===`free`&&(e.copyBufferToBuffer(this.#a,0,this.#d,0,4),this.#f=`copied`)}reset(){this.#u=!0}destroy(){for(let e of[this.columns,this.cover,this.settings,this.#n,this.#r,this.#i,this.#a,this.#o,this.#d])e.destroy()}async#m(){this.#f=`reading`;try{await this.#d.mapAsync(GPUMapMode.READ)}catch{return}let[e=0]=new Uint32Array(this.#d.getMappedRange());this.#p=Math.min(e,this.sources.capacity),this.#d.unmap(),this.#f=`free`}#h(){let{worldSize:e,tankOrigin:t,cellSize:n}=this.config,{resolution:r,pointAt:i}=this.options,[a,o]=[0,2].map(t=>Math.ceil(e[t]*n/r)+1),s=new Float32Array(a*o*ua),c=new Uint32Array(s.buffer);for(let e=0;e<o;e++)for(let o=0;o<a;o++){let l=i(t[0]+o*r,t[2]+e*r),u=(e*a+o)*ua;s[u]=l.height/n,s[u+1]=l.bed/n,s[u+2]=l.pavement,c[u+3]=l.material|l.cover<<4|Math.round(l.exposure*255)<<8|!!l.isDry<<16}this.#e.set(0,{surveyCorner:[0,0],surveyPixel:r/n,surveySize:[a,o]});let l=this.device.createBuffer({label:`land survey`,size:s.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});return this.device.queue.writeBuffer(l,0,s),l}};function ro(e){let t=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(e)?.[1];if(!t)throw new i(`invalid-option`,`"${e}" is not a #rgb or #rrggbb color`);let n=t.length===3?t.replace(/./g,`$&$&`):t,r=e=>{let t=parseInt(n.slice(e,e+2),16)/255;return t<=.04045?t/12.92:((t+.055)/1.055)**2.4};return[r(0),r(2),r(4)]}var io={sand:{density:1600,friction:34,cohesion:0,dampCohesion:900,brittleness:12,healing:.5,viscosity:0,springiness:0,wetness:0,color:`#d9b77e`,variation:.3,grainSize:.004},dampSand:{density:1750,friction:36,cohesion:300,dampCohesion:900,brittleness:8,healing:1,viscosity:0,springiness:0,wetness:.35,color:`#d9b77e`,variation:.26,grainSize:.004},gravel:{density:1700,friction:42,cohesion:0,dampCohesion:0,brittleness:20,healing:0,viscosity:0,springiness:0,wetness:0,color:`#8d8a85`,variation:.6,grainSize:.014},dirt:{density:1350,friction:33,cohesion:350,dampCohesion:1100,brittleness:6,healing:.5,viscosity:0,springiness:0,wetness:.1,color:`#6f4e34`,variation:.5,grainSize:.007},clay:{density:1800,friction:18,cohesion:2500,dampCohesion:1500,brittleness:.8,healing:3,viscosity:.002,springiness:0,wetness:.25,color:`#b56f4a`,variation:.1,grainSize:.005},mud:{density:1700,friction:6,cohesion:60,dampCohesion:60,brittleness:0,healing:5,viscosity:.008,springiness:0,wetness:.8,color:`#7d6148`,variation:.12,grainSize:.005},snow:{density:350,friction:32,cohesion:450,dampCohesion:700,brittleness:3,healing:2,viscosity:0,springiness:0,wetness:0,color:`#cfd6de`,variation:.07,grainSize:.004}},ao=1e3,oo=.4,so=.1,co=`// WGSL has no floating point atomics, so particles add to the grid in fixed point.\r
+// This scale keeps rounding error near 1e-7 and overflows only past the mass of 500 water\r
+// particles in one cell.\r
+const FIXED_POINT_SCALE = 4194304.0;\r
+\r
+struct AccumulatorCell {\r
+  momentumX: atomic<i32>,\r
+  momentumY: atomic<i32>,\r
+  momentumZ: atomic<i32>,\r
+  mass: atomic<i32>,\r
+}\r
+\r
+fn toFixed(value: f32) -> i32 {\r
+  return i32(round(value * FIXED_POINT_SCALE));\r
+}\r
+\r
+fn fromFixed(value: i32) -> f32 {\r
+  return f32(value) / FIXED_POINT_SCALE;\r
+}\r
+`,lo=`// Speed of a belt that runs around a solid, like the track of a digger, where its surface faces
+// \`normal\`. Forwards means that the solid drives towards its own x axis.
+fn beltVelocity(speed: f32, rotation: vec4f, normal: vec3f) -> vec3f {
+  return -speed * cross(rotate(rotation, vec3f(0.0, 0.0, 1.0)), normal);
+}
+`,uo=`// Copies the solids of the water engine to where the grains look for theirs. Runs before each substep
+// of the grains, of which there can be several in one of the water.
+
+// Of the water. In cells, and in its own longer substeps.
+@group(0) @binding(0) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+// What each one is for the grains. See \`BORROWED_AS\` in granular-simulation.ts.
+@group(0) @binding(1) var<storage, read> roles: array<u32, MAX_COLLIDERS>;
+@group(0) @binding(2) var<storage, read_write> grainColliders: array<GrainCollider>;
+// Poses for the models that move with them.
+@group(0) @binding(3) var<storage, read_write> bodies: array<Body>;
+@group(0) @binding(4) var<storage, read_write> turn: u32;
+@group(0) @binding(5) var<uniform> params: SimulationParams;
+
+// Substeps of the grains in one of the water.
+override steps: u32 = 1;
+
+@compute @workgroup_size(1)
+fn main() {
+  let done = f32(turn) / f32(steps);
+  turn = (turn + 1u) % steps;
+  let pace = 1.0 / f32(steps);
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    let own = FIRST_BORROWED + i;
+    let role = roles[i];
+    let collider = loadCollider(i);
+    let center = collider.center + params.borrowedShift + collider.velocity * done;
+    bodies[MAX_BODIES + i].position = center;
+    bodies[MAX_BODIES + i].rotation = collider.rotation;
+    bodies[MAX_BODIES + i].velocity = collider.velocity * pace;
+    bodies[MAX_BODIES + i].lift = collider.lift;
+    grainColliders[own].shape = select(role, collider.shape, role == ROLE_SAME);
+    grainColliders[own].center = center;
+    grainColliders[own].extent = collider.extent;
+    grainColliders[own].radius = collider.radius;
+    grainColliders[own].velocity = collider.velocity * pace;
+    grainColliders[own].inverseMass = collider.inverseMass;
+    grainColliders[own].angularVelocity = collider.angularVelocity * pace;
+    grainColliders[own].rotation = collider.rotation;
+  }
+}
+`,es=`// Water and grains push each other. Runs between the grid update and the particle update of both
+// engines, whose grids line up node by node.
+//
+// Follows the mixture idea of Tampubolon et al. (2017): two materials in the same place, each with
+// its own velocity, joined by drag.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+// Both grids hold velocity in xyz and mass in w.
+@group(0) @binding(1) var<storage, read_write> waterGrid: array<vec4f>;
+@group(0) @binding(2) var<storage, read_write> grid: array<vec4f>;
+@group(0) @binding(3) var<storage, read_write> moisture: array<f32>;
+@group(0) @binding(4) var<storage, read> blockStates: array<u32>;
+@group(0) @binding(5) var<storage, read_write> restlessness: array<atomic<u32>>;
+@group(0) @binding(6) var<storage, read> ground: array<vec2f>;
+@group(0) @binding(7) var<storage, read> activeBlocks: array<u32>;
+
+// Substeps of the grains in one of the water. Each engine measures speed in its own.
+override steps: f32 = 1.0;
+// The last of these. Only then does all of the water have its turn, and else just what is around
+// grains that are awake.
+override isLast: bool = true;
+
+// Mass of a solid grain relative to water, without the air around it.
+const GRAIN_DENSITY = 2.65;
+const MOST_SOLID = 0.65;
+// Share of solid in a resting bed, where \`params.drag\` holds.
+const PACKED = 0.6;
+
+// \`cell\` is where it is stored, which is the same in both grids.
+fn couple(cell: vec3u) {
+  let index = cell.x + params.gridSize.x * (cell.y + params.gridSize.y * cell.z);
+  var water = waterGrid[index];
+  let wet = min(water.w / PARTICLES_PER_CELL, 1.0);
+  moisture[index] = wet;
+  if (water.w <= 1e-4) {
+    return;
+  }
+  if (f32(cell.y) + 0.5 < ground[cell.x + params.gridSize.x * cell.z].x) {
+    if (isLast) {
+      waterGrid[index] = vec4f(0.0, 0.0, 0.0, water.w / (1.0 - MOST_SOLID));
+    }
+    return;
+  }
+  var grains = grid[index];
+  if (grains.w <= 1e-4) {
+    return;
+  }
+
+  let solid = min(grains.w / (PARTICLES_PER_CELL * GRAIN_DENSITY), MOST_SOLID);
+  // Water squeezes slowly through a bed but hardly notices a few loose grains. Without this, the
+  // thin edge of a bed would stop the water that runs over it.
+  let drag = params.drag * pow(solid / PACKED, 3.0);
+  let block = blockIndex(cell / BLOCK_SIZE);
+  if (blockStates[block] == ASLEEP) {
+    if (!isLast) {
+      return;
+    }
+    // A resting bed holds the water back and takes no notice, until the flow is strong enough.
+    if (length(water.xyz) > params.erosionSpeed) {
+      atomicMax(&restlessness[block], params.sleepDelay);
+    }
+    water = vec4f(water.xyz * exp(-drag * steps), water.w);
+  } else {
+    water = vec4f(water.xyz / steps, water.w);
+    // Grains lose the weight of the water they displace, and the water carries it instead.
+    let lift = -params.gravity * solid * PARTICLES_PER_CELL * min(wet / (1.0 - solid), 1.0);
+    grains += vec4f(lift / max(grains.w, 0.1), 0.0);
+    water -= vec4f(lift / max(water.w, 0.1), 0.0);
+
+    let sharedMass = grains.w * water.w / (grains.w + water.w);
+    let exchange = (water.xyz - grains.xyz) * sharedMass * (1.0 - exp(-drag));
+    grains += vec4f(exchange / grains.w, 0.0);
+    water -= vec4f(exchange / water.w, 0.0);
+    grid[index] = grains;
+    water = vec4f(water.xyz * steps, water.w);
+  }
+  // The water solver measures its density here. Telling it that there is less room between the
+  // grains makes the level rise when they fall in, and keeps water from hiding inside the bed.
+  waterGrid[index] = vec4f(water.xyz, select(water.w, water.w / (1.0 - solid), isLast));
+}
+
+@compute @workgroup_size(4, 4, 4)
+fn main(
+  @builtin(workgroup_id) group: vec3u,
+  @builtin(local_invocation_id) local: vec3u,
+) {
+  var block = group.x;
+  if (!isLast) {
+    block = activeBlocks[block];
+  }
+  let blocks = params.blockCount;
+  let corner = vec3u(block % blocks.x, (block / blocks.x) % blocks.y, block / (blocks.x * blocks.y));
+  let cell = corner * BLOCK_SIZE + local;
+  if (all(cell < params.gridSize)) {
+    couple(cell);
+  }
+}
+`,ts=`// After the window moved: what is stored for the blocks that it left behind is not about the ones that
+// came in. Those get a moment in which their material adds its mass to the grid without moving, and
+// then sleep on.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read_write> restlessness: array<u32>;
+@group(0) @binding(2) var<storage, read_write> grid: array<vec4f>;
+@group(0) @binding(3) var<storage, read_write> moisture: array<f32>;
+
+@compute @workgroup_size(4, 4, 4)
+fn main(
+  @builtin(workgroup_id) group: vec3u,
+  @builtin(local_invocation_id) local: vec3u,
+  @builtin(local_invocation_index) index: u32,
+) {
+  let blocks = params.blockCount;
+  let block = vec3u(
+    group.x % blocks.x,
+    (group.x / blocks.x) % blocks.y,
+    group.x / (blocks.x * blocks.y),
+  );
+  // Those along the edge never move, see sleep-blocks.wgsl, so they start over too.
+  if (blocksToEdge(block, params.previousOrigin) >= 1 &&
+    blocksToEdge(block, params.windowOrigin) >= 1) {
+    return;
+  }
+  let cell = block * BLOCK_SIZE + local;
+  if (all(cell < params.gridSize)) {
+    let stored = cell.x + params.gridSize.x * (cell.y + params.gridSize.y * cell.z);
+    grid[stored] = vec4f(0.0);
+    moisture[stored] = 0.0;
+  }
+  if (index == 0u) {
+    restlessness[group.x] = ENTERING * 2u;
+  }
+}
+`,ns=`// Sleep, part 1: blocks calm down by themselves, and anything that pushes them wakes them up.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read_write> restlessness: array<atomic<u32>>;
+@group(0) @binding(2) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+@group(0) @binding(3) var<storage, read> attachments: array<Attachment, MAX_COLLIDERS>;
+@group(0) @binding(4) var<storage, read> grid: array<vec4f>;
+
+// The grid also remembers the mass of grains that sleep.
+fn hasGrains(corner: vec3u) -> bool {
+  for (var i = 0u; i < BLOCK_SIZE * BLOCK_SIZE * BLOCK_SIZE; i++) {
+    let place = vec3u(i % BLOCK_SIZE, (i / BLOCK_SIZE) % BLOCK_SIZE, i / (BLOCK_SIZE * BLOCK_SIZE));
+    let cell = corner + place;
+    if (all(cell < params.gridSize) &&
+      grid[cell.x + params.gridSize.x * (cell.y + params.gridSize.y * cell.z)].w > 0.0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+fn isDisturbed(center: vec3f) -> bool {
+  let reach = f32(BLOCK_SIZE);
+  if (params.stirStrength > 0.0) {
+    let offset = center - params.stirOrigin;
+    let fromRay = offset - params.stirDirection * dot(offset, params.stirDirection);
+    if (length(fromRay) < params.stirRadius + reach) {
+      return true;
+    }
+  }
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    if (colliders[i].shape == SHAPE_NONE) {
+      continue;
+    }
+    let collider = loadCollider(i);
+    let isMoving = collider.inverseMass > 0.0 || any(collider.velocity != vec3f(0.0)) ||
+      any(collider.angularVelocity != vec3f(0.0)) ||
+      // Sleeping grains push on nothing, which would read as no load.
+      attachments[i].measured == 1u;
+    if (isMoving && colliderSurface(collider, center).distance < reach) {
+      return true;
+    }
+  }
+  return false;
+}
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let count = params.blockCount;
+  if (id.x >= arrayLength(&restlessness)) {
+    return;
+  }
+  let block = vec3u(id.x % count.x, (id.x / count.x) % count.y, id.x / (count.x * count.y));
+  let center = vec3f(cellStoredAt(block * BLOCK_SIZE)) + 0.5 * f32(BLOCK_SIZE);
+  let before = atomicLoad(&restlessness[id.x]);
+  let left = before & RESTLESS;
+  let entering = (before / ENTERING) & 3u;
+  // A hull reaches into many blocks that hold nothing but water.
+  let isTouched = isDisturbed(center) && hasGrains(block * BLOCK_SIZE);
+  let touch = select(0u, TOUCHED, isTouched);
+  atomicStore(&restlessness[id.x], (max(left, 1u) - 1u) | ((max(entering, 1u) - 1u) * ENTERING) | touch);
+}
+`,rs=`// Step 4 of 4: particles read the new velocity back from the grid, move, and yield where the load
+// is more than friction can hold.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read_write> particles: array<StoredParticle>;
+@group(0) @binding(2) var<storage, read> grid: array<vec4f>;
+@group(0) @binding(3) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+@group(0) @binding(4) var<storage, read> blockStates: array<u32>;
+@group(0) @binding(5) var<storage, read> ground: array<vec2f>;
+// Water around each node, from 0 to 1.
+@group(0) @binding(6) var<storage, read> moisture: array<f32>;
+@group(0) @binding(7) var<uniform> materials: array<Material, MAX_MATERIALS>;
+// Checks left until each block falls asleep.
+@group(0) @binding(8) var<storage, read_write> restlessness: array<atomic<u32>>;
+@group(0) @binding(9) var<storage, read> activeGroups: array<u32>;
+
+// Without the list, all particles have their turn.
+override usesList: bool = false;
+
+const WALL_MARGIN = 0.001;
+const MAX_LOOSENESS = 0.7;
+// Share per substep of the drift between strain and measured density that is taken back.
+const DENSITY_CORRECTION = 0.01;
+// Log density where grains clearly overlap. Past the second value it is a heavier material nearby.
+const OVERLAP = vec2f(0.2, 0.5);
+// Largest stretch that cohesion holds. More would let grains hang in the air.
+const MAX_STRETCH = 0.04;
+// How much faster stress fades than it built up, when bent material without springiness lets go.
+const REBOUND_LOSS = 4.0;
+// Share of its change of speed that firm material without springiness loses.
+const FIRM_DAMPING = 0.4;
+// Share of a grain's water that arrives per substep.
+const SOAKING = 0.05;
+
+// Damp grains stick together best. Soaked ones hardly do.
+fn tensionLimit(material: Material, wetness: f32, bond: f32) -> f32 {
+  let damp = mix(material.tension, material.dampTension, smoothstep(0.0, 0.3, wetness));
+  return bond * damp * (1.0 - 0.85 * smoothstep(0.6, 1.0, wetness));
+}
+
+// Share of its resting density from which material under water counts as a bed. Its topmost grains
+// measure little, with nothing above them.
+const PACKED_BED = 0.2;
+// How many times faster than \`sleepSpeed\` such a bed may also move and still fall asleep.
+const ROCKING = 5.0;
+
+// Drucker-Prager plasticity after Klar et al. (2016). They need the singular values of the
+// deformation. Steps are small enough here to follow the strain tensor itself, which is cheaper.
+fn deform(particle: ptr<function, Particle>, material: Material) {
+  let gradX = (*particle).affineX;
+  let gradY = (*particle).affineY;
+  let gradZ = (*particle).affineZ;
+  let d = (*particle).strain;
+  let s = (*particle).shear;
+
+  // Turn the strain with the material: W e - e W, where W is the spin.
+  let wxy = 0.5 * (gradY.x - gradX.y);
+  let wxz = 0.5 * (gradZ.x - gradX.z);
+  let wyz = 0.5 * (gradZ.y - gradY.z);
+  var diagonal = d + vec3f(gradX.x, gradY.y, gradZ.z) + 2.0 * vec3f(
+    wxy * s.x + wxz * s.y,
+    -wxy * s.x + wyz * s.z,
+    -wxz * s.y - wyz * s.z,
+  );
+  var shear = s + 0.5 * vec3f(gradY.x + gradX.y, gradZ.x + gradX.z, gradZ.y + gradY.z) + vec3f(
+    wxy * (d.y - d.x) + wxz * s.z + wyz * s.y,
+    wxz * (d.z - d.x) + wxy * s.z - wyz * s.x,
+    wyz * (d.z - d.y) - wxy * s.y - wxz * s.x,
+  );
+
+  // Grains that drifted apart have to close the gap before they push again.
+  let crowding = log(max((*particle).density, 0.05));
+  let gap = max(-crowding, 0.0);
+  var looseness = (*particle).looseness;
+  looseness -= DENSITY_CORRECTION * max(looseness - gap, 0.0);
+  let trace = dot(diagonal, vec3f(1.0));
+  var volume = trace + looseness;
+  if (crowding > OVERLAP.x && crowding < OVERLAP.y) {
+    volume -= DENSITY_CORRECTION * max(crowding - OVERLAP.x + volume, 0.0);
+  }
+
+  var bond = (*particle).bond;
+  let limit = tensionLimit(material, (*particle).wetness, bond);
+  // Cohesion counts in full against sliding, but holds only a little against pulling apart.
+  let stretch = min(limit, MAX_STRETCH);
+  looseness = clamp(volume - stretch, 0.0, MAX_LOOSENESS);
+  bond *= exp(-material.brittleness * looseness);
+  volume = min(volume, stretch);
+
+  var deviator = diagonal - trace / 3.0;
+  var size = sqrt(dot(deviator, deviator) + 2.0 * dot(shear, shear));
+  // Real ground stays bent. The solver's is far too soft, so it would swing back like jelly.
+  let earlier = d - dot(d, vec3f(1.0)) / 3.0;
+  let released = sqrt(dot(earlier, earlier) + 2.0 * dot(s, s)) - size;
+  if (released > 0.0) {
+    let loss = REBOUND_LOSS * (1.0 - material.springiness) * released;
+    let kept = max(1.0 - loss / max(size, 1e-9), 0.0);
+    deviator *= kept;
+    shear *= kept;
+    size *= kept;
+  }
+  let contact = 1.0 - smoothstep(0.0, 0.3, looseness);
+  let allowed = material.frictionSlope * (limit - volume) * contact;
+  if (size > allowed) {
+    // Sliding: friction holds what it can and the rest becomes flow.
+    deviator *= allowed / size;
+    shear *= allowed / size;
+    bond *= exp(-material.brittleness * (size - allowed));
+  }
+  bond += (1.0 - bond) * material.healing * select(0.0, 1.0, volume < 0.0);
+  (*particle).looseness = looseness;
+  (*particle).strain = deviator + volume / 3.0;
+  (*particle).shear = shear;
+  (*particle).bond = bond;
+}
+
+// Takes the swing out of lumps that hold together, at any size of lump. Viscosity strong enough for
+// that would need far shorter steps. Free fall and steady motion are left alone.
+fn settle(particle: ptr<function, Particle>, material: Material, change: vec3f) {
+  let strain = (*particle).strain;
+  let shear = (*particle).shear;
+  let load = sqrt(dot(strain, strain) + 2.0 * dot(shear, shear));
+  let hold = tensionLimit(material, (*particle).wetness, (*particle).bond);
+  let firmness = smoothstep(0.0, 0.03, hold) * smoothstep(0.0, 0.005, load);
+  let push = min(length(change), length(change - params.gravity));
+  let loss = FIRM_DAMPING * (1.0 - material.springiness) * firmness * push;
+  let kept = 1.0 - min(loss / max(length((*particle).velocity), 1e-9), 1.0);
+  (*particle).velocity *= kept;
+  (*particle).affineX *= kept;
+  (*particle).affineY *= kept;
+  (*particle).affineZ *= kept;
+}
+
+// Cells.
+const WALL_HEIGHT = 1.5;
+
+fn groundAt(position: vec3f) -> f32 {
+  let last = vec2f(params.worldSize.xz) - 1.0;
+  let p = clamp(position.xz - 0.5, vec2f(0.0), last);
+  let low = vec2u(p);
+  let high = min(low + 1u, vec2u(last));
+  let f = p - vec2f(low);
+  var heights = vec4f(
+    ground[columnIndex(low)].x,
+    ground[columnIndex(vec2u(high.x, low.y))].x,
+    ground[columnIndex(vec2u(low.x, high.y))].x,
+    ground[columnIndex(high)].x,
+  );
+  if (LIVING) {
+    // Firm ground can stand next to loose ground like a wall, which nothing slides up.
+    let own = ground[columnIndex(cellAt(position).xz)].x;
+    heights = select(heights, vec4f(own), heights > vec4f(own + WALL_HEIGHT));
+  }
+  return mix(mix(heights.x, heights.y, f.x), mix(heights.z, heights.w, f.x), f.y);
+}
+
+// Cells from a wall up to which its nodes are among those that a grain reads.
+const WALL_REACH = 2.0;
+
+struct ThinWall {
+  collider: u32,
+  // Away from the wall, on the side of the grain.
+  normal: vec3f,
+}
+
+// The nearest bucket or container, or MAX_COLLIDERS for none.
+fn wallAt(position: vec3f) -> ThinWall {
+  var wall = ThinWall(MAX_COLLIDERS, vec3f(0.0));
+  var nearest = WALL_REACH;
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    let shape = colliders[i].shape;
+    if (shape != SHAPE_BUCKET && shape != SHAPE_CONTAINER) {
+      continue;
+    }
+    if (distance(position, colliders[i].center) > colliders[i].radius + WALL_REACH) {
+      continue;
+    }
+    let surface = colliderSurface(loadCollider(i), position);
+    if (surface.distance < nearest) {
+      nearest = surface.distance;
+      wall = ThinWall(i, surface.normal);
+    }
+  }
+  return wall;
+}
+
+struct Motion {
+  velocity: vec3f,
+  affine: mat3x3f,
+}
+
+// What the grid says without the nodes in a wall that hold the material on its other side. Otherwise
+// a bucket would carry along the soil below it. Those nodes count as moving like the rest.
+fn motionBeside(wall: ThinWall, kernel: Kernel, position: vec3f, free: vec3f) -> Motion {
+  let collider = loadCollider(wall.collider);
+  let base = vec3f(kernel.base) + 0.5;
+  var velocity = vec3f(0.0);
+  var affine = mat3x3f();
+  var share = 0.0;
+  var lever = vec3f(0.0);
+  for (var i = 0; i < 27; i++) {
+    let place = vec3i(i % 3, (i / 3) % 3, i / 9);
+    let weight = kernel.weights[place.x].x * kernel.weights[place.y].y * kernel.weights[place.z].z;
+    let toNode = vec3f(place - 1) - kernel.fraction;
+    let surface = colliderSurface(collider, base + vec3f(place));
+    if (surface.distance < 0.0 && dot(surface.normal, wall.normal) < 0.0) {
+      lever += weight * toNode;
+      continue;
+    }
+    let node = nodeAt(kernel.base + place);
+    let weighted = grid[node.index].xyz * node.mirror * weight;
+    velocity += weighted;
+    affine += mat3x3f(weighted * toNode.x, weighted * toNode.y, weighted * toNode.z);
+    share += weight;
+  }
+  velocity = select(free, velocity / max(share, 1e-6), share > 0.02);
+  affine += mat3x3f(velocity * lever.x, velocity * lever.y, velocity * lever.z);
+  return Motion(velocity, affine);
+}
+
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) local: u32) {
+  var index = group.x;
+  if (usesList) {
+    index = activeGroups[index];
+  }
+  index = index * 64u + local;
+  if (index >= params.particleCount) {
+    return;
+  }
+  let cell = cellAt(particlePosition(index));
+  let block = blockOf(cell);
+  if (blockStates[block] != AWAKE || !isCovered(cell)) {
+    return;
+  }
+  var particle = loadParticle(index);
+  let material = materials[particle.kind & 15u];
+  let kernel = kernelAt(particle.position);
+
+  var velocity = vec3f(0.0);
+  var affine = mat3x3f();
+  var mass = 0.0;
+  var water = 0.0;
+  for (var z = 0; z < 3; z++) {
+    for (var y = 0; y < 3; y++) {
+      for (var x = 0; x < 3; x++) {
+        let weight = kernel.weights[x].x * kernel.weights[y].y * kernel.weights[z].z;
+        let toNode = vec3f(vec3i(x, y, z) - 1) - kernel.fraction;
+        let node = nodeAt(kernel.base + vec3i(x, y, z));
+        let value = grid[node.index];
+        let weighted = value.xyz * node.mirror * weight;
+        velocity += weighted;
+        affine += mat3x3f(weighted * toNode.x, weighted * toNode.y, weighted * toNode.z);
+        mass += value.w * weight;
+        water += moisture[node.index] * weight;
+      }
+    }
+  }
+  let oldVelocity = particle.velocity;
+  let wall = wallAt(particle.position);
+  if (wall.collider < MAX_COLLIDERS) {
+    let motion = motionBeside(wall, kernel, particle.position, oldVelocity + params.gravity);
+    velocity = motion.velocity;
+    affine = motion.affine;
+  }
+  affine *= 4.0;
+  particle.velocity = velocity;
+  particle.affineX = affine[0];
+  particle.affineY = affine[1];
+  particle.affineZ = affine[2];
+  particle.density = mass / (PARTICLES_PER_CELL * material.density);
+  let soaked = min(water, 1.0);
+  // Passing waves rock a bed under water without taking it anywhere. A flow that does wakes it up.
+  let isBed = particle.density > PACKED_BED;
+  let restingSpeed = params.sleepSpeed * select(1.0, 1.0 + ROCKING * soaked, isBed);
+  if (length(velocity) > restingSpeed) {
+    let restless = atomicLoad(&restlessness[block]);
+    if ((restless & RESTLESS) < params.sleepDelay) {
+      atomicStore(&restlessness[block], (restless & TOUCHED) | params.sleepDelay);
+    }
+  }
+  particle.wetness = max(
+    particle.wetness * (1.0 - params.drying),
+    mix(particle.wetness, soaked, SOAKING),
+  );
+  deform(&particle, material);
+  settle(&particle, material, velocity - oldVelocity);
+
+  var position = particle.position + velocity;
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    // Loading a whole collider costs more than this, and most are far away.
+    if (colliders[i].shape == SHAPE_NONE ||
+      distance(position, colliders[i].center) > colliders[i].radius) {
+      continue;
+    }
+    let surface = colliderSurface(loadCollider(i), position);
+    position -= surface.normal * min(surface.distance, 0.0);
+  }
+  if (params.isLooped == 1) {
+    let width = f32(params.gridSize.x);
+    position.x -= width * floor(position.x / width);
+  }
+  if (LIVING && ground[columnIndex(cellAt(position).xz)].x > position.y + WALL_HEIGHT) {
+    position = vec3f(particle.position.x, position.y, particle.position.z);
+  }
+  position.y = max(position.y, groundAt(position));
+  particle.position = clamp(position, vec3f(WALL_MARGIN), vec3f(params.worldSize) - WALL_MARGIN);
+  storeParticle(index, particle);
+}
+`,is=`// Quadratic B-spline kernel over the 3x3x3 nodes around a particle. Nodes sit at cell centres.\r
+\r
+struct Kernel {\r
+  // Lowest of the 27 nodes.\r
+  base: vec3i,\r
+  // From the particle's cell centre to the particle.\r
+  fraction: vec3f,\r
+  weights: array<vec3f, 3>,\r
+}\r
+\r
+fn kernelAt(position: vec3f) -> Kernel {\r
+  let cell = floor(position);\r
+  let f = position - cell - 0.5;\r
+  return Kernel(\r
+    vec3i(cell) - 1,\r
+    f,\r
+    array(0.5 * (0.5 - f) * (0.5 - f), 0.75 - f * f, 0.5 * (0.5 + f) * (0.5 + f)),\r
+  );\r
+}\r
+\r
+struct Node {\r
+  index: u32,\r
+  // Multiply velocities by this when writing to or reading from the node.\r
+  mirror: vec3f,\r
+}\r
+\r
+// Tank walls are mirrors: a node outside the grid stands for its reflection inside, with the\r
+// velocity through the wall reversed. Flow through the wall cancels out exactly, and material next\r
+// to it sees the density it would see in the open. A rough floor reverses the whole velocity, which\r
+// also cancels the flow along it. A looped tank has no walls along x, so nodes past one end are the\r
+// ones at the other end.\r
+fn nodeAt(requested: vec3i) -> Node {\r
+  let size = vec3i(params.worldSize);\r
+  var cell = requested;\r
+  if (params.isLooped == 1) {\r
+    cell.x = (cell.x + size.x) % size.x;\r
+  }\r
+  let below = cell < vec3i(0);\r
+  let above = cell >= size;\r
+  let inside = vec3u(select(select(cell, -1 - cell, below), 2 * size - 1 - cell, above));\r
+  let sticks = params.isFloorRough == 1 && below.y;\r
+  return Node(\r
+    cellIndex(inside),\r
+    select(select(vec3f(1.0), vec3f(-1.0), below | above), vec3f(-1.0), sticks),\r
+  );\r
+}\r
+`,as=`// Step 3b of 4: machines made of several solids. All forces on the parts add up on the body. It
+// moves, stands on the solid ground, and takes its parts along.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read_write> colliders: array<Collider, MAX_COLLIDERS>;
+@group(0) @binding(2) var<storage, read_write> reactions: array<Reaction, MAX_COLLIDERS>;
+@group(0) @binding(3) var<storage, read_write> attachments: array<Attachment, MAX_COLLIDERS>;
+@group(0) @binding(4) var<storage, read_write> bodies: array<Body, MAX_BODIES>;
+// What most parts stand on, and in x of the other one the firm ground below what can be dug.
+@group(0) @binding(5) var<storage, read> ground: array<vec2f>;
+@group(0) @binding(6) var<storage, read> firmGround: array<vec2f>;
+
+// Seconds over which the loads that are read back are averaged.
+const LOAD_SECONDS = 0.05;
+const CONTACT_ROUNDS = 3;
+// Share per substep of an overlap with the ground that is pushed out, and the most of it in cells.
+const PUSH_OUT = 0.1;
+const MAX_PUSH_OUT = 0.03;
+const GROUND_FRICTION = 0.8;
+// Cells and radians per substep.
+const MAX_BODY_SPEED = 0.4;
+const MAX_BODY_SPIN = 0.05;
+// How far from its origin a body touches the ground, in metres.
+const BODY_REACH = 2.5;
+
+// Motion of the body, at its centre of mass.
+var<private> center: vec3f;
+var<private> velocity: vec3f;
+var<private> spin: vec3f;
+var<private> orientation: vec4f;
+// Speeds that each part has within the body, in world directions.
+var<private> partVelocity: array<vec3f, MAX_COLLIDERS>;
+var<private> partSpin: array<vec3f, MAX_COLLIDERS>;
+// Slots of the solids that this body is made of.
+var<private> parts: array<u32, MAX_COLLIDERS>;
+var<private> partCount: u32;
+var<private> forces: array<vec3f, MAX_COLLIDERS>;
+var<private> torques: array<vec3f, MAX_COLLIDERS>;
+
+fn multiply(a: vec4f, b: vec4f) -> vec4f {
+  return vec4f(a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz), a.w * b.w - dot(a.xyz, b.xyz));
+}
+
+fn turn(rotation: vec4f, by: vec3f) -> vec4f {
+  return normalize(rotation + 0.5 * multiply(vec4f(by, 0.0), rotation));
+}
+
+fn applyInverseInertia(body: u32, torque: vec3f) -> vec3f {
+  let own = unrotate(orientation, torque);
+  return rotate(orientation, bodies[body].inverseInertia * own);
+}
+
+fn heightOf(column: vec2u, digs: bool) -> f32 {
+  let index = columnIndex(column);
+  return select(ground[index][BODY_GROUND], firmGround[index].x, digs);
+}
+
+fn groundAt(position: vec3f, digs: bool) -> f32 {
+  let last = vec2f(params.worldSize.xz) - 1.0;
+  let p = clamp(position.xz - 0.5, vec2f(0.0), last);
+  let low = vec2u(p);
+  let high = min(low + 1u, vec2u(last));
+  let f = p - vec2f(low);
+  return mix(
+    mix(heightOf(low, digs), heightOf(vec2u(high.x, low.y), digs), f.x),
+    mix(heightOf(vec2u(low.x, high.y), digs), heightOf(high, digs), f.x),
+    f.y,
+  );
+}
+
+fn groundNormal(point: vec3f, digs: bool) -> vec3f {
+  var rise = vec2f(0.0);
+  for (var side = 0u; side < 4u; side++) {
+    let axis = side / 2u;
+    let sign = select(-1.0, 1.0, (side & 1u) == 0u);
+    var step = vec3f(0.0);
+    step[axis * 2u] = sign;
+    rise[axis] += sign * groundAt(point - step, digs);
+  }
+  return normalize(vec3f(rise.x, 2.0, rise.y));
+}
+
+// Stops one point of a part at a surface that does not move, with friction.
+fn stopAt(body: u32, part: u32, point: vec3f, normal: vec3f, depth: f32) {
+  if (depth <= 0.0) {
+    return;
+  }
+  let arm = point - center;
+  let partCenter = colliders[part].center;
+  let surface = beltVelocity(attachments[part].belt, colliders[part].rotation, -normal);
+  let moving = velocity + cross(spin, arm) + partVelocity[part] +
+    cross(partSpin[part], point - partCenter) + surface;
+  let inverseMass = bodies[body].inverseMass;
+
+  let across = cross(arm, normal);
+  let give = inverseMass + dot(across, applyInverseInertia(body, across));
+  let wanted = min(depth * PUSH_OUT, MAX_PUSH_OUT);
+  let push = max(wanted - dot(moving, normal), 0.0) / give;
+  var impulse = normal * push;
+
+  let along = moving - normal * dot(moving, normal);
+  let speed = length(along);
+  if (speed > 1e-7) {
+    let direction = along / speed;
+    let lever = cross(arm, direction);
+    let giveAlong = inverseMass + dot(lever, applyInverseInertia(body, lever));
+    impulse -= direction * min(speed / giveAlong, GROUND_FRICTION * push);
+  }
+  velocity += impulse * inverseMass;
+  spin += applyInverseInertia(body, cross(arm, impulse));
+  forces[part] += impulse;
+  torques[part] += cross(point - partCenter, impulse);
+}
+
+// The solid ground below the grains, and the walls of the tank.
+fn standOnGround(body: u32, part: u32) {
+  let middle = colliders[part].center;
+  let digs = attachments[part].digs > 0.0;
+  let radius = colliders[part].radius;
+  let size = vec3f(params.worldSize);
+  let isNearWall = any(middle.xz - radius < vec2f(0.0)) || any(middle.xz + radius > size.xz);
+  // Slopes can be higher next to the middle than below it.
+  if (!isNearWall && middle.y - 2.5 * radius > groundAt(middle, digs)) {
+    return;
+  }
+  var extent = colliders[part].extent;
+  if (colliders[part].shape == SHAPE_TRACK) {
+    // Where its flat part ends.
+    extent.x -= 0.8 * extent.y;
+  }
+  for (var corner = 0u; corner < 8u; corner++) {
+    let side = vec3f(vec3u(corner & 1u, (corner >> 1u) & 1u, corner >> 2u)) * 2.0 - 1.0;
+    let point = middle + rotate(colliders[part].rotation, side * extent);
+    // First the ground, then the four walls. One call for all of them, because compilers paste the
+    // function in at every call, and some then take many seconds.
+    for (var surface = 0u; surface < select(1u, 5u, isNearWall); surface++) {
+      var normal = vec3f(0.0);
+      var depth = 0.0;
+      if (surface == 0u) {
+        let height = groundAt(point, digs);
+        if (point.y >= height) {
+          continue;
+        }
+        normal = groundNormal(point, digs);
+        depth = (height - point.y) * normal.y;
+      } else {
+        let axis = ((surface - 1u) / 2u) * 2u;
+        let isLow = (surface & 1u) == 1u;
+        normal[axis] = select(-1.0, 1.0, isLow);
+        depth = select(point[axis] - size[axis], -point[axis], isLow);
+      }
+      stopAt(body, part, point, normal, depth);
+    }
+  }
+}
+
+// Moves a part towards where it should be. Without a frame of catching up at the end, a late frame
+// would make it jump.
+fn advancePart(index: u32) {
+  let offset = attachments[index].offset - attachments[index].heldOffset;
+  let distance = length(offset);
+  let moved = min(max(attachments[index].moveRate, 0.2 * distance), distance);
+  let step = select(vec3f(0.0), offset / max(distance, 1e-9) * moved, distance > 1e-6);
+
+  let held = attachments[index].heldRotation;
+  var difference = multiply(attachments[index].rotation, vec4f(-held.xyz, held.w));
+  difference *= select(-1.0, 1.0, difference.w >= 0.0);
+  let sine = length(difference.xyz);
+  let angle = 2.0 * atan2(sine, difference.w);
+  let turned = min(max(attachments[index].turnRate, 0.2 * angle), angle);
+  let around = select(vec3f(0.0), difference.xyz / max(sine, 1e-9) * turned, angle > 1e-6);
+
+  attachments[index].heldOffset += step;
+  attachments[index].heldRotation = turn(held, around);
+  partVelocity[index] = rotate(orientation, step);
+  partSpin[index] = rotate(orientation, around);
+}
+
+// Holds a body in place while the window is elsewhere.
+fn freezeBody(body: u32) {
+  bodies[body].velocity = vec3f(0.0);
+  bodies[body].spin = vec3f(0.0);
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    if (attachments[i].body == body + 1u) {
+      colliders[i].velocity = vec3f(0.0);
+      colliders[i].angularVelocity = vec3f(0.0);
+    }
+  }
+}
+
+// Whether the grid covers a body and everything around it that could hold it up.
+fn isBodyCovered(position: vec3f) -> bool {
+  let margin = vec3f(f32(2u * BLOCK_SIZE) + BODY_REACH / params.cellSize, 0.0, 0.0);
+  return isCovered(cellAt(position - margin)) && isCovered(cellAt(position + margin)) &&
+    isCovered(cellAt(position - margin.yyx)) && isCovered(cellAt(position + margin.yyx));
+}
+
+fn moveBody(body: u32) {
+  let massOffset = bodies[body].centerOfMass;
+  orientation = bodies[body].rotation;
+  center = bodies[body].position + rotate(orientation, massOffset);
+  velocity = bodies[body].velocity;
+  spin = bodies[body].spin;
+
+  var force = bodies[body].push;
+  var torque = bodies[body].twist;
+  for (var n = 0u; n < partCount; n++) {
+    let i = parts[n];
+    force += forces[i];
+    torque += torques[i] + cross(colliders[i].center - center, forces[i]);
+    advancePart(i);
+  }
+  velocity += force * bodies[body].inverseMass + params.gravity;
+  spin += applyInverseInertia(body, torque);
+
+  for (var round = 0; round < CONTACT_ROUNDS; round++) {
+    for (var n = 0u; n < partCount; n++) {
+      let i = parts[n];
+      standOnGround(body, i);
+    }
+  }
+  velocity *= min(1.0, MAX_BODY_SPEED / max(length(velocity), 1e-9));
+  spin *= min(1.0, MAX_BODY_SPIN / max(length(spin), 1e-9));
+
+  center += velocity;
+  orientation = turn(orientation, spin);
+  let position = center - rotate(orientation, massOffset);
+  bodies[body].position = position;
+  bodies[body].rotation = orientation;
+  bodies[body].velocity = velocity;
+  bodies[body].spin = spin;
+
+  for (var n = 0u; n < partCount; n++) {
+    let i = parts[n];
+    let place = position + rotate(orientation, attachments[i].heldOffset);
+    colliders[i].center = place;
+    colliders[i].rotation = multiply(orientation, attachments[i].heldRotation);
+    colliders[i].velocity = velocity + cross(spin, place - center) + partVelocity[i];
+    colliders[i].angularVelocity = spin + partSpin[i];
+  }
+}
+
+// Bodies do not touch each other here, so each has its own workgroup.
+@compute @workgroup_size(1)
+fn main(@builtin(workgroup_id) id: vec3u) {
+  let body = id.x;
+  // The first one also measures the solids that belong to no body.
+  let loose = select(body + 1u, 0u, body == 0u);
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    let owner = attachments[i].body;
+    if (owner == body + 1u) {
+      parts[partCount] = i;
+      partCount++;
+    }
+    if (attachments[i].measured == 1u && (owner == body + 1u || owner == loose)) {
+      forces[i] = takeForce(i);
+      torques[i] = takeTorque(i) * colliders[i].radius;
+    }
+  }
+  if (bodies[body].inverseMass > 0.0) {
+    if (isBodyCovered(bodies[body].position)) {
+      moveBody(body);
+    } else {
+      freezeBody(body);
+    }
+  }
+  let share = 1.0 - exp(-params.timeStep / LOAD_SECONDS);
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    let owner = attachments[i].body;
+    if (attachments[i].measured == 1u && (owner == body + 1u || owner == loose)) {
+      attachments[i].force += (forces[i] - attachments[i].force) * share;
+      attachments[i].torque += (torques[i] - attachments[i].torque) * share;
+    }
+  }
+}
+`,os=`// Step 3 of 4: loose solids react to the grains, fall, turn and bounce off the tank.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read_write> colliders: array<Collider, MAX_COLLIDERS>;
+@group(0) @binding(2) var<storage, read_write> reactions: array<Reaction, MAX_COLLIDERS>;
+
+// Those from here on are moved by someone else.
+override ownSlots: u32 = MAX_COLLIDERS;
+
+const BOUNCE = 0.2;
+// Share of the spin kept per substep. Removes the last bit of jitter at rest.
+const SPIN_KEPT = 0.9995;
+
+// How far below its middle a boat keeps its weight, relative to half its height.
+const BALLAST_DEPTH = 0.7;
+
+// How far behind its middle, relative to half its length. The hull is fuller at the stern, so its
+// lift acts there too. Weight in the middle would push the bow down.
+const BALLAST_AFT = 0.21;
+
+// Weight low in the keel turns a tilted boat upright again.
+fn ballastTorque(collider: Collider) -> vec3f {
+  if (!isBoat(collider.shape)) {
+    return vec3f(0.0);
+  }
+  let keel = rotate(collider.rotation, collider.extent * -vec3f(BALLAST_AFT, BALLAST_DEPTH, 0.0));
+  return cross(keel, params.gravity / collider.inverseMass);
+}
+
+// Half the size of the axis-aligned box around the rotated solid.
+fn reach(collider: Collider) -> vec3f {
+  if (collider.shape == SHAPE_SPHERE) {
+    return collider.extent;
+  }
+  return abs(rotate(collider.rotation, vec3f(collider.extent.x, 0.0, 0.0))) +
+    abs(rotate(collider.rotation, vec3f(0.0, collider.extent.y, 0.0))) +
+    abs(rotate(collider.rotation, vec3f(0.0, 0.0, collider.extent.z)));
+}
+
+fn turn(rotation: vec4f, spin: vec3f) -> vec4f {
+  let change = vec4f(
+    rotation.w * spin + cross(spin, rotation.xyz),
+    -dot(spin, rotation.xyz),
+  );
+  return normalize(rotation + 0.5 * change);
+}
+
+@compute @workgroup_size(MAX_COLLIDERS)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let index = id.x;
+  if (index >= ownSlots) {
+    return;
+  }
+  var collider = loadCollider(index);
+  if (collider.shape == SHAPE_NONE || collider.inverseMass == 0.0) {
+    return;
+  }
+  if (!isCovered(cellAt(collider.center))) {
+    // There is nothing to hold it up.
+    colliders[index].velocity = vec3f(0.0);
+    colliders[index].angularVelocity = vec3f(0.0);
+    return;
+  }
+  let force = takeForce(index);
+  let torque = collider.radius * takeTorque(index);
+
+  collider.velocity += (force + collider.push) * collider.inverseMass + params.gravity;
+  let localTorque = unrotate(
+    collider.rotation,
+    torque + collider.twist + ballastTorque(collider),
+  );
+  collider.angularVelocity += rotate(collider.rotation, localTorque * collider.inverseInertia);
+  collider.angularVelocity *= SPIN_KEPT;
+  collider.velocity = clamp(collider.velocity, vec3f(-0.5), vec3f(0.5));
+
+  collider.center += collider.velocity;
+  collider.rotation = turn(collider.rotation, collider.angularVelocity);
+
+  let size = vec3f(params.worldSize);
+  let margin = min(reach(collider), 0.5 * size);
+  let inside = clamp(collider.center, margin, size - margin);
+  let hit = inside != collider.center;
+  let inwards = (inside - collider.center) * collider.velocity > vec3f(0.0);
+  collider.velocity = select(collider.velocity, -BOUNCE * collider.velocity, hit & !inwards);
+  collider.center = inside;
+
+  storeCollider(index, collider);
+}
+`,ss=`// Step 1 of 4: every particle adds its mass, momentum and internal forces to nearby grid nodes.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read> particles: array<StoredParticle>;
+@group(0) @binding(2) var<storage, read_write> accumulator: array<AccumulatorCell>;
+@group(0) @binding(3) var<storage, read> blockStates: array<u32>;
+@group(0) @binding(4) var<uniform> materials: array<Material, MAX_MATERIALS>;
+@group(0) @binding(5) var<storage, read> activeGroups: array<u32>;
+
+// Without the list, all particles have their turn.
+override usesList: bool = false;
+
+// Resists only compression and expansion. It stops a pile from ringing like a spring, and leaves
+// sliding to friction.
+const BULK_VISCOSITY = 0.12;
+
+// Particles that are next to each other in memory mostly share a block. They add up what they give
+// to the nodes around it in here first, since many of them writing to the same place in a buffer
+// have to wait for each other.
+override usesTile: bool = false;
+const TILE = BLOCK_SIZE + 2u;
+const TILE_NODES = TILE * TILE * TILE;
+var<workgroup> tile: array<array<atomic<i32>, 4>, TILE_NODES>;
+var<workgroup> tileBlock: vec3u;
+
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) local: u32) {
+  var first = group.x;
+  if (usesList) {
+    first = activeGroups[first];
+  }
+  first *= 64u;
+  if (!usesTile) {
+    scatter(first + local, vec3u(0u));
+    return;
+  }
+  if (local == 0u) {
+    let middle = min(first + 32u, params.particleCount - 1u);
+    tileBlock = cellAt(particlePosition(middle)) / BLOCK_SIZE;
+  }
+  let block = workgroupUniformLoad(&tileBlock);
+  scatter(first + local, block);
+  workgroupBarrier();
+  for (var i = local; i < TILE_NODES; i += 64u) {
+    let mass = atomicLoad(&tile[i][3]);
+    if (mass == 0) {
+      continue;
+    }
+    let place = vec3u(i % TILE, (i / TILE) % TILE, i / (TILE * TILE));
+    let node = nodeAt(vec3i(block * BLOCK_SIZE + place) - 1).index;
+    atomicAdd(&accumulator[node].momentumX, atomicLoad(&tile[i][0]));
+    atomicAdd(&accumulator[node].momentumY, atomicLoad(&tile[i][1]));
+    atomicAdd(&accumulator[node].momentumZ, atomicLoad(&tile[i][2]));
+    atomicAdd(&accumulator[node].mass, mass);
+  }
+}
+
+fn scatter(index: u32, block: vec3u) {
+  if (index >= params.particleCount) {
+    return;
+  }
+  let cell = cellAt(particlePosition(index));
+  let state = blockStates[blockOf(cell)];
+  if (state == ASLEEP || !isCovered(cell)) {
+    return;
+  }
+  let particle = loadParticle(index);
+  let material = materials[particle.kind & 15u];
+
+  // Hooke's law on the logarithmic strain, with both Lamé constants equal. Per unit of density.
+  let shearModulus = SHEAR_SHARE * params.stiffness;
+  let s = particle.shear;
+  let strain = mat3x3f(
+    particle.strain.x, s.x, s.y,
+    s.x, particle.strain.y, s.z,
+    s.y, s.z, particle.strain.z,
+  );
+  let volumeStrain = dot(particle.strain, vec3f(1.0));
+  let identity = mat3x3f(1, 0, 0, 0, 1, 0, 0, 0, 1);
+  var affine = mat3x3f(particle.affineX, particle.affineY, particle.affineZ);
+  var velocity = particle.velocity;
+  if (state == BORDER) {
+    affine = mat3x3f();
+    velocity = vec3f(0.0);
+  }
+  let divergence = affine[0].x + affine[1].y + affine[2].z;
+  let damping = select(0.0, BULK_VISCOSITY * divergence, volumeStrain < 0.0);
+  let stress = strain * (2.0 * shearModulus) + identity * (shearModulus * volumeStrain + damping) +
+    (affine + transpose(affine)) * material.viscosity;
+
+  // MLS-MPM: the stress term joins the affine velocity, so one matrix carries both.
+  // The 4 is the inverse inertia of the quadratic kernel.
+  let affineMomentum = affine - stress * 4.0;
+
+  let kernel = kernelAt(particle.position);
+  let inTile = usesTile && all(cell / BLOCK_SIZE == block);
+  let corner = kernel.base - vec3i(block * BLOCK_SIZE) + 1;
+  for (var z = 0; z < 3; z++) {
+    for (var y = 0; y < 3; y++) {
+      for (var x = 0; x < 3; x++) {
+        let mass = material.density * kernel.weights[x].x * kernel.weights[y].y * kernel.weights[z].z;
+        let toNode = vec3f(vec3i(x, y, z) - 1) - kernel.fraction;
+        let node = nodeAt(kernel.base + vec3i(x, y, z));
+        let momentum = mass * node.mirror * (velocity + affineMomentum * toNode);
+        if (inTile) {
+          let place = vec3u(corner + vec3i(x, y, z));
+          let i = place.x + TILE * (place.y + TILE * place.z);
+          atomicAdd(&tile[i][0], toFixed(momentum.x));
+          atomicAdd(&tile[i][1], toFixed(momentum.y));
+          atomicAdd(&tile[i][2], toFixed(momentum.z));
+          atomicAdd(&tile[i][3], toFixed(mass));
+          continue;
+        }
+        atomicAdd(&accumulator[node.index].momentumX, toFixed(momentum.x));
+        atomicAdd(&accumulator[node.index].momentumY, toFixed(momentum.y));
+        atomicAdd(&accumulator[node.index].momentumZ, toFixed(momentum.z));
+        atomicAdd(&accumulator[node.index].mass, toFixed(mass));
+      }
+    }
+  }
+}
+`,cs=`// What the grains did to each loose solid during a substep, in fixed point.\r
+//\r
+// Torque is divided by the solid's radius, so it stays in the same range as the force.\r
+const REACTION_SCALE = 16384.0;\r
+\r
+struct Reaction {\r
+  force: array<atomic<i32>, 3>,\r
+  torque: array<atomic<i32>, 3>,\r
+}\r
+`,ls=`// Hands what the grains did to the solids of the water engine over to that engine, which moves them.
+
+@group(0) @binding(0) var<storage, read_write> grainReactions: array<Reaction>;
+@group(0) @binding(1) var<storage, read_write> reactions: array<Reaction, MAX_COLLIDERS>;
+@group(0) @binding(2) var<storage, read_write> attachments: array<Attachment>;
+
+override steps: f32 = 1.0;
+// Share of each substep in the average that is read back.
+override loadShare: f32 = 1.0;
+
+@compute @workgroup_size(1)
+fn main() {
+  // A substep of the water is longer, so the same momentum is a larger number there.
+  let scale = steps * REACTION_SCALE / GRAIN_REACTION_SCALE;
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    let own = FIRST_BORROWED + i;
+    var forces = vec3f(0.0);
+    var torques = vec3f(0.0);
+    for (var axis = 0; axis < 3; axis++) {
+      let force = f32(atomicExchange(&grainReactions[own].force[axis], 0));
+      let torque = f32(atomicExchange(&grainReactions[own].torque[axis], 0));
+      atomicAdd(&reactions[i].force[axis], i32(round(force * scale)));
+      atomicAdd(&reactions[i].torque[axis], i32(round(torque * scale)));
+      forces[axis] = force / GRAIN_REACTION_SCALE;
+      torques[axis] = torque / GRAIN_REACTION_SCALE;
+    }
+    attachments[own].force = mix(attachments[own].force, forces, loadShare);
+    attachments[own].torque = mix(attachments[own].torque, torques, loadShare);
+  }
+}
+`,us=`// Sleep, part 2: blocks next to a restless one stay awake, and those around them keep pushing.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read> restlessness: array<u32>;
+@group(0) @binding(2) var<storage, read_write> blockStates: array<u32>;
+@group(0) @binding(3) var<storage, read_write> listing: Listing;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let count = vec3i(params.blockCount);
+  if (id.x >= arrayLength(&blockStates)) {
+    return;
+  }
+  let index = i32(id.x);
+  let block = vec3i(index % count.x, (index / count.x) % count.y, index / (count.x * count.y));
+  var state = ASLEEP;
+  for (var z = -2; z <= 2; z++) {
+    for (var y = -2; y <= 2; y++) {
+      for (var x = -2; x <= 2; x++) {
+        var other = block + vec3i(x, y, z);
+        if (params.isLooped == 1) {
+          other.x = (other.x + count.x) % count.x;
+        }
+        if (WINDOWED) {
+          // Those on the other side of the window sleep, so it does not matter that they are far away.
+          other = vec3i((other.x + count.x) % count.x, other.y, (other.z + count.z) % count.z);
+        }
+        if (any(other < vec3i(0)) || any(other >= count)) {
+          continue;
+        }
+        let restless = restlessness[blockIndex(vec3u(other))];
+        let distance = max(abs(x), max(abs(y), abs(z)));
+        if ((restless & RESTLESS) != 0u) {
+          state = max(state, select(BORDER, AWAKE, distance <= 1));
+        } else if ((restless & TOUCHED) != 0u && distance <= 1) {
+          // Something rests on it. Those around it only have to move once its grains do.
+          state = max(state, select(BORDER, AWAKE, distance == 0));
+        }
+      }
+    }
+  }
+  if (WINDOWED) {
+    if ((restlessness[id.x] & (3u * ENTERING)) != 0u) {
+      state = max(state, BORDER);
+    }
+    // Nothing moves next to the edge of the window, where the grid ends.
+    let toEdge = blocksToEdge(vec3u(block), params.windowOrigin);
+    if (toEdge < 2) {
+      state = select(min(state, BORDER), ASLEEP, toEdge < 1);
+    }
+  }
+  if (blockStates[id.x] != state) {
+    blockStates[id.x] = state;
+    atomicStore(&listing.changed, 1u);
+  }
+}
+`,ds=`// Reading what the grains did to a solid also empties it for the next substep.
+
+fn takeForce(index: u32) -> vec3f {
+  return vec3f(vec3i(
+    atomicExchange(&reactions[index].force[0], 0),
+    atomicExchange(&reactions[index].force[1], 0),
+    atomicExchange(&reactions[index].force[2], 0),
+  )) / REACTION_SCALE;
+}
+
+fn takeTorque(index: u32) -> vec3f {
+  return vec3f(vec3i(
+    atomicExchange(&reactions[index].torque[0], 0),
+    atomicExchange(&reactions[index].torque[1], 0),
+    atomicExchange(&reactions[index].torque[2], 0),
+  )) / REACTION_SCALE;
+}
+`,ec=`// Blocks between a stored block and the nearest side of a window that starts at \`origin\`, or -1 when
+// the window does not cover the block of the tank that is stored there now.
+fn blocksToEdge(stored: vec3u, origin: vec3u) -> i32 {
+  let block = vec3i(cellStoredAt(stored * BLOCK_SIZE) / BLOCK_SIZE);
+  let place = block.xz - vec2i(origin.xz / BLOCK_SIZE);
+  let toEdge = min(place, vec2i(params.blockCount.xz) - 1 - place);
+  return max(min(toEdge.x, toEdge.y), -1);
+}
+`,tc=`// Step 2 of 4: turn accumulated momentum into velocity, then apply gravity, stirring and solids.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read_write> accumulator: array<AccumulatorCell>;
+// xyz is velocity, w is mass.
+@group(0) @binding(2) var<storage, read_write> grid: array<vec4f>;
+@group(0) @binding(3) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+@group(0) @binding(4) var<storage, read_write> reactions: array<Reaction, MAX_COLLIDERS>;
+@group(0) @binding(5) var<storage, read> blockStates: array<u32>;
+@group(0) @binding(6) var<storage, read> ground: array<vec2f>;
+// All zero for solids without anything special.
+@group(0) @binding(7) var<storage, read> attachments: array<Attachment, MAX_COLLIDERS>;
+@group(0) @binding(8) var<storage, read> activeBlocks: array<u32>;
+
+// Without it, all blocks have their turn.
+override usesList: bool = false;
+
+// Cells per substep. Only reached by stray grains and very fast colliders.
+const MAX_SPEED = 0.9;
+// Slope of the faces of a solid that look down.
+const BELOW = -0.1;
+
+// Pushes material near the pointer ray along with the pointer.
+fn stir(velocity: vec3f, position: vec3f) -> vec3f {
+  if (params.stirStrength == 0.0) {
+    return velocity;
+  }
+  let offset = position - params.stirOrigin;
+  let fromRay = offset - params.stirDirection * dot(offset, params.stirDirection);
+  let falloff = 1.0 - smoothstep(0.3, 1.0, length(fromRay) / params.stirRadius);
+  // Motion along the ray is left alone, since the pointer says nothing about it.
+  let across = velocity - params.stirDirection * dot(velocity, params.stirDirection);
+  return velocity + (params.stirVelocity - across) * falloff * params.stirStrength;
+}
+
+// Gives a loose solid the momentum it took from the grains. This is what holds it up.
+fn react(index: u32, arm: vec3f, momentum: vec3f) {
+  let torque = cross(arm, momentum) / colliders[index].radius;
+  for (var axis = 0; axis < 3; axis++) {
+    atomicAdd(&reactions[index].force[axis], i32(round(momentum[axis] * REACTION_SCALE)));
+    atomicAdd(&reactions[index].torque[axis], i32(round(torque[axis] * REACTION_SCALE)));
+  }
+}
+
+// One bit for each solid that reaches into this block, so that its cells can leave out all others.
+var<workgroup> nearby: array<atomic<u32>, (MAX_COLLIDERS + 31u) / 32u>;
+
+// Each of the 64 cells looks at one solid for the whole block.
+fn findNearby(slot: u32, middle: vec3f) {
+  if (slot < MAX_COLLIDERS && colliders[slot].shape != SHAPE_NONE &&
+    distance(middle, colliders[slot].center) < colliders[slot].radius + f32(BLOCK_SIZE)) {
+    atomicOr(&nearby[slot / 32u], 1u << (slot % 32u));
+  }
+}
+
+// Grains can leave a solid but not enter it, and rub against it with Coulomb friction.
+fn collideWithSolids(velocity: vec3f, position: vec3f, mass: f32) -> vec3f {
+  var result = velocity;
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    if ((atomicLoad(&nearby[i / 32u]) >> (i % 32u)) == 0u) {
+      // Nothing else in this word.
+      i |= 31u;
+      continue;
+    }
+    if (((atomicLoad(&nearby[i / 32u]) >> (i % 32u)) & 1u) == 0u) {
+      continue;
+    }
+    let collider = loadCollider(i);
+    let surface = colliderSurface(collider, position);
+    if (surface.distance >= 0.0) {
+      continue;
+    }
+    let relative = result - colliderVelocityAt(collider, position) -
+      beltVelocity(attachments[i].belt, collider.rotation, surface.normal);
+    let approach = min(dot(relative, surface.normal), 0.0);
+    let along = relative - surface.normal * dot(relative, surface.normal);
+    let ownFriction = attachments[i].friction;
+    let friction = select(params.colliderFriction, ownFriction, ownFriction > 0.0);
+    let grip = min(friction * -approach / max(length(along), 1e-9), 1.0);
+    let push = -surface.normal * approach - along * grip;
+    result += push;
+    if (collider.inverseMass > 0.0 || attachments[i].measured == 1u) {
+      // A tool that digs is thinner than the grid allows, so the ground below hardly holds it up.
+      let felt = select(1.0, 1.0 - attachments[i].digs, surface.normal.y < BELOW);
+      react(i, position - collider.center, -push * mass * felt);
+    }
+  }
+  return result;
+}
+
+// One workgroup for each block of 4³ cells.
+@compute @workgroup_size(4, 4, 4)
+fn main(
+  @builtin(workgroup_id) group: vec3u,
+  @builtin(local_invocation_id) local: vec3u,
+  @builtin(local_invocation_index) order: u32,
+) {
+  var block = group.x;
+  if (usesList) {
+    block = activeBlocks[block];
+  }
+  let size = params.gridSize;
+  let blocks = params.blockCount;
+  let corner = vec3u(block % blocks.x, (block / blocks.x) % blocks.y, block / (blocks.x * blocks.y));
+  let cell = corner * BLOCK_SIZE + local;
+  let first = vec3f(cellStoredAt(corner * BLOCK_SIZE));
+  findNearby(order, first + 0.5 * f32(BLOCK_SIZE));
+  workgroupBarrier();
+  if (any(cell >= size)) {
+    return;
+  }
+  let index = cell.x + size.x * (cell.y + size.y * cell.z);
+  // Reading also empties the accumulator for the next substep. Do it before any early return.
+  var mass = fromFixed(atomicExchange(&accumulator[index].mass, 0));
+  let momentum = vec3f(
+    fromFixed(atomicExchange(&accumulator[index].momentumX, 0)),
+    fromFixed(atomicExchange(&accumulator[index].momentumY, 0)),
+    fromFixed(atomicExchange(&accumulator[index].momentumZ, 0)),
+  );
+  let state = blockStates[block];
+  if (state == ASLEEP) {
+    // Nothing arrived, but the resting mass is still there.
+    grid[index] = vec4f(0.0, 0.0, 0.0, grid[index].w);
+    return;
+  }
+  if (mass <= 0.0) {
+    grid[index] = vec4f(0.0, 0.0, 0.0, select(0.0, grid[index].w, state == BORDER));
+    return;
+  }
+
+  let position = vec3f(cellStoredAt(cell)) + 0.5;
+  var velocity = momentum / mass + params.gravity;
+  velocity = stir(velocity, position);
+  velocity = collideWithSolids(velocity, position, mass);
+  // The part of the ground that is not made of particles does not move.
+  if (position.y < ground[cell.x + size.x * cell.z].x) {
+    velocity = vec3f(0.0);
+  }
+  velocity *= min(1.0, MAX_SPEED / max(length(velocity), 1e-6));
+  // Grains that hardly move rub to a halt, where an elastic solid would keep trembling.
+  velocity *= 1.0 - params.settling * (1.0 - smoothstep(1.0, 2.0, length(velocity) / params.sleepSpeed));
+
+  if (state == BORDER) {
+    // Sleeping neighbours add nothing here, so do not forget the mass they had.
+    mass = max(mass, grid[index].w);
+  }
+  grid[index] = vec4f(velocity, mass);
+}
+`,nc={nothing:0,itself:65535},rc=16,ic=16,ac=24,oc=16384,sc=.02,cc=4,lc=.5,uc=.4,dc=.02,el=0x80000000,tl=268435456,nl=0xfffffff,rl=.08,il=.3,al=64,ol=2,sl=15360,cl=class{device;config;particleBuffer;paramsBuffer;materialBuffer;groundBuffer;colliders;colliderBuffer;packed;hasGround;constantsWgsl;cellCount;blockTotal;materials;#e=new P(ue);#t=[];#n;#r;#i;#a;#o;#s;#c=!0;#l;#u;land;#d;#f;#p=null;#m;#h;#g=[0,0,0];#_=!1;#v=[0,0,0];#y=0;#b=[0,0];#x=!0;#S=[];#C=0;#w=0;#T=0;#E=[0,0,0];#D=[];#O=1;constructor(e,t,n){this.device=e,this.config=t;let{gridSize:r,maxParticles:a,cellSize:o,timeStep:s}=t,{shared:c,land:l}=n;if(l&&!c)throw new i(`invalid-option`,`Living ground needs water`);this.materials=n.materials,this.packed=n.packParticles??!0,this.hasGround=n.ground!==void 0||l!==void 0,this.#o=n.sleep??!0,this.#l=n.sortEvery??12,l&&this.#l<1&&(this.#l=12),this.cellCount=r[0]*r[1]*r[2],this.#i=r.map(e=>Math.ceil(e/4));let u=this.#i[0]*this.#i[1]*this.#i[2];this.blockTotal=u,this.#m=n.ground,this.#h=new Float32Array(r[0]*r[2]*2);let{STORAGE:d,UNIFORM:f,COPY_DST:p,COPY_SRC:m}=GPUBufferUsage,h=(t,n,r)=>{let i=e.createBuffer({label:t,size:n,usage:r});return this.#t.push(i),i};this.particleBuffer=h(`grains`,a*nt(this.packed),d|p|m);let g=this.cellCount,v=h(`grain accumulator`,g*rc,d),y=h(`grain grid`,g*ic,d|p),b=h(`moisture`,g*4,d);this.paramsBuffer=h(`grain params`,ue.size,f|p),this.#d=h(`next grain params`,ue.size,m|p),this.materialBuffer=h(`materials`,et.size*8,f|p),this.groundBuffer=h(`ground`,r[0]*r[2]*8,d|p),this.#n=h(`restlessness`,u*4,d|p),this.#r=h(`block states`,u*4,d|p|m),e.queue.writeBuffer(this.#r,0,new Uint32Array(u).fill(ol));let x=c?32:48;this.colliders=new oi(e,t,x),this.colliderBuffer=this.colliders.buffer;let{attachmentBuffer:S,bodyBuffer:C}=this.colliders.bodies,w=h(`grain reactions`,48*ac,d);this.#a=Math.max(Math.round(uc/(s*cc)),2);let T=n.dryingTime??60,ee=Math.max(n.seepage??.003,1e-6),E=n.stepsPerWaterStep??1;this.#e.set(0,{gridSize:r,worldSize:t.worldSize,stiffness:t.stiffness,timeStep:s,cellSize:o,isLooped:+!!t.isLooped,isFloorRough:n.floor===`smooth`?0:1,colliderFriction:n.colliderFriction??.5,blockCount:this.#i,sleepSpeed:(n.sleepSpeed??dc)*s/o,settling:1-Math.exp(-s/rl),sleepDelay:this.#a,drying:Number.isFinite(T)?1-Math.exp(-s/Math.max(T,.01)):0,drag:9.81/ee*s,erosionSpeed:(n.erosionSpeed??.25)*s*E/o}),this.#k(),this.#A(),this.constantsWgsl=[`const PARTICLES_PER_CELL = 4.0;`,`const SHEAR_SHARE = ${_};`,`const BLOCK_SIZE = 4u;
+`,`const TOUCHED = 0x${el.toString(16)}u;`,`const ENTERING = 0x${tl.toString(16)}u;`,`const RESTLESS = 0x${nl.toString(16)}u;`,`const WINDOWED = ${t.isWindowed};`,`const LIVING = ${l!==void 0};`,`const BODY_GROUND = ${+!!l}u;
+`].join(`
+`),this.#s=this.#o&&(n.activeLists??!0)?new dn(e,{params:this.paramsBuffer,particles:this.particleBuffer,blockStates:this.#r,packed:this.packed,maxParticles:a,blocks:u,constants:this.constantsWgsl}):null,this.land=l&&c?new no(e,t,l,{params:this.paramsBuffer,particles:this.particleBuffer,materials:this.materialBuffer,colliders:this.colliderBuffer,restlessness:this.#n,grid:y,waterGrid:c.gridBuffer,ground:this.groundBuffer,packed:this.packed,capacity:a,constants:this.constantsWgsl,seabed:n.seabed??null}):null,l&&(this.#C=a);let D=+!!this.#s,O=this.#s?null:h(`no list`,32,d),te=this.#s?.blockList??O,ne=this.#s?.particleList??O,re=this.#s?.listing??O,k=[this.constantsWgsl,V],A=[it,li],{paramsBuffer:j,particleBuffer:ie,colliderBuffer:M,groundBuffer:N,materialBuffer:ae}=this;this.#f={particlesToGrid:H(e,`grains to grid`,[...k,B(this.packed),z,is,co,ss],[j,ie,v,this.#r,ae,ne],{usesList:D,usesTile:+(this.#l>0)}),updateGrid:H(e,`update grain grid`,[...k,...A,st,lo,co,cs,tc],[j,v,y,M,w,this.#r,N,S,te],{usesList:D}),moveColliders:H(e,`move colliders`,[...k,...A,at,cs,ds,os],[j,M,w],{ownSlots:x}),moveBodies:H(e,`move bodies`,[...k,...A,st,ct,lo,cs,ds,as],[j,M,w,S,C,this.land?.cover??N,N]),coupling:c?function(e,t,n,r){let{base:i,params:a,grid:o,moisture:s,blockStates:c,restlessness:l,ground:u}=r,{activeBlocks:d,roles:f,colliders:p,bodies:m,turn:h,reactions:g,attachments:_,timeStep:v}=r,y=`const FIRST_BORROWED = 32u;
+`,b=r=>H(e,`couple water`,[...i,es],[a,t.gridBuffer,o,s,c,l,u,d],{steps:n,isLast:r});return{borrowColliders:H(e,`borrow colliders`,[t.colliderWgsl,ot,ct,y,`const ROLE_SAME = ${nc.itself}u;
+`,uo],[t.colliderBuffer,f,p,m,h,a],{steps:n}),coupleAwake:b(0),coupleAll:b(1),returnReactions:H(e,`return reactions`,[`const MAX_COLLIDERS = 16;
+`,t.reactionWgsl,y,`const GRAIN_REACTION_SCALE = ${oc}.0;
+`,L.wgsl,ls],[g,t.reactionBuffer,_],{steps:n,loadShare:Math.min(v/lc,1)})}}(e,c,E,{base:k,params:j,grid:y,moisture:b,blockStates:this.#r,restlessness:this.#n,ground:N,activeBlocks:te,roles:this.#p=h(`roles`,64,d|p),colliders:M,bodies:C,turn:h(`turn`,4,d),reactions:w,attachments:S,timeStep:s}):null,gridToParticles:H(e,`grid to grains`,[...k,...A,B(this.packed,!0),z,is,rs],[j,ie,y,M,this.#r,N,b,ae,this.#n,ne],{usesList:D}),disturbBlocks:H(e,`disturb blocks`,[...k,...A,st,ns],[j,this.#n,M,S,y]),sleepBlocks:H(e,`sleep blocks`,[...k,ec,un,us],[j,this.#n,this.#r,re]),enterBlocks:H(e,`enter blocks`,[...k,ec,ts],[j,this.#n,y,b])},this.#u=this.#l>0?new ar(e,{params:j,particles:ie,packed:this.packed,blocks:u,constants:this.constantsWgsl}):null,this.wake()}get particleCount(){return this.#C}get room(){return this.config.maxParticles-this.#C}get origin(){return this.#g}moveWindow(e){if(e.every((e,t)=>e===this.#g[t]))return;let t=this.#_?null:this.#g;t&&(this.#v=t),this.#g=e,this.#_=!0,this.#e.set(0,{windowOrigin:e,...t&&{previousOrigin:t}}),this.#A(t??void 0)}setFocus(e,t){this.land&&(this.land.update(e,t),Math.hypot(e[0]-this.#b[0],e[1]-this.#b[1])<4*this.config.cellSize||(this.#b=e,this.#x=!0))}setBorrowedShift(e){this.#e.set(0,{borrowedShift:e})}get blockStates(){return this.#r}addSeeds(e,t){this.addParticles({positions:e.positions,material:e.materials,wetness:e.wetness,strain:t})}addParticles(e){let{positions:t,material:n,wetness:r=0,velocity:i=[0,0,0],strain:a}=e,o=Math.min(t.length/3,this.room);if(o===0)return;let{tankOrigin:s,cellSize:c}=this.config,l=this.#M(i),u=nt(this.packed)/4,d=new Float32Array(o*u),f=new Uint32Array(d.buffer),{offsets:p}=de,m=this.packed?{velocity:3,strain:6,wetness:13}:{velocity:p.velocity/4,strain:p.strain/4,wetness:p.wetness/4},h=new Set;for(let e=0;e<o;e++){let i=e*u,o=0,g=1;for(let n=0;n<3;n++){let r=(t[e*3+n]-s[n])/c;d[i+n]=r,d[i+m.velocity+n]=l[n],d[i+m.strain+n]=a?.[e*3+n]??0;let u=this.#i[n],f=Math.ceil(this.config.worldSize[n]/4)-1,p=Math.min(Math.max(Math.floor(r/4),0),f)%u;o+=g*p,g*=u}h.size<=al&&h.add(o),d[i+m.wetness]=typeof r==`number`?r:r[e];let _=(typeof n==`number`?n:n[e])|this.#j()<<4;this.packed?(f[i+18]=sl<<16,f[i+20-1]=_|-65536):(d[i+p.density/4]=1,d[i+p.bond/4]=1,f[i+p.kind/4]=_)}if(this.device.queue.writeBuffer(this.particleBuffer,this.#C*u*4,d),this.#C+=o,this.#c=!0,h.size>al){this.wake();return}let g=new Uint32Array([this.#a]);for(let e of h)this.device.queue.writeBuffer(this.#n,e*4,g)}clear(){this.land?.reset(),this.#x=!0,this.land||(this.#C=0),this.#O=1,this.#c=!0,this.wake()}wake(){let e=new Uint32Array(this.#n.size/4).fill(this.#a);this.device.queue.writeBuffer(this.#n,0,e)}setGravity(e){if(e.every((e,t)=>e===this.#E[t]))return;this.#E=e;let{timeStep:t,cellSize:n}=this.config;this.#e.set(0,{gravity:s(e,t**2/n)}),this.wake()}setStir(e){e?this.#e.set(0,{stirOrigin:function(e,t){let{tankOrigin:n,cellSize:r}=e;return[(t[0]-n[0])/r,(t[1]-n[1])/r,(t[2]-n[2])/r]}(this.config,e.origin),stirDirection:e.direction,stirRadius:e.radius/this.config.cellSize,stirVelocity:this.#M(e.velocity),stirStrength:1-Math.exp(-this.config.timeStep/sc)}):this.#e.set(0,{stirStrength:0})}setColliders(e,t){this.noticeColliders(e),this.colliders.update(e,t)}borrowColliders(e){if(e.length===this.#S.length&&e.every((e,t)=>e===this.#S[t])||!this.#p)return;this.#S=e,this.colliders.bodies.borrow(e);let t=e.map(e=>!e||e.waterOnly?nc.nothing:e.hollow?se.container:nc.itself);this.device.queue.writeBuffer(this.#p,0,new Uint32Array(t)),this.wake()}noticeColliders(e){e.length===this.#D.length&&e.every((e,t)=>e===this.#D[t])||(this.#D=[...e],this.wake())}step(e,t,n){if(t===0)return;this.beginFrame(e,n);let r=e.beginComputePass({label:`granular simulation`,...n?.pass(`solver`)});for(let e=0;e<t;e++)this.substep(r);r.end()}beginFrame(e,t){this.#e.set(0,{particleCount:this.#C});let{land:n}=this;if(n?.prepare(this.#g),this.#_&&n&&!n.isNew?(this.#e.set(0,{windowOrigin:this.#v}),this.device.queue.writeBuffer(this.paramsBuffer,0,this.#e.data),this.#e.set(0,{windowOrigin:this.#g}),this.device.queue.writeBuffer(this.#d,0,this.#e.data),n.survey(e),e.copyBufferToBuffer(this.#d,0,this.paramsBuffer,0,ue.size)):this.device.queue.writeBuffer(this.paramsBuffer,0,this.#e.data),this.#_){let t=e.beginComputePass({label:`enter blocks`});W(t,this.#f.enterBlocks,this.blockTotal),t.end(),this.#c=!0}let r=(this.#w-this.#y)*this.config.timeStep,i=this.#T++%this.#l===0||this.#_||n!==null&&(this.#x||r>il);this.#_=!1,this.#u&&this.#C!==0&&i&&(this.#x=!1,this.#y=this.#w,n?.survey(e),this.#u.record(e,this.#C,t?.pass(`sort`)),n?.seed(e),this.#c=!0)}substep(e,t=!0){let{coupling:n,...r}=this.#f;n&&U(e,n.borrowColliders);let i=this.#w++%cc===0&&this.#o;i&&(U(e,r.disturbBlocks,this.#n.size/4),U(e,r.sleepBlocks,this.#r.size/4));let a=this.#r.size/4;this.#s?(this.#c?this.#s.update(e,`always`):i&&this.#s.update(e,`if changed`),this.#c=!1,this.#s.runParticles(e,r.particlesToGrid),this.#s.runBlocks(e,r.updateGrid)):(this.#C>0&&U(e,r.particlesToGrid,this.#C),W(e,r.updateGrid,a)),n&&(t?W(e,n.coupleAll,a):this.#s?this.#s.runBlocks(e,n.coupleAwake):W(e,n.coupleAwake,a),U(e,n.returnReactions)),U(e,r.moveColliders),this.colliders.bodies.active&&W(e,r.moveBodies,8),this.#s?this.#s.runParticles(e,r.gridToParticles):this.#C>0&&U(e,r.gridToParticles,this.#C)}destroy(){for(let e of this.#t)e.destroy();this.#u?.destroy(),this.#s?.destroy(),this.land?.destroy(),this.colliders.destroy()}#k(){let e=new P(et,8);this.materials.forEach((t,n)=>{e.set(n,{...function(e,t){let{cellSize:n,timeStep:r,stiffness:i}=t,a=Math.sin(e.friction*Math.PI/180),o=Math.SQRT2*a*(5/6),s=5/3*(i*_),c=Math.max(a/Math.sqrt(1-a*a),.1),l=t=>{let i=t/e.density*(r/n)**2;return Math.min(i/c/s,oo)};return{density:e.density/ao,frictionSlope:o,tension:l(e.cohesion),dampTension:l(e.dampCohesion),brittleness:e.brittleness,healing:1-Math.exp(-e.healing*r),viscosity:Math.min(e.viscosity*r/n**2,so),springiness:e.springiness,variation:e.variation,color:ro(e.color),grainSize:e.grainSize}}(t,this.config)})}),this.device.queue.writeBuffer(this.materialBuffer,0,e.data)}#A(e){if(!this.#m||this.land)return;let{gridSize:t,cellSize:n,tankOrigin:r}=this.config,[i,,a]=this.#g,o=(n,r)=>e&&n>=e[r]&&n<e[r]+t[r];for(let e=a;e<a+t[2];e++)for(let a=i;a<i+t[0];a++){if(o(a,0)&&o(e,2))continue;let{height:i,material:s}=this.#m(r[0]+(a+.5)*n,r[2]+(e+.5)*n),c=(a%t[0]+t[0]*(e%t[2]))*2;this.#h[c]=i/n,this.#h[c+1]=s}this.device.queue.writeBuffer(this.groundBuffer,0,this.#h)}#j(){return this.#O=Math.imul(this.#O,0x41c64e6d)+12345,this.#O>>>16&4095}#M(e){return s(e,this.config.timeStep/this.config.cellSize)}},ll=.25,ul=.6,dl=.618034,eu=.754878,tu=(e,t)=>((e*dl+t*eu)%1-.5)*ul,nu=e=>typeof e==`number`?()=>e:e;function ru(e,t,n,r=0){let{wetness:i=r}=e,[a,o]=[n.width/2,n.depth/2],s=e=>Math.min(Math.max(e,0),n.height);if(`min`in e){let[n,r]=[s(e.min[1]),s(e.max[1])];return{material:t,wetness:i,min:[Math.max(e.min[0],-a),Math.max(e.min[2],-o)],max:[Math.min(e.max[0],a),Math.min(e.max[2],o)],base:()=>n,top:()=>r}}let c=nu(e.base??0),l=nu(e.height),{min:u=[-1/0,-1/0],max:d=[1/0,1/0]}=e.area??{};return{material:t,wetness:i,min:[Math.max(u[0],-a),Math.max(u[1],-o)],max:[Math.min(d[0],a),Math.min(d[1],o)],base:(e,t)=>s(c(e,t)),top:(e,t)=>s(l(e,t))}}var iu=({min:e,max:t},n,r)=>n>=e[0]&&n<=t[0]&&r>=e[1]&&r<=t[1];function au(e,t,n,r){return e.some(e=>iu(e,t,r)&&n>=e.base(t,r)&&n<=e.top(t,r))}var ou=.35,su=.3,cu=.6,lu=class{materials;layers;ground;height;share;#e;#t;#n;#r=null;constructor(e,t,n){let{fill:r=su,material:a=`sand`,materials:o={},emitters:s=[]}=e;if(typeof r==`number`&&!(r>=0&&r<=1))throw new i(`invalid-option`,`fill must be between 0 and 1`);this.#t=e,this.#n=n;let c=typeof r==`number`?r>0?[{height:t.height*r}]:[]:r,l=[a,...c.map(e=>e.material??a)];for(let e of s)l.push(e.material??a);let u=new Set([...l,...Object.keys(o)]);if(u.size>8)throw new i(`invalid-option`,`At most 8 materials can be used`);this.#e=[...new Set([...u,...Object.keys(io)])].slice(0,8),this.materials=this.#e.map(e=>function(e){let{base:t=`sand`,...n}=typeof e==`string`?{base:e}:e;if(!(t in io))throw new i(`invalid-option`,`Unknown material "${String(t)}"`);let r=Object.entries(n).filter(([,e])=>e!==void 0),a={...io[t],...Object.fromEntries(r)};if(!(a.density>0))throw new i(`invalid-option`,`density must be greater than 0`);if(!(a.friction>=0&&a.friction<80))throw new i(`invalid-option`,`friction must be between 0 and 80 degrees`);for(let e of[`cohesion`,`dampCohesion`,`brittleness`,`healing`,`viscosity`])if(!(a[e]>=0))throw new i(`invalid-option`,`${e} cannot be negative`);if(!(a.springiness>=0&&a.springiness<=1))throw new i(`invalid-option`,`springiness must be between 0 and 1`);if(!(a.grainSize>0))throw new i(`invalid-option`,`grainSize must be greater than 0`);return a}(o[e]??e)),this.layers=c.map(e=>{let n=this.materialIndex(e.material??a);return ru(e,n,t,this.materials[n].wetness)});let{volume:d,height:f}=function(e){let t=0,n=0;for(let{min:r,max:a,base:o,top:s}of e){let[e,c]=[a[0]-r[0],a[1]-r[1]];if(e<=0||c<=0)continue;let l=0;for(let t=0;t<48;t++)for(let a=0;a<48;a++){let u=r[0]+(t+.5)/48*e,d=r[1]+(a+.5)/48*c,[f,p]=[o(u,d),s(u,d)];if(Number.isNaN(f)||Number.isNaN(p))throw new i(`invalid-option`,`A fill height is not a number`);p<=f||(l+=p-f,n=Math.max(n,p))}t+=l/2304*e*c}return{volume:t,height:n}}(this.layers);this.height=f,this.share=d/(t.width*t.height*t.depth);let{ground:p}=e;this.ground=p?(e,t)=>{let{height:n,material:r}=p(e,t);return{height:n,material:this.materialIndex(r)}}:n.focus&&function(e,t){let{depth:n,center:r=[0,0],radius:a=1/0}=t;if(!(n>0))throw new i(`invalid-option`,`focus.depth must be greater than 0`);if(!(a>0))throw new i(`invalid-option`,`focus.radius must be greater than 0`);return(t,i)=>{let o=0,s=e.filter(e=>iu(e,t,i)).map(e=>({base:e.base(t,i),top:e.top(t,i),material:e.material})).sort((e,t)=>e.base-t.base);for(let e of s)if(!(e.top<=e.base||e.top<=o)){if(e.base>o+.001)break;o=e.top}let c=Math.hypot(t-r[0],i-r[1])/a,l=Math.min(Math.max((1-c)/ou,0),1),u=n*l*l*(3-2*l),d=Math.max(o-u,0);return{height:d,material:s.findLast(e=>e.base<d-.001&&e.top>e.base)?.material??0}}}(this.layers,n.focus)}get maxFill(){return this.#t.maxFill??cu}materialIndex(e=this.#t.material??`sand`){let t=this.#e.indexOf(e);if(t===-1)throw new i(`invalid-option`,`Unknown material "${e}"`);return t}createSimulation(e,t,n,r={}){let{sleep:a,sleepSpeed:o,activeLists:s,sortEvery:c,packParticles:l}=this.#n,u=function(e,t,n,r){let i=1024,a=0,o=new Float32Array(i*3),s=new Uint8Array(i),c=new Float32Array(i),l=(e,t)=>(t.set(e),t),u=(e,t,n,r)=>{a===i&&(i*=2,o=l(o,new Float32Array(i*3)),s=l(s,new Uint8Array(i)),c=l(c,new Float32Array(i))),o.set([e,t,n],a*3),s[a]=r.material,c[a]=r.wetness,a++},d=()=>.5+(n()-.5)*ll;for(let n of e){let{min:e,max:i}=n,a=n=>{let r=i[n]-e[n],a=r>0?Math.max(Math.round(r/t),1):0;return{steps:a,step:r/a}},[o,s]=[a(0),a(1)];for(let i=0;i<s.steps;i++)for(let a=0;a<o.steps;a++){let[c,l]=[e[0]+(a+.5)*o.step,e[1]+(i+.5)*s.step],f=n.top(c,l),p=r?.(c,l).height??0,m=Math.max(n.base(c,l),p),h=Math.round((f-m)/t);for(let t=0;t<h;t++)u(e[0]+(a+d()+tu(i,t))*o.step,m+(t+d())*(f-m)/h,e[1]+(i+d()+tu(a,t))*s.step,n)}}return{count:a,positions:o.subarray(0,a*3),materials:s.subarray(0,a),wetness:c.subarray(0,a)}}(this.layers,t.particleSpacing,function(e){let t=1;return()=>{t=t+0x6d2b79f5>>>0;let e=t;return e=Math.imul(e^e>>>15,e|1),(((e^=e+Math.imul(e^e>>>7,e|61))^e>>>14)>>>0)/4294967296}}(1),this.ground);this.#r={seeds:u,strain:function(e,t,n,r){let i=new Float32Array(e.count*3),{worldSize:a,cellSize:o,tankOrigin:s,timeStep:c,stiffness:l}=n,u=-r[1]*(c**2/o);if(!(u>0))return i;let[d,f,p]=a,m=(t,n)=>{let r=(e.positions[t*3+n]-s[n])/o;return Math.min(Math.max(Math.floor(r),0),a[n]-1)},h=new Int32Array(d*p).fill(-1),g=0;for(let t=0;t<e.count;t++){let e=m(t,0)+d*m(t,2);h[e]===-1&&(h[e]=g++)}let v=new Float32Array(g*f),y=e=>h[m(e,0)+d*m(e,2)]*f+m(e,1),b=t.map(e=>e.density/1e3);for(let t=0;t<e.count;t++)v[y(t)]+=b[e.materials[t]];for(let e=0;e<g;e++){let t=0;for(let n=f-1;n>=0;n--){let r=v[e*f+n];v[e*f+n]=t+r/2,t+=r}}let x=l*_;for(let n=0;n<e.count;n++){let r=t[e.materials[n]],a=(e.positions[n*3+1]-s[1])/o,c=y(n),l=a-Math.floor(a)-.5,d=4*(r.density/1e3),f=Math.max(v[c]-l*d,0)*u/d,p=f*(1-Math.sin(r.friction*Math.PI/180)),m=-(f+2*p)/(5*x),h=(-p-x*m)/(2*x);i[n*3]=h,i[n*3+1]=(-f-x*m)/(2*x),i[n*3+2]=h}return i}(u,this.materials,t,n)};let d={...t,maxParticles:Math.max(t.maxParticles,u.count)},f=d.maxParticles*nt(l),{maxStorageBufferBindingSize:p,maxComputeWorkgroupsPerDimension:m}=e.limits;if(f>p||d.maxParticles>m*64)throw new i(`invalid-option`,`This GPU cannot hold that many particles`);let{floor:h,colliderFriction:g,dryingTime:v}=this.#t;return new cl(e,d,{materials:this.materials,ground:this.ground,floor:h,colliderFriction:g,dryingTime:v,sleep:a,sleepSpeed:o,activeLists:s,sortEvery:c,packParticles:l,...r})}pour(e){this.#r&&e.addSeeds(this.#r.seeds,this.#r.strain)}emit(e,t,n,r){for(let i of n){if(e.room===0)return;let n=this.materialIndex(i.material),a=t.emit(i,r,e.config.particleSpacing);e.addParticles({positions:a,material:n,wetness:i.wetness??this.materials[n].wetness,velocity:i.velocity})}}};function uu({quality:e=`medium`,particles:t},n){if(t===void 0){if(!(e in f))throw new i(`invalid-option`,`Unknown quality "${String(e)}"`);return f[e]}if(!(t>0))throw new i(`invalid-option`,`particles must be greater than 0`);if(!(n.share>0))throw new i(`invalid-option`,`particles needs some material to size the grid`);return t/(4*n.share)}function du(e){let{floorColor:t=`#d3dcdb`,colliderColor:n=`#3f7fa6`,grain:r=1,background:i=`transparent`}=e;return{floor:t===null?null:ro(t),solid:ro(n),grain:Math.max(r,0),background:i===`transparent`?[0,0,0,0]:[...ro(i),1]}}function ed(e,t,n,r){let i=1/Math.tan(e/2),a=r/(n-r);return[i/t,0,0,0,0,i,0,0,0,0,a,-1,0,0,n*a,0]}function td(e,t){let n=d(o(e,t)),r=d(u([0,1,0],n)),i=u(n,r);return[r[0],i[0],n[0],0,r[1],i[1],n[1],0,r[2],i[2],n[2],0,-c(r,e),-c(i,e),-c(n,e),1]}var q=M(`Frame`,{view:`mat4x4f`,projection:`mat4x4f`,cameraPosition:`vec3f`,particleRadius:`f32`,cameraForward:`vec3f`,cellSize:`f32`,cameraRight:`vec3f`,lead:`f32`,cameraUp:`vec3f`,hasGround:`u32`,tankMin:`vec3f`,tileSize:`f32`,tankMax:`vec3f`,floorThickness:`f32`,floorColor:`vec3f`,grain:`f32`,background:`vec4f`,resolution:`vec2f`,speedUnit:`f32`,thinWalls:`vec4u`,windowMin:`vec2f`,windowMax:`vec2f`,gridSize:`vec2u`,isWindowed:`u32`});function J(e,t){let{label:n,geometry:r,depthFormat:i,constants:a}=t,o=e.createShaderModule({label:n,code:t.code.join(`
+`)}),s={label:n,layout:`auto`,vertex:{module:o,entryPoint:r===`quads`?`vertexMain`:`fullscreenVertex`,...a&&r===`quads`&&{constants:a}},fragment:{module:o,entryPoint:t.fragment??`fragmentMain`,targets:[...t.targets],...a&&{constants:a}},primitive:{topology:r===`quads`?`triangle-strip`:`triangle-list`},...i&&{depthStencil:{format:i,depthCompare:`less`,depthWriteEnabled:!0}}};return new E(e,n,()=>e.createRenderPipeline(s),()=>e.createRenderPipelineAsync(s))}function Y(e,t,n){return new O(()=>e.createBindGroup({layout:t.handle.getBindGroupLayout(0),entries:n.flatMap((e,t)=>e?[{binding:t,resource:e}]:[])}))}function nd(e,t){let{pipeline:n,bindings:r,targets:i,depth:a,quads:o,timing:s}=t,c=e.beginRenderPass({label:n.label,colorAttachments:i.map(e=>({view:e,loadOp:`clear`,storeOp:`store`})),...s,...a&&{depthStencilAttachment:{view:a,depthClearValue:1,depthLoadOp:`clear`,depthStoreOp:`discard`}}});c.setPipeline(n.handle),c.setBindGroup(0,r.handle),o===void 0?c.draw(3):c.drawIndirect(o,0),c.end()}var rd=class{device;width;height;#e=[];constructor(e,t,n){this.device=e,this.width=t,this.height=n}createView(e,t,n=1){let r=this.device.createTexture({label:e,format:t,size:[Math.ceil(this.width/n),Math.ceil(this.height/n)],usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING});return this.#e.push(r),r.createView()}destroy(){for(let e of this.#e)e.destroy()}},id=`// Gaussian blur of the height along one axis. The first pass also puts the solid ground in.
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var source: texture_2d<f32>;
+@group(0) @binding(2) var<storage, read> ground: array<vec2f>;
+
+override directionX: i32;
+override directionY: i32;
+
+const RADIUS = 3;
+
+fn heightAt(pixel: vec2i, size: vec2i) -> f32 {
+  let inside = clamp(pixel, vec2i(0), size - 1);
+  let height = textureLoad(source, inside, 0).x;
+  if (frame.hasGround == 0u || directionX == 0) {
+    return height;
+  }
+  let across = frame.windowMax - frame.windowMin;
+  let point = frame.windowMin + (vec2f(inside) + 0.5) / vec2f(size) * across;
+  return max(height, groundHeight(point, gridSizeAcross()));
+}
+
+@fragment
+fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) f32 {
+  let size = vec2i(textureDimensions(source));
+  var total = 0.0;
+  var totalWeight = 0.0;
+  for (var i = -RADIUS; i <= RADIUS; i++) {
+    let weight = exp(-f32(i * i) * 3.0 / f32(RADIUS * RADIUS));
+    total += weight * heightAt(vec2i(position.xy) + vec2i(directionX, directionY) * i, size);
+    totalWeight += weight;
+  }
+  return total / totalWeight;
+}
+`,ad=`@vertex
+fn fullscreenVertex(@builtin(vertex_index) vertex: u32) -> @builtin(position) vec4f {
+  // One triangle that covers the screen.
+  let corner = vec2f(f32((vertex << 1u) & 2u), f32(vertex & 2u));
+  return vec4f(corner * 2.0 - 1.0, 0.0, 1.0);
+}
+`,od=`// The solid ground under the particles. Needs \`ground\`, with heights in cells.
+
+// See grid.wgsl for how a window is stored.
+fn groundIndex(column: vec2u) -> u32 {
+  let stored = column % frame.gridSize;
+  return stored.x + frame.gridSize.x * stored.y;
+}
+
+fn groundHeight(point: vec2f, gridSize: vec2f) -> f32 {
+  let p = clamp((point - frame.tankMin.xz) / frame.cellSize - 0.5, vec2f(0.0), gridSize - 1.0);
+  let low = vec2u(p);
+  let high = min(low + 1u, vec2u(gridSize) - 1u);
+  let f = p - vec2f(low);
+  return frame.cellSize * mix(
+    mix(ground[groundIndex(low)].x, ground[groundIndex(vec2u(high.x, low.y))].x, f.x),
+    mix(ground[groundIndex(vec2u(low.x, high.y))].x, ground[groundIndex(high)].x, f.x),
+    f.y,
+  );
+}
+
+fn gridSizeAcross() -> vec2f {
+  return round((frame.tankMax.xz - frame.tankMin.xz) / frame.cellSize);
+}
+`,sd=`// How much light reaches each place, worked out from the height of the material seen from above.
+// Red is the sun, green the open sky and blue the height in metres.
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var heights: texture_2d<f32>;
+
+const SHADOW_STEPS = 28;
+const SKY_DIRECTIONS = 8;
+const SKY_STEPS = 4;
+// Tangent of the angle over which the edge of a shadow fades.
+const SUN_SOFTNESS = 0.12;
+
+fn heightAt(point: vec2f) -> f32 {
+  let uv = (point - frame.windowMin) / (frame.windowMax - frame.windowMin);
+  // Beyond the walls there is nothing to block the light, and nothing is known beyond a window.
+  if (any(uv < vec2f(0.0)) || any(uv > vec2f(1.0))) {
+    return 0.0;
+  }
+  let size = vec2f(textureDimensions(heights));
+  let p = uv * size - 0.5;
+  let low = vec2i(floor(p));
+  let last = vec2i(size) - 1;
+  let f = p - vec2f(low);
+  let a = textureLoad(heights, clamp(low, vec2i(0), last), 0).x;
+  let b = textureLoad(heights, clamp(low + vec2i(1, 0), vec2i(0), last), 0).x;
+  let c = textureLoad(heights, clamp(low + vec2i(0, 1), vec2i(0), last), 0).x;
+  let d = textureLoad(heights, clamp(low + vec2i(1, 1), vec2i(0), last), 0).x;
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+@fragment
+fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) vec4f {
+  let size = frame.windowMax - frame.windowMin;
+  let point = frame.windowMin + position.xy / vec2f(textureDimensions(heights)) * size;
+  let height = heightAt(point);
+  let start = height + 0.4 * frame.cellSize;
+
+  let sun = normalize(SUN_DIRECTION);
+  let rise = sun.y / length(sun.xz);
+  let towards = normalize(sun.xz);
+  let reach = (frame.tankMax.y - height) / rise;
+  var open = 1.0;
+  for (var i = 1; i <= SHADOW_STEPS; i++) {
+    let share = f32(i) / f32(SHADOW_STEPS);
+    // Smaller steps close by, where they matter most.
+    let distance = reach * share * share + 0.5 * frame.cellSize;
+    let clearance = start + distance * rise - heightAt(point + towards * distance);
+    open = min(open, 0.5 + clearance / (distance * SUN_SOFTNESS * 2.0));
+  }
+
+  var sky = 0.0;
+  for (var i = 0; i < SKY_DIRECTIONS; i++) {
+    let angle = f32(i) * 6.2831853 / f32(SKY_DIRECTIONS);
+    let direction = vec2f(cos(angle), sin(angle));
+    var horizon = 0.0;
+    for (var j = 1; j <= SKY_STEPS; j++) {
+      let distance = frame.cellSize * 1.5 * f32(j * j);
+      horizon = max(horizon, (heightAt(point + direction * distance) - height) / distance);
+    }
+    // Share of the sky above the horizon in this direction.
+    sky += 1.0 - horizon / sqrt(1.0 + horizon * horizon);
+  }
+  return vec4f(smoothstep(0.0, 1.0, open), sky / f32(SKY_DIRECTIONS), height, 0.0);
+}
+`,cd=`// The same light as in webgpu-water-physics, so both look right in one picture.
+
+const SUN_DIRECTION = vec3f(0.42, 0.82, 0.38);
+const SUN_COLOR = vec3f(1.0, 0.97, 0.92);
+`,ld=`// Looks straight down and records the height of the material, in metres above the floor.
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var<storage, read> particles: array<StoredParticle>;
+@group(0) @binding(2) var<storage, read> visible: array<u32>;
+
+struct HeightVertex {
+  @builtin(position) clip: vec4f,
+  @location(0) corner: vec2f,
+  @location(1) @interpolate(flat) height: f32,
+}
+
+@vertex
+fn vertexMain(
+  @builtin(vertex_index) vertex: u32,
+  @builtin(instance_index) instance: u32,
+) -> HeightVertex {
+  let index = visible[instance];
+  let corner = vec2f(f32(vertex & 1u), f32(vertex >> 1u)) * 2.0 - 1.0;
+  let center = particlePosition(index) * frame.cellSize + frame.tankMin;
+  // Flying grains would throw shadows as thick as walls.
+  let radius = select(0.0, frame.particleRadius, particleDensity(index) > 0.35);
+  let place = center.xz + corner * radius - frame.windowMin;
+  let uv = place / (frame.windowMax - frame.windowMin);
+  // Higher is nearer, so the depth test keeps the top layer.
+  let depth = clamp(1.0 - (center.y - frame.tankMin.y) / (frame.tankMax.y - frame.tankMin.y), 0.0, 1.0);
+  return HeightVertex(vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, depth, 1.0), corner, center.y);
+}
+
+@fragment
+fn fragmentMain(in: HeightVertex) -> @location(0) f32 {
+  let squared = dot(in.corner, in.corner);
+  if (squared > 1.0) {
+    discard;
+  }
+  return in.height + sqrt(1.0 - squared) * frame.particleRadius;
+}
+`,ud=2,dd=`r32float`,ef=`depth32float`,tf=`rgba16float`,nf=class{output;#e;#t;constructor(e,t,n){let{device:r,config:i}=e;this.#e=new rd(r,i.gridSize[0]*ud,i.gridSize[2]*ud);let a=this.#e.createView(`height`,dd),o=this.#e.createView(`height scratch`,dd),s=this.#e.createView(`height depth`,ef);this.output=this.#e.createView(`light map`,tf);let c=J(r,{label:`height`,code:[q.wgsl,B(e.packed),ld],geometry:`quads`,targets:[{format:dd}],depthFormat:ef}),l=(e,t)=>J(r,{label:`blur height`,code:[q.wgsl,ad,od,id],geometry:`fullscreen`,targets:[{format:dd}],constants:{directionX:e,directionY:t}}),u=J(r,{label:`light map`,code:[q.wgsl,cd,ad,sd],geometry:`fullscreen`,targets:[{format:tf}]}),d={buffer:n},f={buffer:e.land?.cover??e.groundBuffer},p=(e,t,n)=>({pipeline:e,bindings:Y(r,e,t),targets:[n]});this.#t=[{pipeline:c,bindings:Y(r,c,[d,{buffer:e.particleBuffer},{buffer:t.list}]),targets:[a],depth:s,quads:t.draw},p(l(1,0),[d,a,f],o),p(l(0,1),[d,o,f],a),p(u,[d,a],this.output)]}render(e,t){for(let n of this.#t)nd(e,{...n,timing:t?.pass(`light`)})}destroy(){this.#e.destroy()}},rf=`// The look of single grains. Far more of them are drawn than are simulated.
+
+// PCG hash (Jarzynski and Olano, 2020).
+fn hash(input: vec3u) -> vec3u {
+  var v = input * 1664525u + 1013904223u;
+  v.x += v.y * v.z;
+  v.y += v.z * v.x;
+  v.z += v.x * v.y;
+  v ^= v >> vec3u(16u);
+  v.x += v.y * v.z;
+  v.y += v.z * v.x;
+  v.z += v.x * v.y;
+  return v;
+}
+
+fn random(seed: vec3u) -> vec3f {
+  return vec3f(hash(seed)) / 4294967296.0;
+}
+
+// The same for a cell of an endless grid.
+fn randomAt(cell: vec3f) -> vec3f {
+  return random(vec3u(vec3i(cell) + 1048576));
+}
+`,af=`// Color and relief of the material at a place. One pattern runs through all of the ground, so nothing
+// shows where one particle ends and the next begins.
+
+struct GrainLook {
+  // Multiplies the color of the material.
+  tint: vec3f,
+  // Added to the normal.
+  tilt: vec3f,
+}
+
+// Clods of soil, relative to the size of a grain.
+const CLOD_SIZE = 5.0;
+const PATCH_SIZE = 23.0;
+
+// Every pattern is laid out in cells. They are turned to an odd angle, a different one for each
+// pattern, because along the axes they would line up with the ground and show as rows and columns.
+const GRAIN_TURN = mat3x3f(
+  0.7866, 0.6171, -0.0210,
+  -0.3708, 0.4992, 0.7832,
+  0.4938, -0.6082, 0.6214,
+);
+const LUMP_TURN = mat3x3f(
+  0.7083, 0.2891, -0.6440,
+  -0.4561, 0.8837, -0.1050,
+  0.5388, 0.3681, 0.7578,
+);
+
+// Smooth noise from 0 to 1 in w, and its slope in xyz.
+fn lumps(point: vec3f) -> vec4f {
+  let place = LUMP_TURN * point;
+  let low = floor(place);
+  let f = place - low;
+  let u = f * f * (3.0 - 2.0 * f);
+  let du = 6.0 * f * (1.0 - f);
+  let a = vec2f(randomAt(low).x, randomAt(low + vec3f(1, 0, 0)).x);
+  let b = vec2f(randomAt(low + vec3f(0, 1, 0)).x, randomAt(low + vec3f(1, 1, 0)).x);
+  let c = vec2f(randomAt(low + vec3f(0, 0, 1)).x, randomAt(low + vec3f(1, 0, 1)).x);
+  let d = vec2f(randomAt(low + vec3f(0, 1, 1)).x, randomAt(low + vec3f(1, 1, 1)).x);
+  let near = mix(a, b, u.y);
+  let far = mix(c, d, u.y);
+  let ends = mix(near, far, u.z);
+  let slope = vec3f(
+    ends.y - ends.x,
+    mix(mix(b.x - a.x, b.y - a.y, u.x), mix(d.x - c.x, d.y - c.y, u.x), u.z),
+    mix(far.x - near.x, far.y - near.y, u.x),
+  );
+  return vec4f((slope * du) * LUMP_TURN, mix(ends.x, ends.y, u.x));
+}
+
+struct Grain {
+  // In grain sizes, like the place that was asked for.
+  center: vec3f,
+  chance: vec3f,
+  // 0 on the border with the next one.
+  inside: f32,
+}
+
+// The nearest of the points that are strewn through space decides which grain this is.
+fn grainAt(point: vec3f) -> Grain {
+  let place = GRAIN_TURN * point;
+  let base = floor(place - 0.5);
+  var first = 1e9;
+  var second = 1e9;
+  var grain: Grain;
+  for (var i = 0u; i < 8u; i++) {
+    let cell = base + vec3f(vec3u(i, i >> 1u, i >> 2u) & vec3u(1u));
+    let chance = randomAt(cell);
+    let center = cell + 0.15 + 0.7 * chance;
+    let gap = distance(center, place);
+    if (gap < first) {
+      second = first;
+      first = gap;
+      grain = Grain(center, chance, 0.0);
+    } else {
+      second = min(second, gap);
+    }
+  }
+  // Multiplying from the left turns back.
+  grain.center = grain.center * GRAIN_TURN;
+  grain.inside = second - first;
+  return grain;
+}
+
+// \`place\` is in metres and \`pixel\` the size of a pixel there. What is smaller than that would only
+// flicker, so it fades into its average.
+fn grainLook(material: Material, place: vec3f, pixel: f32) -> GrainLook {
+  let size = material.grainSize;
+  let strength = material.variation * frame.grain;
+  let sharp = smoothstep(0.7, 2.5, size / pixel);
+  let blurry = smoothstep(0.7, 2.5, CLOD_SIZE * size / pixel);
+  var brightness = 1.0;
+  var warmth = 0.0;
+  var tilt = vec3f(0.0);
+
+  if (sharp > 0.0) {
+    let scaled = place / size;
+    let grain = grainAt(scaled);
+    let other = fract(grain.chance.yzx * 57.31 + grain.chance * 13.7);
+    let crack = 1.0 - smoothstep(0.0, 0.3, grain.inside);
+    brightness += sharp * strength * (1.4 * (other.x - 0.5) - 0.45 * crack);
+    warmth += sharp * strength * 0.25 * (other.y - 0.5);
+    // Every grain has its own face towards the light, and is a little round.
+    tilt += sharp * strength * (1.2 * (other.zxy - 0.5) + 0.9 * (scaled - grain.center));
+  }
+  if (blurry > 0.0) {
+    let clods = lumps(place / (size * CLOD_SIZE));
+    brightness += blurry * strength * 0.7 * (clods.w - 0.5);
+    tilt -= blurry * strength * 0.5 * clods.xyz;
+  }
+  let patches = lumps(place / (size * PATCH_SIZE) + 7.7);
+  brightness += strength * 0.45 * (patches.w - 0.5);
+  tilt -= strength * 0.25 * patches.xyz;
+  return GrainLook(max(brightness, 0.12) * (1.0 + warmth * vec3f(1.0, 0.0, -1.0)), tilt);
+}
+`,of=`// Draws the living ground: rings of a grid around the camera, each with cells twice as large as the one
+// inside of it. Where grains are moving there is a hole, with the bedrock below it.
+
+const MAX_RINGS = 9u;
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var<uniform> area: Land;
+@group(0) @binding(2) var<uniform> materials: array<Material, MAX_MATERIALS>;
+@group(0) @binding(3) var<uniform> rings: array<Ring, MAX_RINGS>;
+@group(0) @binding(4) var<storage, read> land: array<LandColumn>;
+
+struct LandVertex {
+  @builtin(position) clip: vec4f,
+  @location(0) world: vec3f,
+  @location(1) distance: f32,
+  @location(2) @interpolate(flat) isBed: u32,
+}
+
+struct LandOutput {
+  @location(0) distance: f32,
+  @location(1) color: vec4f,
+  @location(2) normal: vec4f,
+}
+
+// Corners over which a ring turns into the coarser one around it.
+const BLEND = 10.0;
+const SEABED_COLOR = vec3f(0.16, 0.27, 0.24);
+// A thin layer of something else does not count, in cells.
+const DUST = 0.25;
+const LINE_INSET = 0.22;
+// Metres above the sea that are wet from the waves.
+const SPLASH = 0.2;
+
+fn worldCells() -> vec2f {
+  return round((frame.tankMax.xz - frame.tankMin.xz) / frame.cellSize);
+}
+
+fn indexAt(column: vec2f) -> u32 {
+  let size = worldCells();
+  let inside = vec2u(clamp(column, vec2f(0.0), size - 1.0));
+  return inside.x + u32(size.x) * inside.y;
+}
+
+// Heights are those in the middle of each column.
+fn heightAt(place: vec2f, isBed: bool) -> f32 {
+  let low = floor(place - 0.5);
+  let f = place - 0.5 - low;
+  var heights: vec4f;
+  for (var i = 0u; i < 4u; i++) {
+    let index = indexAt(low + vec2f(vec2u(i & 1u, i >> 1u)));
+    heights[i] = select(land[index].height, bedOf(land[index].layers), isBed);
+  }
+  return mix(mix(heights.x, heights.y, f.x), mix(heights.z, heights.w, f.x), f.y);
+}
+
+// Cells by which the surface dives below the grains that are drawn there. Loose ground comes and goes in
+// blocks, but this follows the focus evenly.
+const DIVE = 1.5;
+// Further out than this, the ground may already be firm again.
+const LAG = 2.0 * f32(BLOCK_SIZE);
+
+fn diveAt(place: vec2f) -> f32 {
+  let away = abs(place - area.focus);
+  let inwards = area.release - LAG - max(away.x, away.y);
+  return select(1.0, saturate(inwards / max(area.blend, 1e-3)), area.blend > 0.0);
+}
+
+fn toPavement(place: vec2f) -> f32 {
+  let low = floor(place - 0.5);
+  let f = place - 0.5 - low;
+  var gaps: vec4f;
+  for (var i = 0u; i < 4u; i++) {
+    gaps[i] = pavementGap(land[indexAt(low + vec2f(vec2u(i & 1u, i >> 1u)))].state);
+  }
+  return mix(mix(gaps.x, gaps.y, f.x), mix(gaps.z, gaps.w, f.x), f.y);
+}
+
+@vertex
+fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) index: u32) -> LandVertex {
+  let across = rings[index].across;
+  let half = rings[index].half;
+  let spacing = rings[index].spacing;
+  var corner = vec2f(vec2u(vertex % across, vertex / across));
+  if (half > 0.0) {
+    // Every second corner slides into the one before, until the edge is that of the next ring.
+    let off = abs(corner - half);
+    let turned = clamp((max(off.x, off.y) - half + BLEND + 1.0) / BLEND, 0.0, 1.0);
+    corner -= fract(corner * 0.5) * 2.0 * turned;
+  }
+  let place = rings[index].corner + corner * spacing;
+  let isBed = half == 0.0;
+  let column = land[indexAt(place)].state;
+  let isUnder = !isBed && (column & LOOSE) != 0u && (column & CHANGED) != 0u;
+  let height = heightAt(place, isBed) - select(0.0, DIVE * diveAt(place), isUnder);
+  let world = vec3f(place.x, height, place.y) * frame.cellSize + frame.tankMin;
+  let view = frame.view * vec4f(world, 1.0);
+  return LandVertex(frame.projection * view, world, -view.z, u32(isBed));
+}
+
+fn encodeSrgb(linear: vec3f) -> vec3f {
+  let curved = 1.055 * pow(max(linear, vec3f(0.0)), vec3f(1.0 / 2.4)) - 0.055;
+  return select(curved, linear * 12.92, linear <= vec3f(0.0031308));
+}
+
+@fragment
+fn fragmentMain(in: LandVertex) -> LandOutput {
+  let place = (in.world.xz - frame.tankMin.xz) / frame.cellSize;
+  let size = worldCells();
+  let own = land[indexAt(place)].state;
+  let isLoose = (own & LOOSE) != 0u;
+  // The bedrock goes on below the sides of a hole.
+  let isCovered = !isLoose || (own & CHANGED) == 0u || diveAt(place) < 1.0;
+  let isShown = select(isCovered, isLoose, in.isBed == 1u);
+  if (any(place < vec2f(0.0)) || any(place >= size) || !isShown) {
+    discard;
+  }
+  let isBed = in.isBed == 1u;
+  let pixel = in.distance * 2.0 * length(frame.cameraUp) / frame.resolution.y;
+  let step = max(1.0, 0.75 * pixel / frame.cellSize);
+  let normal = normalize(vec3f(
+    heightAt(place - vec2f(step, 0.0), isBed) - heightAt(place + vec2f(step, 0.0), isBed),
+    2.0 * step,
+    heightAt(place - vec2f(0.0, step), isBed) - heightAt(place + vec2f(0.0, step), isBed),
+  ));
+
+  // Where two materials meet, each grain belongs to one or the other.
+  let chance = randomAt(floor(in.world / max(0.025, 1.5 * pixel)));
+  let index = indexAt(place + (chance.xy - 0.5) * 1.8);
+  let layers = land[index].layers;
+  let state = land[index].state;
+  var kind = select(soilOf(layers), topOf(layers), crustOf(state) > DUST && !isBed);
+  if ((state & BARE) == 0u && coverOf(layers) != area.pavement) {
+    kind = coverOf(layers);
+  }
+  var paint = 0.0;
+  if (area.pavement < MAX_MATERIALS) {
+    let gap = toPavement(place);
+    let here = indexAt(place);
+    let isClear = land[here].height - bedOf(land[here].layers) < DUST || isBed;
+    if (gap < 0.0 && isClear) {
+      kind = area.pavement;
+      let line = abs(-gap - LINE_INSET - 0.5 * area.edgeLine);
+      paint = 0.85 * smoothstep(0.5 * area.edgeLine + pixel, 0.5 * area.edgeLine, line) *
+        select(0.0, 1.0, area.edgeLine > 0.0) * (0.75 + 0.5 * chance.z);
+    }
+  }
+  let material = materials[kind];
+  // Nothing is the same all over.
+  let far = lumps(vec3f(in.world.x, 0.0, in.world.z) / 13.0).w - 0.5;
+  let near = lumps(vec3f(in.world.x, 0.0, in.world.z) / 3.1 + 5.3).w - 0.5;
+  var color = material.color * (1.0 + 0.3 * far + 0.16 * near) *
+    (1.0 + 0.1 * far * vec3f(1.0, 0.0, -1.0));
+  if ((state & PRESSED) != 0u && kind != area.pavement) {
+    color *= 0.72;
+  }
+  color = mix(color, vec3f(0.82, 0.81, 0.76), clamp(paint, 0.0, 1.0));
+
+  let aboveSea = in.world.y - frame.tankMin.y - area.seaLevel * frame.cellSize;
+  // Whatever lies on the floor of the sea is dull, and light has to get through the water twice.
+  let sunken = smoothstep(0.25, 1.5, -aboveSea) * select(0.0, 1.0, (own & WET) != 0u);
+  color = mix(color, SEABED_COLOR, 0.8 * sunken);
+  let washed = 0.75 * (1.0 - smoothstep(0.3 * SPLASH, SPLASH, aboveSea + 0.05 * near));
+  let wetness = select(area.wetnessLow[kind % 4u], area.wetnessHigh[kind % 4u], kind >= 4u);
+  return LandOutput(
+    in.distance,
+    vec4f(encodeSrgb(color), max(wetness, washed)),
+    vec4f(normal, material.grainSize),
+  );
+}
+`,sf=M(`Ring`,{corner:`vec2f`,spacing:`f32`,across:`u32`,half:`f32`}),X=80,Z=161,cf=class{#e;#t;#n;#r=new P(sf,9);#i;#a;#o;#s;#c;#l=[];#u;#d;constructor(e,t,n,r){let{device:i,config:a}=e;this.#e=i,this.#t=e,this.#n=t;let{worldSize:o,gridSize:s}=a,c=2*Math.max(o[0],o[2])/X;this.#i=Math.min(Math.ceil(Math.log2(c))+1,8);let{UNIFORM:l,COPY_DST:u,INDEX:d}=GPUBufferUsage;this.#a=i.createBuffer({label:`land rings`,size:this.#r.data.byteLength,usage:l|u});let f=[],p=(e,t,n)=>{let r=f.length;for(let r=0;r<t-1;r++)for(let t=0;t<e-1;t++){if(n(t,r))continue;let[i,a]=[r*e+t,(r+1)*e+t];f.push(i,a,i+1,i+1,a,a+1)}return{first:r,count:f.length-r}},m=(e,t)=>e>=X/2+t&&e<X*1.5+t;this.#s=[p(Z,Z,()=>!1),...[0,1,2,3].map(e=>p(Z,Z,(t,n)=>m(t,e&1)&&m(n,e>>1)))],this.#c=p(s[0],s[2],()=>!1);let h=new Uint32Array(f);this.#o=i.createBuffer({label:`land triangles`,size:h.byteLength,usage:d|u}),i.queue.writeBuffer(this.#o,0,h);let g=i.createShaderModule({label:`land surface`,code:[q.wgsl,sf.wgsl,`const BLOCK_SIZE = 4u;`,lt.wgsl,z,ea,rf,af,of].join(`
+`)});this.#u=i.createRenderPipeline({label:`land surface`,layout:`auto`,vertex:{module:g,entryPoint:`vertexMain`},fragment:{module:g,entryPoint:`fragmentMain`,targets:r.targets.map(e=>({format:e}))},depthStencil:{format:r.depth,depthCompare:`less`,depthWriteEnabled:!0}}),this.#d=i.createBindGroup({layout:this.#u.getBindGroupLayout(0),entries:[n,t.settings,e.materialBuffer,this.#a,t.columns].map((e,t)=>({binding:t,resource:{buffer:e}}))})}place({position:e,forward:t}){let{config:n,origin:r}=this.#t,{cellSize:i,tankOrigin:a}=n,o=e[1]-a[1]-this.#n.options.seaLevel,s=Math.min(t[1]<-.05?o/-t[1]:1/0,X*i*.7),c=[0,2].map(n=>(e[n]+t[n]*s-a[n])/i),l=[];for(let e=0;e<this.#i;e++){let t=2**e,n=c.map(e=>Math.floor(e/(2*t))*2*t),r=l.map((e,r)=>(e-n[r])/t);this.#l[e]=e===0?0:1+r[0]+2*r[1],l=n,this.#r.set(e,{corner:n.map(e=>e-X*t),spacing:t,across:Z,half:X})}this.#r.set(8,{corner:[r[0]+.5,r[2]+.5],spacing:1,across:n.gridSize[0],half:0}),this.#e.queue.writeBuffer(this.#a,0,this.#r.data)}draw(e){e.setPipeline(this.#u),e.setBindGroup(0,this.#d),e.setIndexBuffer(this.#o,`uint32`);let t=({first:t,count:n},r)=>e.drawIndexed(n,1,t,0,r);for(let e=0;e<this.#i;e++)t(this.#s[this.#l[e]],e);t(this.#c,8)}destroy(){this.#a.destroy(),this.#o.destroy()}},lf=`// Draws the models: triangles that move with a body or stand still.
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var<storage, read> instances: array<Instance>;
+@group(0) @binding(2) var<storage, read> bodies: array<Body>;
+@group(0) @binding(3) var<uniform> shadowFrame: ShadowFrame;
+
+struct ModelVertex {
+  @builtin(position) clip: vec4f,
+  @location(0) normal: vec3f,
+  // Red, green, blue and shine.
+  @location(1) color: vec4f,
+  // From the camera plane, in metres.
+  @location(2) distance: f32,
+  @location(3) @interpolate(flat) grain: f32,
+}
+
+struct ModelOutput {
+  @location(0) distance: f32,
+  @location(1) color: vec4f,
+  @location(2) normal: vec4f,
+}
+
+fn turned(rotation: vec4f, v: vec3f) -> vec3f {
+  let t = 2.0 * cross(rotation.xyz, v);
+  return v + rotation.w * t + cross(rotation.xyz, t);
+}
+
+// How the waves of the sea tilt a body, as a turn around an axis.
+fn tilt(lift: vec3f, v: vec3f) -> vec3f {
+  return v + cross(vec3f(-lift.z, 0.0, lift.y), v);
+}
+
+fn worldPosition(index: u32, local: vec3f) -> vec3f {
+  let position = instances[index].position + turned(instances[index].rotation, local);
+  let body = instances[index].body;
+  if (body == 0u) {
+    return position;
+  }
+  // The GPU has the newest pose, so the parts never lag behind the grains around them.
+  let lift = bodies[body - 1u].lift;
+  let origin = bodies[body - 1u].position + bodies[body - 1u].velocity * frame.lead +
+    vec3f(0.0, lift.x, 0.0);
+  return origin * frame.cellSize + frame.tankMin +
+    tilt(lift, turned(bodies[body - 1u].rotation, position));
+}
+
+fn worldNormal(index: u32, local: vec3f) -> vec3f {
+  let normal = turned(instances[index].rotation, local);
+  let body = instances[index].body;
+  if (body == 0u) {
+    return normal;
+  }
+  return normalize(tilt(bodies[body - 1u].lift, turned(bodies[body - 1u].rotation, normal)));
+}
+
+@vertex
+fn vertexMain(
+  @builtin(instance_index) index: u32,
+  @location(0) position: vec3f,
+  @location(1) normal: vec3f,
+  @location(2) color: vec4f,
+) -> ModelVertex {
+  let view = frame.view * vec4f(worldPosition(index, position), 1.0);
+  let grain = instances[index].grain;
+  return ModelVertex(frame.projection * view, worldNormal(index, normal), color, -view.z, grain);
+}
+
+@fragment
+fn fragmentMain(in: ModelVertex) -> ModelOutput {
+  return ModelOutput(in.distance, in.color, vec4f(normalize(in.normal), in.grain));
+}
+
+@vertex
+fn shadowMain(
+  @builtin(instance_index) index: u32,
+  @location(0) position: vec3f,
+) -> @builtin(position) vec4f {
+  return shadowFrame.projection * vec4f(worldPosition(index, position), 1.0);
+}
+
+@vertex
+fn farShadowMain(
+  @builtin(instance_index) index: u32,
+  @location(0) position: vec3f,
+) -> @builtin(position) vec4f {
+  return shadowFrame.farProjection * vec4f(worldPosition(index, position), 1.0);
+}
+`,uf=1024,Q=2048,df=26,ep=60,tp=d([.42,.82,.38]),np=`r32float`,rp=`rgba8unorm`,ip=`rgba16float`,ap=`depth32float`,op=M(`Instance`,{position:`vec3f`,body:`u32`,rotation:`vec4f`,grain:`f32`}),sp=M(`ShadowFrame`,{projection:`mat4x4f`,pixel:`f32`,farProjection:`mat4x4f`,farPixel:`f32`}),cp=class{shadowBuffer;shadowMap;shadowSampler;#e;#t;#n=new P(op,uf);#r=new P(sp);#i;#a;#o;#s=new Map;#c=null;#l=[];#u;#d=[];#f=!0;#p;constructor(e,t){let{device:n}=e;this.#e=n,this.#t=e,this.#a=t,this.#p=e.land?new cf(e,e.land,t,{targets:[np,rp,ip],depth:ap}):null;let{STORAGE:r,UNIFORM:i,COPY_DST:a}=GPUBufferUsage;this.#i=n.createBuffer({label:`models`,size:op.size*uf,usage:r|a}),this.shadowBuffer=n.createBuffer({label:`model shadow frame`,size:sp.size,usage:i|a}),this.#o=n.createTexture({label:`model shadows`,format:ap,size:[Q,Q,2],usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING}),this.shadowMap=this.#o.createView({dimension:`2d-array`}),this.#u=[0,1].map(e=>this.#o.createView({dimension:`2d`,baseArrayLayer:e,arrayLayerCount:1})),this.shadowSampler=n.createSampler({compare:`less`,magFilter:`linear`,minFilter:`linear`})}setModels(e){if(this.#l=e.filter(e=>e.visible!==!1),this.#l.length>uf)throw new i(`invalid-option`,`At most ${uf} models can be drawn`);let t=new Set(e.map(e=>e.mesh));for(let[e,{buffer:n}]of this.#s)t.has(e)||(n.destroy(),this.#s.delete(e));for(let e of t)this.#s.has(e)||this.#s.set(e,this.#v(e));if(this.#l.length===0)return;this.#l.forEach((e,t)=>{let n=e.body?this.#t.colliders.bodies.indexOf(e.body):-1;this.#n.set(t,{position:e.position??[0,0,0],rotation:e.rotation??G,body:n+1,grain:e.mesh.grain??0})});let n=op.size*this.#l.length;this.#e.queue.writeBuffer(this.#i,0,this.#n.data,0,n)}createImages(e){return{distance:e.createView(`model distance`,np),color:e.createView(`model color`,rp),normal:e.createView(`model normal`,ip),depth:e.createView(`model depth`,ap)}}render(e,t,n,r){let i=this.#l.length>0;if(!i&&!this.#f&&!this.#p)return;this.#p?.place(n),this.#f=i;let a=this.#l.map(e=>this.#h(e)),o=this.#_(a),s=i?this.#c??=this.#y():null,c=e.beginRenderPass({label:`model shadows`,colorAttachments:[],depthStencilAttachment:{view:this.#u[0],depthClearValue:1,depthLoadOp:`clear`,depthStoreOp:`store`},...r?.pass(`models`)});s&&this.#g(c,s.shadow,s.shadowBindings,o),c.end(),s&&this.#m(e,s);let l=e.beginRenderPass({label:`models`,colorAttachments:[t.distance,t.color,t.normal].map(e=>({view:e,loadOp:`clear`,storeOp:`store`})),depthStencilAttachment:{view:t.depth,depthClearValue:1,depthLoadOp:`clear`,depthStoreOp:`discard`},...r?.pass(`models`)});if(this.#p?.draw(l),s){let e=a.map(e=>dp(e,n));this.#g(l,s.image,s.imageBindings,e)}l.end()}invalidate(){this.#f=!0}destroy(){this.#i.destroy(),this.shadowBuffer.destroy(),this.#o.destroy(),this.#p?.destroy();for(let{buffer:e}of this.#s.values())e.destroy();this.#s.clear()}#m(e,t){if(!this.#t.config.isWindowed)return;let n=this.#l.filter(e=>e.still);if(n.length===this.#d.length&&n.every((e,t)=>e===this.#d[t]))return;this.#d=n;let r=e.beginRenderPass({label:`far model shadows`,colorAttachments:[],depthStencilAttachment:{view:this.#u[1],depthClearValue:1,depthLoadOp:`clear`,depthStoreOp:`store`}}),i=this.#l.map(e=>e.still===!0);this.#g(r,t.farShadow,t.farShadowBindings,i),r.end()}#h({mesh:e,body:t,position:n=[0,0,0]}){let{radius:r}=this.#s.get(e);if(!t)return{center:n,radius:r};let i=K(t.rotation??G,n);return{center:a(t.position,i),radius:r+.5}}#g(e,t,n,r){e.setPipeline(t),e.setBindGroup(0,n),this.#l.forEach((t,n)=>{if(!r[n])return;let{buffer:i,vertices:a}=this.#s.get(t.mesh);e.setVertexBuffer(0,i),e.draw(a,1,0,n)})}#_(e){let{config:t,origin:n}=this.#t,r=e.map(()=>!0);if(e.length===0)this.#r.set(0,{pixel:0,farPixel:0});else if(t.isWindowed){let{gridSize:i,tankOrigin:l,cellSize:u}=t,d=a(l,s(a(n,[i[0]/2,0,i[2]/2]),u)),f=[d[0],t.tank.height/2,d[2]];this.#r.set(0,{projection:up(f,df,ep),pixel:52/Q}),r=e.map(e=>{let t=o(e.center,f),n=c(t,tp);return Math.sqrt(Math.max(c(t,t)-n**2,0))<df*Math.SQRT2+e.radius});let p=e.filter((e,t)=>this.#l[t].still);if(p.length>0){let{center:e,radius:t}=lp(p);this.#r.set(0,{farProjection:up(e,t,0),farPixel:2*t/Q})}else this.#r.set(0,{farPixel:0})}else{let{center:t,radius:n}=lp(e);this.#r.set(0,{projection:up(t,n,0),pixel:2*n/Q})}return this.#e.queue.writeBuffer(this.shadowBuffer,0,this.#r.data),r}#v({positions:e,normals:t,colors:n}){let r=e.length/3;if(r%3!=0||t.length!==e.length||n.length!==r*4)throw new i(`invalid-option`,`The arrays of a mesh do not have matching lengths`);let a=new Float32Array(r*10),o=0;for(let i=0;i<r;i++){let r=e.subarray(i*3,i*3+3);a.set(r,i*10),a.set(t.subarray(i*3,i*3+3),i*10+3),a.set(n.subarray(i*4,i*4+4),i*10+6),o=Math.max(o,Math.hypot(...r))}let s=this.#e.createBuffer({label:`mesh`,size:Math.max(a.byteLength,4),usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});return this.#e.queue.writeBuffer(s,0,a),{buffer:s,vertices:r,radius:o}}#y(){let e=this.#e,t=e.createShaderModule({label:`models`,code:[q.wgsl,op.wgsl,sp.wgsl,ct,lf].join(`
+`)}),n=[{arrayStride:40,attributes:[{shaderLocation:0,offset:0,format:`float32x3`},{shaderLocation:1,offset:12,format:`float32x3`},{shaderLocation:2,offset:24,format:`float32x4`}]}],r=e.createRenderPipeline({label:`models`,layout:`auto`,vertex:{module:t,entryPoint:`vertexMain`,buffers:n},fragment:{module:t,entryPoint:`fragmentMain`,targets:[{format:np},{format:rp},{format:ip}]},primitive:{cullMode:`back`},depthStencil:{format:ap,depthCompare:`less`,depthWriteEnabled:!0}}),i=r=>e.createRenderPipeline({label:`model shadows`,layout:`auto`,vertex:{module:t,entryPoint:r,buffers:n},depthStencil:{format:ap,depthCompare:`less`,depthWriteEnabled:!0,depthBias:1,depthBiasSlopeScale:2}}),a=i(`shadowMain`),o=i(`farShadowMain`),s=this.#t.colliders.bodies.bodyBuffer,c=(t,n)=>e.createBindGroup({layout:t.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:this.#a}},{binding:1,resource:{buffer:this.#i}},{binding:2,resource:{buffer:s}},...n?[{binding:3,resource:{buffer:this.shadowBuffer}}]:[]]});return{image:r,shadow:a,farShadow:o,imageBindings:c(r,!1),shadowBindings:c(a,!0),farShadowBindings:c(o,!0)}}};function lp(e){let t=t=>[0,1,2].map(n=>e.reduce((e,{center:r,radius:i})=>t*Math.max(t*e,t*r[n]+i),-t*(1/0))),[n,r]=[t(-1),t(1)],i=Math.ceil(l(o(r,n))/2+.5);return{center:s(a(n,r),.5),radius:i}}function up(e,t,n){let r=2*t/Q,i=d(u([0,1,0],tp)),o=u(tp,i),l=t=>{let n=c(e,t);return s(t,Math.round(n/r)*r-n)},f=a(a(e,l(i)),l(o)),p=a(f,s(tp,t+n));return function(e,t){return Array.from({length:16},(n,r)=>{let[i,a]=[r%4,Math.floor(r/4)];return[0,1,2,3].reduce((n,r)=>n+e[i+4*r]*t[r+4*a],0)})}(function(e,t,n){let r=1/(t-n);return[1/e,0,0,0,0,1/e,0,0,0,0,r,0,0,0,t*r,1]}(t,0,2*t+n),td(p,f))}function dp({center:e,radius:t},{position:n,forward:r,right:i,up:a}){let s=o(e,n),u=c(s,r);return u<-t?!1:[i,a].every(e=>{let n=l(e);return Math.abs(c(s,e))/n<u*n+t*Math.hypot(1,n)})}var em=`// Unnormalised ray whose length along the camera axis is 1, so \`depth * ray\` is a position.
+fn cameraRay(pixel: vec2f) -> vec3f {
+  let screen = pixel / frame.resolution * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0);
+  return frame.cameraForward + frame.cameraRight * screen.x + frame.cameraUp * screen.y;
+}
+`,tm=`// Final image: lights the grains and puts them in the scene.
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+// Distances from the camera plane, smoothed. May be smaller than the canvas.
+@group(0) @binding(2) var surface: texture_2d<f32>;
+// The same before smoothing, always at full size.
+@group(0) @binding(3) var rawSurface: texture_2d<f32>;
+// Index of the particle in front plus 1, or 0 for none.
+@group(0) @binding(4) var particleImage: texture_2d<u32>;
+@group(0) @binding(5) var lightMap: texture_2d<f32>;
+@group(0) @binding(6) var linearSampler: sampler;
+@group(0) @binding(7) var<uniform> materials: array<Material, MAX_MATERIALS>;
+@group(0) @binding(8) var<storage, read> ground: array<vec2f>;
+// Alpha is 1 for those that are not drawn.
+@group(0) @binding(9) var<uniform> colliderColors: array<vec4f, MAX_COLLIDERS>;
+@group(0) @binding(10) var<uniform> shadowFrame: ShadowFrame;
+@group(0) @binding(11) var modelShadows: texture_depth_2d_array;
+@group(0) @binding(12) var shadowSampler: sampler_comparison;
+// From the camera plane, in metres. 0 where there is no model.
+@group(0) @binding(13) var modelDistance: texture_2d<f32>;
+@group(0) @binding(14) var modelColor: texture_2d<f32>;
+@group(0) @binding(15) var modelNormal: texture_2d<f32>;
+@group(0) @binding(16) var<storage, read> particles: array<StoredParticle>;
+
+const GROUND_STEPS = 48;
+const GROUND_REFINEMENTS = 5;
+const LAND_VARIATION = 0.32;
+
+struct Grains {
+  // Along the ray, in metres. NO_HIT for none.
+  distance: f32,
+  color: vec3f,
+}
+
+// Smoothed distance at a full-size pixel. With a smaller image, only neighbours at about the same
+// distance count, so edges stay sharp.
+fn smoothDistance(pixel: vec2i) -> f32 {
+  let raw = textureLoad(rawSurface, pixel, 0).x;
+  let size = vec2i(textureDimensions(surface));
+  let full = vec2i(textureDimensions(rawSurface));
+  if (raw == 0.0) {
+    return 0.0;
+  }
+  if (size.x == full.x) {
+    return textureLoad(surface, pixel, 0).x;
+  }
+  let place = (vec2f(pixel) + 0.5) * vec2f(size) / vec2f(full) - 0.5;
+  let low = vec2i(floor(place));
+  let f = place - vec2f(low);
+  var total = 0.0;
+  var totalWeight = 0.0;
+  for (var i = 0; i < 4; i++) {
+    let corner = vec2i(i & 1, i >> 1);
+    let depth = textureLoad(surface, clamp(low + corner, vec2i(0), size - 1), 0).x;
+    let share = mix(1.0 - f, f, vec2f(corner));
+    let near = 1.0 - smoothstep(1.0, 3.0, abs(depth - raw) / frame.particleRadius);
+    let weight = (share.x * share.y + 1e-4) * near * select(0.0, 1.0, depth > 0.0);
+    total += depth * weight;
+    totalWeight += weight;
+  }
+  return select(raw, total / totalWeight, totalWeight > 1e-5);
+}
+
+fn surfaceOffset(pixel: vec2i) -> vec4f {
+  let depth = smoothDistance(pixel);
+  return vec4f(cameraRay(vec2f(pixel) + 0.5) * depth, depth);
+}
+
+// Slope from the neighbour with the most similar depth, so normals do not bleed across edges.
+fn surfaceSlope(center: vec4f, pixel: vec2i, step: vec2i) -> vec3f {
+  let before = surfaceOffset(pixel - step);
+  let after = surfaceOffset(pixel + step);
+  let useAfter = after.w > 0.0 &&
+    (before.w == 0.0 || abs(after.w - center.w) < abs(before.w - center.w));
+  return select(center.xyz - before.xyz, after.xyz - center.xyz, useAfter);
+}
+
+fn surfaceNormal(pixel: vec2i, center: vec4f) -> vec3f {
+  let right = surfaceSlope(center, pixel, vec2i(1, 0));
+  let down = surfaceSlope(center, pixel, vec2i(0, 1));
+  return normalize(cross(down, right));
+}
+
+// Material pressed against a wall is flat, but its particles are not.
+fn flattenAgainstWalls(normal: vec3f, point: vec3f) -> vec3f {
+  let facing = sign(frame.cameraPosition - 0.5 * (frame.tankMin + frame.tankMax));
+  let wall = select(frame.tankMin, frame.tankMax, facing > vec3f(0.0));
+  let gap = abs(point - wall) / frame.cellSize;
+  let contact = (1.0 - smoothstep(vec2f(0.3), vec2f(1.0), gap.xz)) *
+    smoothstep(vec2f(0.2), vec2f(0.6), normal.xz * facing.xz);
+  let flattened = mix(normal, vec3f(facing.x, 0.0, 0.0), contact.x);
+  return normalize(mix(flattened, vec3f(0.0, 0.0, facing.z), contact.y));
+}
+
+fn shadeGrains(dry: vec3f, wetness: f32, point: vec3f, normal: vec3f, direction: vec3f) -> vec3f {
+  let light = lightAt(point, normal);
+  // Water fills the gaps between grains, which swallows light and leaves a sheen.
+  let wet = smoothstep(0.0, 0.8, wetness);
+  let color = dry * mix(1.0, 0.45, wet);
+  let ambient = mix(vec3f(0.26, 0.24, 0.22), vec3f(0.46, 0.5, 0.56), normal.y * 0.5 + 0.5);
+  // Rough surfaces stay brighter towards the edge than smooth ones.
+  let sun = 0.85 * pow(light.sun, 0.8);
+  let lit = color * (ambient * light.sky * light.sky + sun * SUN_COLOR);
+  let halfway = normalize(normalize(SUN_DIRECTION) - direction);
+  let sheen = wet * light.sun * 0.12 * pow(max(dot(normal, halfway), 0.0), 40.0);
+  return lit + sheen * SUN_COLOR;
+}
+
+fn roughen(normal: vec3f, tilt: vec3f) -> vec3f {
+  return normalize(normal + tilt - normal * dot(tilt, normal));
+}
+
+// Where two materials meet, each grain belongs to one or the other. Without this, the round edges of
+// the particles would show. \`depth\` is the distance from the camera plane.
+fn particleOfGrain(pixel: vec2i, point: vec3f, depth: f32, pixelSize: f32) -> u32 {
+  let own = textureLoad(particleImage, pixel, 0).x;
+  var size = materials[particleKind(own - 1u) & 15u].grainSize;
+  var center = vec3f(0.0);
+  var chance = vec3f(0.0);
+  if (size > 1.5 * pixelSize) {
+    let grain = grainAt(point / size);
+    center = grain.center;
+    chance = grain.chance;
+  } else {
+    size = 1.5 * pixelSize;
+    let cell = floor(GRAIN_TURN * point / size);
+    center = (cell + 0.5) * GRAIN_TURN;
+    chance = randomAt(cell);
+  }
+  let offset = (chance - 0.5) * 1.6 * frame.particleRadius;
+  let place = (frame.view * vec4f(center * size + offset, 1.0)).xyz;
+  let clip = frame.projection * vec4f(place, 1.0);
+  let uv = clip.xy / clip.w * vec2f(0.5, -0.5) + 0.5;
+  let there = vec2i(uv * frame.resolution);
+  if (any(there < vec2i(0)) || any(there >= vec2i(frame.resolution))) {
+    return own - 1u;
+  }
+  let other = textureLoad(particleImage, there, 0).x;
+  let gap = abs(textureLoad(rawSurface, there, 0).x - depth);
+  return select(own, other, other > 0u && gap < 3.0 * frame.particleRadius) - 1u;
+}
+
+// The pattern stays in place under material that rests. Material that moves takes its own along.
+fn lookOfParticle(index: u32, material: Material, point: vec3f, pixelSize: f32) -> GrainLook {
+  let velocity = particleVelocity(index);
+  let moving = smoothstep(0.06, 0.3, length(velocity) * frame.speedUnit);
+  var look = GrainLook(vec3f(0.0), vec3f(0.0));
+  if (moving < 1.0) {
+    look = grainLook(material, point, pixelSize);
+  }
+  if (moving > 0.0) {
+    let center = (particlePosition(index) + velocity * frame.lead) * frame.cellSize + frame.tankMin;
+    let start = random(vec3u(particleKind(index) >> 4u, 5u, 9u)) * 97.0 * material.grainSize;
+    let own = grainLook(material, point - center + start, pixelSize);
+    look.tint = mix(look.tint, own.tint, moving);
+    look.tilt = mix(look.tilt, own.tilt, moving);
+  }
+  return look;
+}
+
+fn traceGround(direction: vec3f, limit: f32) -> Grains {
+  let miss = Grains(NO_HIT, vec3f(0.0));
+  // Around a window, the land has to be drawn as a model.
+  if (frame.hasGround == 0u || frame.isWindowed == 1u) {
+    return miss;
+  }
+  let origin = frame.cameraPosition;
+  let tank = intersectBox(origin, direction, frame.tankMin, frame.tankMax);
+  let start = max(tank.near, 0.0);
+  let end = min(tank.far, limit);
+  if (end <= start) {
+    return miss;
+  }
+  let grid = gridSizeAcross();
+  let entry = origin + direction * start;
+  var distance = start;
+  var normal = tank.normal;
+  if (entry.y >= groundHeight(entry.xz, grid)) {
+    var above = start;
+    var below = -1.0;
+    for (var i = 1; i <= GROUND_STEPS; i++) {
+      let next = mix(start, end, f32(i) / f32(GROUND_STEPS));
+      let point = origin + direction * next;
+      if (point.y < groundHeight(point.xz, grid)) {
+        below = next;
+        break;
+      }
+      above = next;
+    }
+    if (below < 0.0) {
+      return miss;
+    }
+    for (var i = 0; i < GROUND_REFINEMENTS; i++) {
+      let middle = 0.5 * (above + below);
+      let point = origin + direction * middle;
+      if (point.y < groundHeight(point.xz, grid)) {
+        below = middle;
+      } else {
+        above = middle;
+      }
+    }
+    distance = below;
+    let point = (origin + direction * distance).xz;
+    let step = vec2f(frame.cellSize, 0.0);
+    normal = normalize(vec3f(
+      groundHeight(point - step.xy, grid) - groundHeight(point + step.xy, grid),
+      2.0 * frame.cellSize,
+      groundHeight(point - step.yx, grid) - groundHeight(point + step.yx, grid),
+    ));
+  }
+  let point = origin + direction * distance;
+  // Without a layer of loose material there is no ground to see, just the floor.
+  if (groundHeight(point.xz, grid) < 0.01 * frame.cellSize) {
+    return miss;
+  }
+  let cell = vec2u(clamp((point.xz - frame.tankMin.xz) / frame.cellSize, vec2f(0.0), grid - 1.0));
+  let material = materials[u32(ground[groundIndex(cell)].y)];
+  let pixel = distance * 2.0 * length(frame.cameraUp) / frame.resolution.y;
+  let look = grainLook(material, point, pixel);
+  let rough = roughen(normal, look.tilt);
+  return Grains(distance, shadeGrains(material.color * look.tint, 0.0, point, rough, direction));
+}
+
+// The nearest grains along a pixel's ray, no further than \`limit\`.
+fn traceGrains(position: vec2f, limit: f32) -> Grains {
+  let pixel = vec2i(position);
+  let ray = cameraRay(position);
+  let direction = normalize(ray);
+  var distance = NO_HIT;
+  var nearest = NO_HIT;
+  let center = surfaceOffset(pixel);
+  if (center.w > 0.0) {
+    distance = center.w * length(ray);
+    // Smoothing can push a thin layer into the ground.
+    nearest = min(distance, textureLoad(rawSurface, pixel, 0).x * length(ray));
+  }
+  let below = traceGround(direction, min(limit, nearest));
+  if (below.distance < nearest || distance >= limit) {
+    return below;
+  }
+  let point = frame.cameraPosition + direction * distance;
+  let normal = flattenAgainstWalls(surfaceNormal(pixel, center), point);
+  let pixelSize = center.w * 2.0 / (frame.projection[1].y * frame.resolution.y);
+  let index = particleOfGrain(pixel, point, center.w, pixelSize);
+  let material = materials[particleKind(index) & 15u];
+  let look = lookOfParticle(index, material, point, pixelSize);
+  let rough = roughen(normal, look.tilt);
+  let wetness = clamp(particleWetness(index), 0.0, 1.0);
+  return Grains(distance, shadeGrains(material.color * look.tint, wetness, point, rough, direction));
+}
+
+fn decodeSrgb(color: vec3f) -> vec3f {
+  return select(pow((color + 0.055) / 1.055, vec3f(2.4)), color / 12.92, color <= vec3f(0.04045));
+}
+
+// Paint, steel, rubber or glass, depending on how shiny it is.
+fn shadeModel(pixel: vec2i, point: vec3f, direction: vec3f) -> vec3f {
+  let look = textureLoad(modelColor, pixel, 0);
+  let normal = normalize(textureLoad(modelNormal, pixel, 0).xyz);
+  let albedo = decodeSrgb(look.rgb);
+  let shine = look.a;
+  let grain = textureLoad(modelNormal, pixel, 0).w;
+  if (grain > 0.0) {
+    // Land. What makes other things shine makes it wet.
+    let size = distance(point, frame.cameraPosition) * 2.0 * length(frame.cameraUp) /
+      frame.resolution.y;
+    var material = materials[0];
+    material.grainSize = grain;
+    material.variation = LAND_VARIATION;
+    let pattern = grainLook(material, point, size);
+    return shadeGrains(albedo * pattern.tint, shine, point, roughen(normal, pattern.tilt), direction);
+  }
+  let light = lightAt(point, normal);
+  let ambient = mix(vec3f(0.24, 0.22, 0.2), vec3f(0.46, 0.5, 0.56), normal.y * 0.5 + 0.5);
+  let lit = albedo * (ambient * light.sky + 0.8 * light.sun * SUN_COLOR);
+  let mirrored = reflect(direction, normal);
+  let edge = pow(1.0 - max(dot(normal, -direction), 0.0), 5.0);
+  let sky = mix(vec3f(0.2, 0.18, 0.16), vec3f(0.75, 0.85, 0.95), smoothstep(-0.2, 0.5, mirrored.y));
+  let glint = pow(max(dot(mirrored, normalize(SUN_DIRECTION)), 0.0), mix(12.0, 180.0, shine));
+  return lit + shine * (sky * (0.08 + 0.6 * edge) + 0.9 * glint * light.sun * SUN_COLOR);
+}
+
+fn encodeSrgb(linear: vec3f) -> vec3f {
+  let clamped = clamp(linear, vec3f(0.0), vec3f(1.0));
+  let curved = 1.055 * pow(clamped, vec3f(1.0 / 2.4)) - 0.055;
+  return select(curved, clamped * 12.92, clamped <= vec3f(0.0031308));
+}
+
+@fragment
+fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) vec4f {
+  let scene = traceScene(frame.cameraPosition, normalize(cameraRay(position.xy)));
+  let grains = traceGrains(position.xy, scene.distance);
+  var color = select(scene.color, vec4f(grains.color, 1.0), grains.distance < NO_HIT);
+  let pixel = vec2i(position.xy);
+  let ray = cameraRay(position.xy);
+  let model = textureLoad(modelDistance, pixel, 0).x * length(ray);
+  if (model > 0.0 && model < min(grains.distance, scene.distance)) {
+    let direction = normalize(ray);
+    color = vec4f(shadeModel(pixel, frame.cameraPosition + direction * model, direction), 1.0);
+  }
+  color += frame.background * (1.0 - color.a);
+  // The browser blends the canvas with the page in sRGB, so encode before premultiplying.
+  return vec4f(encodeSrgb(color.rgb / max(color.a, 1e-4)) * color.a, color.a);
+}
+
+struct LayerOutput {
+  // Linear, with alpha 0 where there are no grains.
+  @location(0) color: vec4f,
+  // Along the ray, in metres. 0 for none.
+  @location(1) distance: f32,
+}
+
+// Only the grains and models, for another renderer to put into its own scene.
+@fragment
+fn layerMain(@builtin(position) position: vec4f) -> LayerOutput {
+  let pixel = vec2i(position.xy);
+  let ray = cameraRay(position.xy);
+  let model = textureLoad(modelDistance, pixel, 0).x * length(ray);
+  let grains = traceGrains(position.xy, select(NO_HIT, model, model > 0.0));
+  if (model > 0.0 && model < grains.distance) {
+    let direction = normalize(ray);
+    let color = shadeModel(pixel, frame.cameraPosition + direction * model, direction);
+    return LayerOutput(vec4f(color, 1.0), model);
+  }
+  if (grains.distance >= NO_HIT) {
+    return LayerOutput(vec4f(0.0), 0.0);
+  }
+  return LayerOutput(vec4f(grains.color, 1.0), grains.distance);
+}
+`,nm=`// Finds which particle is in front at each pixel, and how far away. Particles are quads that face the
+// camera and that the fragment stage treats as spheres. Everything about color comes later, once per
+// pixel, since many particles overlap.
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var<storage, read> particles: array<StoredParticle>;
+@group(0) @binding(2) var<storage, read> visible: array<u32>;
+@group(0) @binding(3) var<uniform> materials: array<Material, MAX_MATERIALS>;
+@group(0) @binding(4) var<storage, read> colliders: array<Collider, MAX_COLLIDERS>;
+@group(0) @binding(5) var<storage, read> bodies: array<Body>;
+
+struct QuadVertex {
+  @builtin(position) clip: vec4f,
+  // -1 to 1 across the particle.
+  @location(0) corner: vec2f,
+  @location(1) @interpolate(flat) viewZ: f32,
+  @location(2) @interpolate(flat) radius: f32,
+  @location(3) @interpolate(flat) index: u32,
+  // Grains across the particle. Negative for a loose one, which is not more than those.
+  @location(4) @interpolate(flat) grains: f32,
+}
+
+struct SurfaceOutput {
+  // From the camera plane, in metres.
+  @location(0) distance: f32,
+  // Index of the particle plus 1, or 0 for none.
+  @location(1) particle: u32,
+  @builtin(frag_depth) depth: f32,
+}
+
+// Below this density a particle is drawn as the few grains that it stands for.
+const LOOSE_DENSITY = 0.4;
+const MOST_GRAINS = 6.0;
+const TURN = 6.2831853;
+// How far in the edge of a particle is frayed, so that heaps do not look like they are made of beads.
+// With more than 0.3, there would be gaps between particles at rest.
+const FRAY = 0.26;
+
+// Particles are larger than the steel of a bucket is thick. Those that touch it from the inside are
+// drawn a little further in, or they would show on the outside.
+fn insideWalls(position: vec3f) -> vec3f {
+  var place = position;
+  let radius = frame.particleRadius / frame.cellSize;
+  for (var i = 0u; i < 4u && frame.thinWalls[i] > 0u; i++) {
+    var collider = loadCollider(frame.thinWalls[i] - 1u);
+    collider.center += collider.velocity * frame.lead;
+    // Twice, for the corners.
+    for (var turn = 0; turn < 2; turn++) {
+      let surface = colliderSurface(collider, place);
+      place += surface.normal * clamp(radius - surface.distance, 0.0, 2.0 * radius);
+    }
+  }
+  return place;
+}
+
+// Swell only moves what is drawn, so what lies in a boat has to go up and down with it.
+fn liftedWithBoats(position: vec3f) -> vec3f {
+  for (var i = 0u; i < 4u && frame.thinWalls[i] > 0u; i++) {
+    let slot = frame.thinWalls[i] - 1u;
+    if (slot < FIRST_BORROWED) {
+      continue;
+    }
+    let lift = bodies[MAX_BODIES + slot - FIRST_BORROWED].lift;
+    let collider = loadCollider(slot);
+    let offset = position - collider.center;
+    let place = unrotate(collider.rotation, offset);
+    // As high as anything can be heaped up.
+    let reach = collider.extent + vec3f(0.5, collider.extent.z, 0.5);
+    if (place.y > -collider.extent.y && all(abs(place) < reach)) {
+      return position + vec3f(0.0, lift.x + dot(lift.yz, offset.xz), 0.0);
+    }
+  }
+  return position;
+}
+
+@vertex
+fn vertexMain(
+  @builtin(vertex_index) vertex: u32,
+  @builtin(instance_index) instance: u32,
+) -> QuadVertex {
+  let index = visible[instance];
+  let corner = vec2f(f32(vertex & 1u), f32(vertex >> 1u)) * 2.0 - 1.0;
+  let ahead = particlePosition(index) + particleVelocity(index) * frame.lead;
+  let position = liftedWithBoats(insideWalls(ahead));
+  let center = (frame.view * vec4f(position * frame.cellSize + frame.tankMin, 1.0)).xyz;
+  let radius = frame.particleRadius;
+  let size = materials[particleKind(index) & 15u].grainSize;
+  let pixels = radius * 0.5 * frame.resolution.y * frame.projection[1].y / max(-center.z, 1e-3);
+  var grains = round(clamp(min(2.0 * radius / size, pixels), 2.0, 3.0 * MOST_GRAINS));
+  if (particleDensity(index) < LOOSE_DENSITY) {
+    grains = -clamp(round(0.5 * grains), 2.0, MOST_GRAINS);
+  }
+  // Leaves room to turn the square that loose grains are in.
+  let reach = corner * select(1.0, sqrt(2.0), grains < 0.0);
+  let clip = frame.projection * vec4f(center + vec3f(reach * radius, 0.0), 1.0);
+  return QuadVertex(clip, reach, center.z, radius, index, grains);
+}
+
+fn turn(v: vec2f, angle: f32) -> vec2f {
+  let c = cos(angle);
+  let s = sin(angle);
+  return vec2f(c * v.x - s * v.y, s * v.x + c * v.y);
+}
+
+@fragment
+fn fragmentMain(in: QuadVertex) -> SurfaceOutput {
+  var place = in.corner;
+  var size = 1.0;
+  if (in.grains < 0.0) {
+    let across = -in.grains;
+    let seed = particleKind(in.index) >> 4u;
+    let turned = turn(in.corner, random(vec3u(seed, 1u, 2u)).x * TURN);
+    if (any(abs(turned) >= vec2f(1.0))) {
+      discard;
+    }
+    let scaled = (turned * 0.5 + 0.5) * across;
+    let cell = floor(scaled);
+    let chance = random(vec3u(vec2u(cell), seed));
+    let radius = 0.26 + 0.24 * chance.z;
+    // Not all of the same size, and never cut off by the edge of the cell.
+    place = (scaled - cell - mix(vec2f(radius), vec2f(1.0 - radius), chance.xy)) / radius;
+    size = 2.0 * radius / across;
+    // Chips off the round, to get the corners of broken soil and stone.
+    let cuts = random(vec3u(vec2u(cell), seed + 4096u));
+    for (var i = 0u; i < 3u; i++) {
+      let side = turn(vec2f(1.0, 0.0), (f32(i) + 0.8 * cuts[i]) * TURN / 3.0);
+      if (dot(place, side) > 0.45 + 0.35 * cuts[(i + 1u) % 3u]) {
+        discard;
+      }
+    }
+  }
+  let squared = dot(place, place);
+  if (squared > 1.0) {
+    discard;
+  }
+  if (in.grains > 0.0 && squared > 1.0 - FRAY) {
+    let cell = vec2u((in.corner * 0.5 + 0.5) * in.grains);
+    if (squared > 1.0 - FRAY * random(vec3u(cell, particleKind(in.index) >> 4u)).x) {
+      discard;
+    }
+  }
+  let viewZ = in.viewZ + sqrt(1.0 - squared) * size * in.radius;
+  let clip = frame.projection * vec4f(0.0, 0.0, viewZ, 1.0);
+  return SurfaceOutput(-viewZ, in.index + 1u, clip.z / clip.w);
+}
+`,rm=`// The solid world around the grains, traced analytically.
+
+const NO_HIT = 1e9;
+
+struct SceneHit {
+  distance: f32,
+  // Premultiplied. Transparent where the ray leaves the scene.
+  color: vec4f,
+}
+
+struct BoxHit {
+  near: f32,
+  far: f32,
+  normal: vec3f,
+}
+
+fn intersectBox(origin: vec3f, direction: vec3f, low: vec3f, high: vec3f) -> BoxHit {
+  let a = (low - origin) / direction;
+  let b = (high - origin) / direction;
+  let entry = min(a, b);
+  let exit = max(a, b);
+  let near = max(entry.x, max(entry.y, entry.z));
+  let far = min(exit.x, min(exit.y, exit.z));
+  return BoxHit(near, far, -sign(direction) * vec3f(entry >= vec3f(near)));
+}
+
+// The solver's copy of a collider, converted from cells to world space.
+fn worldCollider(index: u32) -> Collider {
+  var collider = loadCollider(index);
+  collider.center = collider.center * frame.cellSize + frame.tankMin;
+  collider.extent *= frame.cellSize;
+  collider.radius *= frame.cellSize;
+  return collider;
+}
+
+// Distance to a collider's surface, or NO_HIT. Boats count as their bounding box, which is only
+// used for the shadow they throw.
+fn intersectCollider(collider: Collider, origin: vec3f, direction: vec3f) -> f32 {
+  let offset = origin - collider.center;
+  let b = dot(offset, direction);
+  let discriminant = b * b - dot(offset, offset) + collider.radius * collider.radius;
+  if (collider.shape == SHAPE_NONE || discriminant <= 0.0) {
+    return NO_HIT;
+  }
+  if (collider.shape == SHAPE_SPHERE) {
+    let c = dot(offset, offset) - collider.extent.x * collider.extent.x;
+    let distance = -b - sqrt(max(b * b - c, 0.0));
+    return select(NO_HIT, distance, b * b > c && distance > 0.0);
+  }
+  let hit = intersectBox(
+    unrotate(collider.rotation, offset),
+    unrotate(collider.rotation, direction),
+    -collider.extent,
+    collider.extent,
+  );
+  return select(NO_HIT, hit.near, hit.near < hit.far && hit.near > 0.0);
+}
+
+// 1 where the sun shines and 0 in the shadow of a collider.
+fn colliderShade(origin: vec3f) -> f32 {
+  let sun = normalize(SUN_DIRECTION);
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    if (colliders[i].shape != SHAPE_NONE && colliderColors[i].a == 0.0 &&
+      intersectCollider(worldCollider(i), origin, sun) < NO_HIT) {
+      return 0.0;
+    }
+  }
+  return 1.0;
+}
+
+fn isOffShadowMap(place: vec3f) -> bool {
+  return any(abs(place - vec3f(0.0, 0.0, 0.5)) > vec3f(0.99, 0.99, 0.5));
+}
+
+// Share of the sun that gets past the models.
+fn modelShade(point: vec3f, normal: vec3f) -> f32 {
+  if (shadowFrame.pixel == 0.0) {
+    return 1.0;
+  }
+  var layer = 0;
+  var place = shadowFrame.projection * vec4f(point + normal * 2.5 * shadowFrame.pixel, 1.0);
+  if (isOffShadowMap(place.xyz)) {
+    if (shadowFrame.farPixel == 0.0) {
+      return 1.0;
+    }
+    layer = 1;
+    place = shadowFrame.farProjection * vec4f(point + normal * 2.5 * shadowFrame.farPixel, 1.0);
+    if (isOffShadowMap(place.xyz)) {
+      return 1.0;
+    }
+  }
+  let uv = place.xy * vec2f(0.5, -0.5) + 0.5;
+  let texel = 1.4 / vec2f(textureDimensions(modelShadows));
+  var open = 0.0;
+  for (var i = 0; i < 9; i++) {
+    let offset = vec2f(f32(i % 3) - 1.0, f32(i / 3) - 1.0) * texel;
+    open += textureSampleCompareLevel(
+      modelShadows,
+      shadowSampler,
+      uv + offset,
+      layer,
+      place.z - 0.0008,
+    );
+  }
+  return open / 9.0;
+}
+
+struct Light {
+  sun: f32,
+  sky: f32,
+}
+
+// Light at a point on or above the material.
+fn lightAt(point: vec3f, normal: vec3f) -> Light {
+  // Steep faces hang over their own footprint, so look a little in front of them.
+  let place = point.xz + normal.xz * 1.5 * frame.cellSize;
+  let across = frame.windowMax - frame.windowMin;
+  let uv = (place - frame.windowMin) / across;
+  var sun = max(dot(normal, normalize(SUN_DIRECTION)), 0.0);
+  var sky = 1.0;
+  if (all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0))) {
+    let light = textureSampleLevel(lightMap, linearSampler, uv, 0.0);
+    // The map only knows the light on top of the pile. High above it, there is nothing in the way.
+    var above = smoothstep(0.5, 4.0, (point.y - light.b) / frame.cellSize);
+    if (frame.isWindowed == 1u) {
+      // Fades out towards the edge, so that nothing shows where the window ends.
+      let toEdge = min(uv, 1.0 - uv) * across;
+      above = max(above, 1.0 - smoothstep(0.0, 2.0, min(toEdge.x, toEdge.y)));
+    }
+    sun *= mix(light.r, 1.0, above);
+    sky = mix(light.g, 1.0, above);
+  }
+  if (sun > 0.0) {
+    sun *= colliderShade(point + normal * frame.cellSize * 0.05);
+    sun *= modelShade(point, normal);
+  }
+  return Light(sun, sky);
+}
+
+fn shadeSolid(albedo: vec3f, point: vec3f, normal: vec3f) -> vec4f {
+  let light = lightAt(point, normal);
+  let ambient = mix(0.28, 0.5, normal.y * 0.5 + 0.5) * light.sky;
+  return vec4f(albedo * (ambient + 0.65 * light.sun * SUN_COLOR), 1.0);
+}
+
+// Darkens the joints between tiles, fading them out before they get thinner than a pixel.
+fn tileShade(point: vec2f, rayLength: f32) -> f32 {
+  let pixel = rayLength * 2.0 * length(frame.cameraUp) / (frame.resolution.y * frame.tileSize);
+  let toJoint = 0.5 - abs(fract(point / frame.tileSize) - 0.5);
+  let joint = smoothstep(vec2f(0.02), vec2f(0.03 + pixel), toJoint);
+  return mix(0.72, 1.0, joint.x * joint.y);
+}
+
+fn traceScene(origin: vec3f, direction: vec3f) -> SceneHit {
+  var result = SceneHit(NO_HIT, vec4f(0.0));
+
+  if (frame.floorThickness > 0.0) {
+    let low = vec3f(frame.tankMin.x, -frame.floorThickness, frame.tankMin.z);
+    let high = vec3f(frame.tankMax.x, 0.0, frame.tankMax.z);
+    let hit = intersectBox(origin, direction, low, high);
+    if (hit.near < hit.far && hit.far > 0.0) {
+      result.distance = max(hit.near, 0.0);
+      let point = origin + direction * result.distance;
+      var albedo = frame.floorColor;
+      if (hit.normal.y > 0.5) {
+        albedo *= tileShade(point.xz - frame.tankMin.xz, result.distance);
+      }
+      result.color = shadeSolid(albedo, point, hit.normal);
+    }
+  }
+
+  // Solids are cut off at the tank walls and the floor, and show a flat face there.
+  let tank = intersectBox(
+    origin,
+    direction,
+    frame.tankMin,
+    vec3f(frame.tankMax.x, NO_HIT, frame.tankMax.z),
+  );
+  let start = max(tank.near, 0.0);
+  if (tank.far <= start) {
+    return result;
+  }
+  let entry = origin + direction * start;
+  for (var i = 0u; i < MAX_COLLIDERS; i++) {
+    let collider = worldCollider(i);
+    if (collider.shape == SHAPE_NONE || colliderColors[i].a > 0.0) {
+      continue;
+    }
+    let isCut = tank.near > 0.0 && colliderSurface(collider, entry).distance < 0.0;
+    let distance = select(intersectCollider(collider, origin, direction), start, isCut);
+    if (distance >= start && distance <= tank.far && distance < result.distance) {
+      let point = origin + direction * distance;
+      let normal = select(colliderSurface(collider, point).normal, tank.normal, isCut);
+      result = SceneHit(distance, shadeSolid(colliderColors[i].rgb, point, normal));
+    }
+  }
+  return result;
+}
+`,im=`// Halves the size of the depth image. Keeps the nearest of four, since an average of near and far
+// would be a surface that is not there.
+
+@group(0) @binding(0) var source: texture_2d<f32>;
+
+@fragment
+fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) f32 {
+  let corner = vec2i(position.xy) * 2;
+  let last = vec2i(textureDimensions(source)) - 1;
+  var nearest = 0.0;
+  for (var i = 0; i < 4; i++) {
+    let depth = textureLoad(source, min(corner + vec2i(i & 1, i >> 1), last), 0).x;
+    if (depth > 0.0 && (nearest == 0.0 || depth < nearest)) {
+      nearest = depth;
+    }
+  }
+  return nearest;
+}
+`,am=`// Melts the separate spheres into one surface.
+//
+// Narrow-range filter (Truong and Yuksel, 2018): a Gaussian blur of the depth that ignores samples
+// far in front of the surface and clamps those behind it, so silhouettes stay sharp.
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var source: texture_2d<f32>;
+
+// Set per pipeline: (1, 0) for the horizontal pass, (0, 1) for the vertical one.
+override directionX: i32;
+override directionY: i32;
+// The first round is wide and skips pixels. The second one is not, and removes the pattern that leaves.
+override skipsPixels: bool;
+
+const MOST_SAMPLES = 14.0;
+const MAX_RADIUS_PIXELS = 120.0;
+// In particle radii.
+const BLUR_RADIUS = 3.6;
+const DEPTH_RANGE = 4.0;
+const CLAMP_OFFSET = 1.0;
+// Steepest surface to smooth, as depth over screen distance. Pairs steeper than this are separate
+// droplets that happen to overlap on screen.
+const MAX_SLOPE = 4.0;
+
+@fragment
+fn fragmentMain(@builtin(position) pixel: vec4f) -> @location(0) f32 {
+  let center = vec2i(pixel.xy);
+  let depth = textureLoad(source, center, 0).x;
+  if (depth == 0.0) {
+    return 0.0;
+  }
+
+  // The image may be smaller than the canvas.
+  let size = vec2i(textureDimensions(source));
+  let pixelsPerMetre = 0.5 * f32(size.y) * frame.projection[1].y / depth;
+  let blurPixels = BLUR_RADIUS * frame.particleRadius * pixelsPerMetre;
+  let radius = clamp(blurPixels, 1.0, MAX_RADIUS_PIXELS);
+  let samples = min(floor(radius), MOST_SAMPLES);
+  let stride = select(1.0, radius / samples, skipsPixels);
+  let reach = samples * stride;
+  let falloff = 2.0 / (reach * reach);
+  let range = DEPTH_RANGE * frame.particleRadius;
+
+  var total = depth;
+  var totalWeight = 1.0;
+  for (var i = 1; i <= i32(samples); i++) {
+    let away = round(f32(i) * stride);
+    let offset = vec2i(directionX, directionY) * i32(away);
+    let gaussian = exp(-away * away * falloff);
+    // Samples count in opposite pairs. On a slope their average equals the centre, so only real
+    // bumps and edges trigger the range checks below.
+    let a = center - offset;
+    let b = center + offset;
+    if (any(a < vec2i(0)) || any(b >= size)) {
+      break;
+    }
+    let depthA = textureLoad(source, a, 0).x;
+    let depthB = textureLoad(source, b, 0).x;
+    if (depthA == 0.0 || depthB == 0.0) {
+      break;
+    }
+    let maxDifference = MAX_SLOPE * 2.0 * away / pixelsPerMetre + frame.particleRadius;
+    let average = 0.5 * (depthA + depthB);
+    if (average < depth - range || abs(depthA - depthB) > maxDifference) {
+      continue;
+    }
+    total += 2.0 * gaussian * min(average, depth + CLAMP_OFFSET * frame.particleRadius);
+    totalWeight += 2.0 * gaussian;
+  }
+  return total / totalWeight;
+}
+`,om=`// Lists the particles worth drawing. Those behind full cells cannot be seen.
+
+@group(0) @binding(0) var<uniform> params: SimulationParams;
+@group(0) @binding(1) var<storage, read> particles: array<StoredParticle>;
+@group(0) @binding(2) var<storage, read> counts: array<u32>;
+@group(0) @binding(3) var<storage, read> ground: array<vec2f>;
+@group(0) @binding(4) var<storage, read_write> visible: array<u32>;
+// Arguments of an indirect draw. The second one is the number of instances.
+@group(0) @binding(5) var<storage, read_write> draw: array<atomic<u32>, 4>;
+@group(0) @binding(6) var<uniform> frame: Frame;
+
+// Only with living ground.
+@group(0) @binding(7) var<storage, read> cover: array<vec2f>;
+
+override hidesBuried: bool = true;
+
+// Fewer than this and there may be a hole to look through.
+const FULL_CELL = 3u;
+
+fn isFull(cell: vec3i) -> bool {
+  // Nobody looks up through the floor, but the sides of the tank are glass.
+  if (cell.y < 0) {
+    return true;
+  }
+  if (any(cell < vec3i(0)) || any(cell >= vec3i(params.worldSize)) || !isCovered(vec3u(cell))) {
+    return false;
+  }
+  let inside = vec3u(cell);
+  return counts[sortKey(vec3f(inside) + 0.5)] >= FULL_CELL ||
+    f32(cell.y) + 0.5 < ground[columnIndex(inside.xz)].x;
+}
+
+fn isBuried(position: vec3f) -> bool {
+  let cell = vec3i(cellAt(position));
+  // Only the sides that face the camera matter. The light map also looks at it from above.
+  let camera = (frame.cameraPosition - frame.tankMin) / frame.cellSize;
+  let towards = vec3i(select(vec3f(-1.0), vec3f(1.0), camera > vec3f(cell) + 0.5));
+  return isFull(cell + vec3i(0, 1, 0)) && isFull(cell + vec3i(0, towards.y, 0)) &&
+    isFull(cell + vec3i(towards.x, 0, 0)) && isFull(cell + vec3i(0, 0, towards.z));
+}
+
+// Everything in the grid is always drawn, since it throws shadows.
+fn isInView(position: vec3f) -> bool {
+  let place = frame.view * vec4f(position * frame.cellSize + frame.tankMin, 1.0);
+  let clip = frame.projection * place;
+  return clip.w > 0.0 && all(abs(clip.xy) < vec2f(clip.w + 2.0 * frame.particleRadius));
+}
+
+// Whether it is part of ground that is drawn as a surface. Next to a hole, its sides have to show.
+fn isBelowSurface(position: vec3f) -> bool {
+  let column = vec2i(cellAt(position).xz);
+  for (var i = 0; i < 9; i++) {
+    let other = vec3u(vec3i(column.x + 2 * (i % 3) - 2, 0, column.y + 2 * (i / 3) - 2));
+    if (!isCovered(other) || cover[columnIndex(other.xz)].x < 0.0) {
+      return false;
+    }
+  }
+  return position.y < cover[columnIndex(vec2u(column))].x + SURFACE_MARGIN;
+}
+const SURFACE_MARGIN = 0.5;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= params.particleCount) {
+    return;
+  }
+  if (LIVING && particlePosition(id.x).x <= 0.0) {
+    return;
+  }
+  if (WINDOWED && !isCovered(cellAt(particlePosition(id.x))) &&
+    !isInView(particlePosition(id.x))) {
+    return;
+  }
+  if (LIVING && isBelowSurface(particlePosition(id.x))) {
+    return;
+  }
+  if (hidesBuried && isBuried(particlePosition(id.x))) {
+    return;
+  }
+  visible[atomicAdd(&draw[1], 1u)] = id.x;
+}
+`,sm=class{list;draw;#e;#t;#n;#r;constructor(e,t,n){let{device:r,config:i,paramsBuffer:a,particleBuffer:o,groundBuffer:s,packed:c}=e;this.#e=e;let{STORAGE:l,COPY_DST:u,COPY_SRC:d,INDIRECT:f}=GPUBufferUsage,p=(e,t,n)=>r.createBuffer({label:e,size:t,usage:n});this.list=p(`visible particles`,i.maxParticles*4,l),this.draw=p(`particle draw`,16,l|f|u|d),this.#t=p(`cell counts`,(e.blockTotal*64+2)*4,l|u);let m=[e.constantsWgsl,B(c),V];this.#n=H(r,`count visible`,[...m,er],[a,o,this.#t]),this.#r=H(r,`select visible`,[...m,q.wgsl,om],[a,o,this.#t,s,this.list,this.draw,t,e.land?.cover??s],{hidesBuried:+!!n})}record(e,t){let{device:n,particleCount:r}=this.#e;if(n.queue.writeBuffer(this.draw,0,new Uint32Array([4,0,0,0])),r===0)return;e.clearBuffer(this.#t);let i=e.beginComputePass({label:`visible particles`,...t?.pass(`cull`)});U(i,this.#n,r),U(i,this.#r,r),i.end()}destroy(){this.list.destroy(),this.draw.destroy(),this.#t.destroy()}},cm=.85,lm=8,um=.05,$=`r32float`,dm=`r32uint`,eh=`depth32float`,th=`rgba16float`,nh=`r32float`,rh=class{#e;#t;#n;#r;#i;#a=new P(q);#o=new Float32Array(192);#s;#c;#l;#u;#d;#f;#p;#m;#h=null;#g=[0,0,0];#_=0;#v=null;#y=!1;constructor(e,t,n){let{device:r}=e;this.#e=r,this.#t=e,this.#n=t,this.#r=n.halfSurface??!1,this.#i=Math.max(Math.round(n.lightEvery??1),1);let i=(e,t)=>r.createBuffer({label:e,size:t,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});this.#s=i(`grain frame`,q.size),this.#c=i(`collider colors`,this.#o.byteLength),this.#l=r.createSampler({magFilter:`linear`,minFilter:`linear`}),this.#b(),this.setAppearance(n.appearance),this.#u=new sm(e,this.#s,n.cullHidden??!0),this.#d=new nf(e,this.#u,this.#s),this.#f=new cp(e,this.#s),this.#p=function(e,t,n){let r=(t,n,r)=>J(e,{label:`smooth grains`,code:[q.wgsl,ad,am],geometry:`fullscreen`,targets:[{format:$}],constants:{directionX:t,directionY:n,skipsPixels:r}});return{particles:J(e,{label:`grains`,code:[q.wgsl,z,B(n),it,li,ct,`const FIRST_BORROWED = 32u;
+`,rf,nm],geometry:`quads`,targets:[{format:$},{format:dm}],depthFormat:eh}),shrink:J(e,{label:`shrink grains`,code:[ad,im],geometry:`fullscreen`,targets:[{format:$}]}),smoothWide:[r(1,0,1),r(0,1,1)],smoothFine:[r(1,0,0),r(0,1,0)],composite:J(e,{label:`grain composite`,code:[q.wgsl,sp.wgsl,it,li,z,B(n),cd,ad,em,rf,af,od,rm,tm],geometry:`fullscreen`,...t.kind===`canvas`?{targets:[{format:t.format}]}:{fragment:`layerMain`,targets:[{format:th},{format:nh}]}})}}(r,t,e.packed),this.#m=Y(r,this.#p.particles,[{buffer:this.#s},{buffer:e.particleBuffer},{buffer:this.#u.list},{buffer:e.materialBuffer},{buffer:e.colliderBuffer},{buffer:e.colliders.bodies.bodyBuffer}])}render(e,t,n,r,i,a){let o=this.#C(n.width,n.height);this.#S(t,n,r),this.#u.record(e,a);let s=this.#_++%this.#i===0||this.#y;this.#y=!1,s&&this.#d.render(e,a);let c=this.#p;nd(e,{pipeline:c.particles,bindings:this.#m,targets:[o.raw,o.particles],depth:o.depth,quads:this.#u.draw,timing:a?.pass(`grains`)}),o.shrink&&nd(e,{pipeline:c.shrink,bindings:o.shrink,targets:[o.surface],timing:a?.pass(`smoothing`)}),[c.smoothWide,c.smoothFine].forEach((t,n)=>{t.forEach((t,r)=>{nd(e,{pipeline:t,bindings:o.smooth[n][r],targets:[r===0?o.scratch:o.surface],timing:a?.pass(`smoothing`)})})}),this.#f.render(e,o.models,t,a);let l=i?[i]:o.layer;return nd(e,{pipeline:c.composite,bindings:o.composite,targets:l,timing:a?.pass(`composite`)}),l}destroy(){this.#s.destroy(),this.#c.destroy(),this.#u.destroy(),this.#d.destroy(),this.#f.destroy(),this.#h?.textures.destroy(),this.#h=null}setAppearance(e){let{tank:t}=this.#t.config;this.#g=e.solid,this.#a.set(0,{floorThickness:e.floor?t.height*um:0,floorColor:e.floor??[0,0,0],background:e.background,grain:e.grain})}setColliders(e,t=[]){let n=[...e,...t];n.forEach((e,t)=>{let n=e?.color?ro(e.color):this.#g;this.#o.set(n,t*4),this.#o[t*4+3]=+(e?.visible===!1)}),this.#e.queue.writeBuffer(this.#c,0,this.#o);let r=n.flatMap((e,t)=>!(!e||`waterOnly`in e&&e.waterOnly)&&(`hollow`in e&&e.hollow||`shape`in e&&(e.shape===`bucket`||e.shape===`container`))?[t+1]:[]);this.#a.set(0,{thinWalls:[0,1,2,3].map(e=>r[e]??0)})}setModels(e){this.#f.setModels(e)}#b(){let{config:e}=this.#t,{tank:t,tankOrigin:n,cellSize:r,particleSpacing:i,timeStep:o,gridSize:c,worldSize:l}=e;this.#a.set(0,{particleRadius:i*cm,cellSize:r,tankMin:n,tankMax:a(n,s(l,r)),gridSize:[c[0],c[2]],isWindowed:+!!e.isWindowed,tileSize:Math.max(t.width,t.depth)/lm,speedUnit:r/o,hasGround:+!!this.#t.hasGround})}#x(){let{origin:e,config:t}=this.#t;if(e===this.#v)return;this.#v=e,this.#y=!0;let n=a(t.tankOrigin,s(e,t.cellSize)),r=a(n,s(t.gridSize,t.cellSize));this.#a.set(0,{windowMin:[n[0],n[2]],windowMax:[r[0],r[2]]})}#S(e,t,n){this.#x(),this.#a.set(0,{view:e.view,projection:e.projection,cameraPosition:e.position,cameraForward:e.forward,cameraRight:e.right,cameraUp:e.up,resolution:[t.width,t.height],lead:n}),this.#e.queue.writeBuffer(this.#s,0,this.#a.data)}#C(e,t){let n=this.#h;if(n?.textures.width===e&&n.textures.height===t)return n;n?.textures.destroy();let r=this.#e,i=this.#n.kind===`layer`,a=this.#r?2:1,o=new rd(r,e,t),s=o.createView(`raw surface`,$),c=o.createView(`grain surface`,$,a),l=o.createView(`grain surface scratch`,$,a),u=o.createView(`front particles`,dm),d=o.createView(`grain depth`,eh),f=i?[o.createView(`grain layer color`,th),o.createView(`grain layer distance`,nh)]:[],p=this.#f.createImages(o);this.#f.invalidate();let m={buffer:this.#s},{shrink:h,smoothWide:g,smoothFine:_,composite:v}=this.#p,y=this.#r?c:s;return this.#h={textures:o,raw:s,surface:c,scratch:l,particles:u,depth:d,layer:f,models:p,shrink:this.#r?Y(r,h,[s]):null,smooth:[g,_].map(([e,t],n)=>[Y(r,e,[m,n===0?y:c]),Y(r,t,[m,l])]),composite:Y(r,v,[m,{buffer:this.#t.colliderBuffer},c,s,u,this.#d.output,this.#l,{buffer:this.#t.materialBuffer},{buffer:this.#t.groundBuffer},{buffer:this.#c},{buffer:this.#f.shadowBuffer},this.#f.shadowMap,this.#f.shadowSampler,p.distance,p.color,p.normal,{buffer:this.#t.particleBuffer}])},this.#h}},ih=Math.PI*(3-Math.sqrt(5)),ah=class{#e=new WeakMap;emit(e,t,n){let r=l(e.velocity);if(e.enabled===!1||r===0)return new Float32Array;let i=this.#e.get(e)??{remainder:0,emitted:0};this.#e.set(e,i);let o=r*t,c=Math.PI*e.radius**2*o/n**3+i.remainder,f=Math.floor(c);i.remainder=c-f;let p=d(e.velocity),m=d(u(p,Math.abs(p[1])<.9?[0,1,0]:[1,0,0])),h=u(m,p),g=new Float32Array(f*3);for(let t=0;t<f;t++){let n=i.emitted++,r=n*ih,c=e.radius*Math.sqrt(n*.754877666%1),l=a(s(p,(t+.5)/f*o),a(s(m,Math.cos(r)*c),s(h,Math.sin(r)*c)));g.set(a(e.position,l),t*3)}return g}};export{d as C,i as D,e as E,l as S,o as T,t as _,du as a,u as b,au as c,K as d,or as f,C as g,r as h,ed as i,to as l,A as m,rh as n,lu as o,oe as p,td as r,uu as s,ah as t,sr as u,S as v,s as w,c as x,a as y};

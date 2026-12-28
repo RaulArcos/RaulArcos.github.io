@@ -19,7 +19,7 @@ test('portfolio mosaic identifies exactly four real demo routes including delta 
 test('project destinations cover the owned products without replacing video controls', () => {
   const projects = html.slice(html.indexOf('<section id="projects"'), html.indexOf('<section id="timeline"'));
   assert.deepEqual([...projects.matchAll(/data-project="([a-z]+)"/g)].map(m => m[1]), ['water', 'solids', 'ircopilot', 'overlays', 'telemetry', 'robot']);
-  for (const destination of ['free-roam-demo/', 'testzone-demo/', 'https://github.com/RaulArcos/webgpu-water-physics', 'https://github.com/RaulArcos/webgpu-solids-physics', 'https://ircopilot.com', 'overlays/', 'https://github.com/RaulArcos/G24-Telemetry-Software', 'https://github.com/RaulArcos/TFG-differential-drive-robot']) {
+  for (const destination of ['water-demos/', 'solids-demos/', 'https://github.com/RaulArcos/webgpu-water-physics', 'https://github.com/RaulArcos/webgpu-solids-physics', 'https://ircopilot.com', 'overlays/', 'https://github.com/RaulArcos/G24-Telemetry-Software', 'https://github.com/RaulArcos/TFG-differential-drive-robot']) {
     assert.ok(projects.includes('href="' + destination + '"'));
   }
   assert.match(projects, /<video[^>]+controls[^>]+preload="none"/);

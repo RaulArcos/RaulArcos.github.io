@@ -37,6 +37,12 @@ For same-browser tab sharing, use exactly the same origin in both tabs—do not 
 - `overlays/demo/`: static exports of the overlay demos (HTML, CSS, JS, fonts, preview PNGs). Regenerate them from the overlay repo with `python scripts/build_web_demo.py <path-to-this-repo>/overlays`, then commit.
 - The download buttons point to the latest GitHub release of `RaulArcos/rah-iracing-overlay`; the page asks the GitHub API for the version and zip link and falls back to the releases page.
 
+## Demo menus
+
+`water-demos/` and `solids-demos/` hold every demo of `webgpu-water-physics` and `webgpu-solids-physics`. Their `index.html` is a menu written here, with `demos.css`, `demos.js` and the site's `themes.css`; the pictures are in `assets/demos/`. The rest is built, so do not edit it here: run `npm run build:demos` in the engine, then `node scripts/update-demos.cjs water <path to its dist-demos>` (or `solids`). A new demo also needs a card in the menu. Boat online is the exception: its card opens `boat-online-demo/`.
+
+The single-demo folders below stay for the links that already point to them.
+
 ## Coast demo
 
 `coast-demo/` (<https://raularcos.github.io/coast-demo/>) is the built coast page of `webgpu-solids-physics`, which also uses `webgpu-water-physics`. It needs WebGPU and shares the `rah-lang` language preference. Do not edit it here: run `npm run build:coast` in that repo and replace the folder with `dist-coast/`.

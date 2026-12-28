@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inside a page</title>
+    <style>webgpu-solids{aspect-ratio:2;margin:8px 0}</style>
+    <script type="module" crossorigin src="../assets/index-CFDgfIag.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/emitter-PSeMhVBL.js">
+    <link rel="modulepreload" crossorigin href="../assets/solids-CLW8ODBV.js">
+    <link rel="stylesheet" crossorigin href="../assets/demo-kvNAuUXM.css">
+  </head>
+  <body>
+    <main class="article">
+      <nav><a href="../">All demos</a></nav>
+      <h1>Sand inside a page</h1>
+      <p>
+        The tank below is one HTML tag. Its background is transparent, so the page shows through.
+        Drag across the sand to push it.
+      </p>
+      <webgpu-solids tank-width="3" tank-height="0.8" tank-depth="0.8" fill="0.45">
+        <p>Your browser does not support WebGPU, so the sand is not shown.</p>
+      </webgpu-solids>
+      <pre><code>&lt;script type="module"&gt;
+  import 'webgpu-solids-physics/element';
+&lt;/script&gt;
+
+&lt;webgpu-solids tank-width="3" tank-height="0.8" tank-depth="0.8" fill="0.45"&gt;
+  &lt;p&gt;Shown when WebGPU is not available.&lt;/p&gt;
+&lt;/webgpu-solids&gt;</code></pre>
+      <p>The simulation pauses by itself when you scroll it out of view.</p>
+    </main>
+  </body>
+</html>

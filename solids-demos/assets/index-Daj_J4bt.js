@@ -1,0 +1,1 @@
+import"./emitter-PSeMhVBL.js";/* empty css             */import{t}from"./run-demo-BxNUVTJu.js";var e=[`sand`,`gravel`,`dirt`,`clay`,`mud`,`snow`],n=3.6,r=n/e.length;await t({particles:11e4,options:()=>({tank:{width:n,height:.7,depth:1.3},fill:e.map((t,e)=>({material:t,min:[-1.8+r*(e+.14),0,-.6],max:[-1.8+r*(e+.86),.45,-.1]})),camera:{azimuth:14,elevation:30,zoom:1.3}})});

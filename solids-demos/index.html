@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Solids demos | Raúl Arcos</title>
+<meta name="description" content="Drag the material to push it. Drag outside the tank to turn the camera.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portfolio-media.css?v=20261228-webgpu">
+<link rel="stylesheet" href="demos.css?v=1">
+<link rel="stylesheet" href="themes.css?v=12">
+<script src="themes.js?v=11"></script>
+<script src="demos.js?v=1" defer></script>
+</head>
+<body>
+<div class="demo-page">
+  <header id="site-header">
+    <a class="demo-brand" href="./"><span>RAH</span><span>PORTFOLIO</span></a>
+    <nav class="rah-nav">
+      <a href="water-demos/" data-es="AGUA">WATER</a>
+      <a href="solids-demos/" aria-current="page" data-es="SÓLIDOS">SOLIDS</a>
+    </nav>
+    <div class="demo-tools">
+      <div id="ui-slot"></div>
+      <button id="rah-lang" type="button" aria-label="Switch language / Cambiar idioma">EN / ES</button>
+    </div>
+  </header>
+  <main id="projects">
+    <h1 class="rah-h2" data-es="Demos de sólidos">Solids demos</h1>
+    <p class="demo-lead"><span data-es="Arrastra el material para empujarlo. Arrastra fuera del tanque para girar la cámara.">Drag the material to push it. Drag outside the tank to turn the camera.</span> <a href="https://github.com/RaulArcos/webgpu-solids-physics" target="_blank" rel="noopener" data-es="Código en GitHub ↗">Source on GitHub ↗</a></p>
+    <p id="no-webgpu" class="demo-lead" role="status" hidden data-es="Este navegador no tiene WebGPU, así que las demos no van a funcionar. Prueba con Chrome o Edge en un ordenador.">This browser doesn't have WebGPU, so the demos won't run. Try Chrome or Edge on a computer.</p>
+    <h2 class="demo-h2" data-es="Con agua">With water</h2>
+    <div class="demo-grid">
+      <a data-project="testzone" class="demo-card" href="solids-demos/testzone/">
+        <img src="assets/demos/solids-testzone.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Zona de pruebas">Test zone</h3><p data-es="Excava donde quieras en 440 por 400 metros de terrenos, carreteras y mar.">Dig anywhere on 440 by 400 metres of soils, roads and sea.</p></div>
+      </a>
+      <a data-project="island" class="demo-card" href="solids-demos/island/">
+        <img src="assets/demos/solids-island.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Isla">Island</h3><p data-es="Excava, transporta y navega por una isla entera en un mar sin fin.">Dig, haul and sail around a whole island in an endless sea.</p></div>
+      </a>
+      <a data-project="coast" class="demo-card" href="solids-demos/coast/">
+        <img src="assets/demos/solids-coast.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Costa">Coast</h3><p data-es="Carga un barco con la excavadora y abre una zanja hasta el mar.">Load a cargo boat with an excavator and dig a ditch to the sea.</p></div>
+      </a>
+      <a data-project="water-beach" class="demo-card" href="solids-demos/water-beach/">
+        <img src="assets/demos/solids-water-beach.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Playa">Beach</h3><p data-es="Las olas suben por una pendiente de arena y la empapan.">Waves run up a slope of sand and soak it.</p></div>
+      </a>
+      <a data-project="water-dam" class="demo-card" href="solids-demos/water-dam/">
+        <img src="assets/demos/solids-water-dam.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Presa">Dam</h3><p data-es="Un lago pasa por encima de una presa y la va desgastando.">A lake runs over a dam and wears it down.</p></div>
+      </a>
+      <a data-project="water-pour" class="demo-card" href="solids-demos/water-pour/">
+        <img src="assets/demos/solids-water-pour.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Arena en el agua">Sand into water</h3><p data-es="Dos montones crecen hasta asomar por la superficie.">Two heaps grow until they break the surface.</p></div>
+      </a>
+    </div>
+    <h2 class="demo-h2" data-es="En seco">Dry</h2>
+    <div class="demo-grid">
+      <a data-project="excavator" class="demo-card" href="solids-demos/excavator/">
+        <img src="assets/demos/solids-excavator.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Excavadora">Excavator</h3><p data-es="Conduce una excavadora por un solar grande y llena un contenedor.">Drive a digger through a big yard and load a skip.</p></div>
+      </a>
+      <a data-project="materials" class="demo-card" href="solids-demos/materials/">
+        <img src="assets/demos/solids-materials.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Materiales">Materials</h3><p data-es="Seis bloques se derrumban, cada uno a su manera.">Six blocks collapse, each in its own way.</p></div>
+      </a>
+      <a data-project="pour" class="demo-card" href="solids-demos/pour/">
+        <img src="assets/demos/solids-pour.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Vertido">Pour</h3><p data-es="Capas de distintos materiales se van amontonando.">Layers of different materials pile up.</p></div>
+      </a>
+      <a data-project="bulldozer" class="demo-card" href="solids-demos/bulldozer/">
+        <img src="assets/demos/solids-bulldozer.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Bulldozer">Bulldozer</h3><p data-es="Una pala empuja tierra sobre una base de arcilla.">A blade pushes dirt over a bed of clay.</p></div>
+      </a>
+      <a data-project="impact" class="demo-card" href="solids-demos/impact/">
+        <img src="assets/demos/solids-impact.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Impacto">Impact</h3><p data-es="Bolas de acero, madera y cristal caen en la arena.">Balls of steel, wood and glass drop into sand.</p></div>
+      </a>
+      <a data-project="hourglass" class="demo-card" href="solids-demos/hourglass/">
+        <img src="assets/demos/solids-hourglass.webp" alt="" width="640" height="304" decoding="async">
+        <div><h3 data-es="Reloj de arena">Hourglass</h3><p data-es="La arena cae por el agujero de un embudo.">Sand runs through a hole in a funnel.</p></div>
+      </a>
+      <a data-project="terrain" class="demo-card" href="solids-demos/terrain/">
+        <img src="assets/demos/solids-terrain.webp" alt="" width="640" height="304" loading="lazy" decoding="async">
+        <div><h3 data-es="Terreno">Terrain</h3><p data-es="Un paisaje en el que solo se mueve la capa de arriba.">A landscape where only the top layer can move.</p></div>
+      </a>
+      <a data-project="embed" class="demo-card" href="solids-demos/embed/">
+        <img src="assets/demos/solids-embed.webp" alt="" width="640" height="304" loading="lazy" decoding="async">
+        <div><h3 data-es="Dentro de una página">Inside a page</h3><p data-es="La arena como una etiqueta HTML en medio de un texto.">The sand as an HTML tag in the middle of some text.</p></div>
+      </a>
+    </div>
+  </main>
+</div>
+</body>
+</html>
