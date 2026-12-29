@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Inside a page</title>
-    <style>webgpu-water{aspect-ratio:2;margin:8px 0}</style>
-    <script type="module" crossorigin src="../assets/index-DngwJZLa.js"></script>
-    <link rel="modulepreload" crossorigin href="../assets/seeding-W9_3SRZk.js">
-    <link rel="modulepreload" crossorigin href="../assets/water-B2hzpPsT.js">
-    <link rel="stylesheet" crossorigin href="../assets/demo-Di3OQb6x.css">
+    <style>webgpu-water{aspect-ratio:2;margin:8px 0}.scene{position:relative}.scene .loading{position:absolute}</style>
+    <script type="module" crossorigin src="../assets/index-DfIEFK0Z.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/seeding-BgGQdVUu.js">
+    <link rel="modulepreload" crossorigin href="../assets/water-BDRPd-0Z.js">
+    <link rel="stylesheet" crossorigin href="../assets/demo-C6XkQxFN.css">
   </head>
   <body>
     <main class="article">
@@ -18,9 +18,12 @@
         The tank below is one HTML tag. Its background is transparent, so the page shows through.
         Drag across the water to push it.
       </p>
-      <webgpu-water tank-width="3" tank-height="0.8" tank-depth="0.8" fill="0.45">
-        <p>Your browser does not support WebGPU, so the water is not shown.</p>
-      </webgpu-water>
+      <div class="scene">
+        <webgpu-water tank-width="3" tank-height="0.8" tank-depth="0.8" fill="0.45">
+          <p>Your browser does not support WebGPU, so the water is not shown.</p>
+        </webgpu-water>
+        <p class="loading" role="status">Loading…</p>
+      </div>
       <pre><code>&lt;script type="module"&gt;
   import 'webgpu-water-physics/element';
 &lt;/script&gt;

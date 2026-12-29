@@ -9,6 +9,8 @@ if (!['water', 'solids'].includes(engine) || !from || !fs.existsSync(path.join(f
   process.exit(1);
 }
 const to = path.resolve(__dirname, '..', engine + '-demos');
+// Demos of the solids engine that also have water. They are in the menu at both-demos/.
+const WITH_WATER = ['testzone', 'lake', 'island', 'coast', 'water-beach', 'water-dam', 'water-pour'];
 const SKIP = ['index.html', 'gpu-check']; // the site has its own menu; gpu-check is a tool for developers
 fs.mkdirSync(to, { recursive: true });
 fs.rmSync(path.join(to, 'assets'), { recursive: true, force: true }); // old builds, under other hashed names
@@ -17,8 +19,10 @@ for (const name of fs.readdirSync(from)) {
   fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true });
   const page = path.join(to, name, 'index.html');
   if (!fs.existsSync(page)) continue;
-  const html = fs.readFileSync(page, 'utf8');
+  const menu = engine === 'solids' && WITH_WATER.includes(name) ? '../../both-demos/' : '../';
+  const html = fs.readFileSync(page, 'utf8').replaceAll('href="../"', `href="${menu}"`);
   // The big solids demos have no link of their own back to the menu.
-  if (!html.includes('href="../"')) fs.writeFileSync(page, html.replace('</body>', '  <a class="home" href="../">← Demos</a>\n  </body>'));
+  const hasLink = html.includes(`href="${menu}"`);
+  fs.writeFileSync(page, hasLink ? html : html.replace('</body>', `  <a class="home" href="${menu}">← Demos</a>\n  </body>`));
 }
 console.log('Updated ' + to);

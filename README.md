@@ -39,7 +39,7 @@ For same-browser tab sharing, use exactly the same origin in both tabs—do not 
 
 ## Demo menus
 
-`water-demos/` and `solids-demos/` hold every demo of `webgpu-water-physics` and `webgpu-solids-physics`. Their `index.html` is a menu written here, with `demos.css`, `demos.js` and the site's `themes.css`; the pictures are in `assets/demos/`. The rest is built, so do not edit it here: run `npm run build:demos` in the engine, then `node scripts/update-demos.cjs water <path to its dist-demos>` (or `solids`). A new demo also needs a card in the menu. Boat online is the exception: its card opens `boat-online-demo/`.
+`water-demos/` and `solids-demos/` hold every demo of `webgpu-water-physics` and `webgpu-solids-physics`. Their `index.html` is a menu written here, with `demos.css`, `demos.js` and the site's `themes.css`; the pictures are in `assets/demos/`. Demos of the solids engine that also have water are listed in a third menu, `both-demos/`, but their files stay in `solids-demos/` so that old links keep working. The rest is built, so do not edit it here: run `npm run build:demos` in the engine, then `node scripts/update-demos.cjs water <path to its dist-demos>` (or `solids`). A new demo also needs a card in the menu, and a place in `WITH_WATER` in that script if it belongs in `both-demos/`. Boat online is the exception: its card opens `boat-online-demo/`.
 
 The single-demo folders below stay for the links that already point to them.
 
@@ -54,6 +54,8 @@ The single-demo folders below stay for the links that already point to them.
 ## Test zone demo
 
 `testzone-demo/` (<https://raularcos.github.io/testzone-demo/>) is the test zone page of the same repo, with the same rules: run `npm run build:testzone` there and replace the folder with `dist-testzone/`.
+
+`lake-demo/` (<https://raularcos.github.io/lake-demo/>) is the lake page of the same repo, with the same rules: run `npm run build:lake` there and replace the folder with `dist-lake/`. Pass `VITE_LAKE_RELAY_URL=wss://api.ircopilot.com/lake` to that build, or people cannot meet there. The relay is `lake-relay.mjs` from `npm run build:relay`, on the VPS.
 
 ## Files and load order
 

@@ -19,14 +19,14 @@ test('portfolio mosaic identifies exactly four real demo routes including delta 
 test('project destinations cover the owned products without replacing video controls', () => {
   const projects = html.slice(html.indexOf('<section id="projects"'), html.indexOf('<section id="timeline"'));
   assert.deepEqual([...projects.matchAll(/data-project="([a-z]+)"/g)].map(m => m[1]), ['water', 'solids', 'ircopilot', 'overlays', 'telemetry', 'robot']);
-  for (const destination of ['water-demos/', 'solids-demos/', 'https://github.com/RaulArcos/webgpu-water-physics', 'https://github.com/RaulArcos/webgpu-solids-physics', 'https://ircopilot.com', 'overlays/', 'https://github.com/RaulArcos/G24-Telemetry-Software', 'https://github.com/RaulArcos/TFG-differential-drive-robot']) {
+  for (const destination of ['water-demos/', 'solids-demos/', 'both-demos/', 'https://github.com/RaulArcos/webgpu-water-physics', 'https://github.com/RaulArcos/webgpu-solids-physics', 'https://ircopilot.com', 'overlays/', 'https://github.com/RaulArcos/G24-Telemetry-Software', 'https://github.com/RaulArcos/TFG-differential-drive-robot']) {
     assert.ok(projects.includes('href="' + destination + '"'));
   }
   assert.match(projects, /<video[^>]+controls[^>]+preload="none"/);
   assert.ok(fs.existsSync(path.join(root, 'assets/fs-telemetry.mp4')));
   assert.ok(fs.existsSync(path.join(root, 'assets/ircopilot-interface.png')));
   for (const file of ['water', 'water-still', 'solids', 'solids-still']) assert.ok(fs.existsSync(path.join(root, `assets/webgpu-${file}.webp`)));
-  for (const demo of ['free-roam-demo', 'testzone-demo', 'island-demo', 'coast-demo']) {
+  for (const demo of ['free-roam-demo', 'testzone-demo', 'lake-demo', 'island-demo', 'coast-demo']) {
     const page = fs.readFileSync(path.join(root, demo, 'index.html'), 'utf8');
     for (const [, file] of page.matchAll(/(?:src|href)="\.\/([^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, demo, file)));
   }
