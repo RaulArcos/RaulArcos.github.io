@@ -37,6 +37,12 @@ For same-browser tab sharing, use exactly the same origin in both tabs—do not 
 - `overlays/demo/`: static exports of the overlay demos (HTML, CSS, JS, fonts, preview PNGs). Regenerate them from the overlay repo with `python scripts/build_web_demo.py <path-to-this-repo>/overlays`, then commit.
 - The download buttons point to the latest GitHub release of `RaulArcos/rah-iracing-overlay`; the page asks the GitHub API for the version and zip link and falls back to the releases page.
 
+## Visit counter
+
+`analytics.js` counts visits and clicks on links that leave the site with GoatCounter, without cookies: <https://raularcos.goatcounter.com>. It sends the path only, never the query, because that can hold the code of an online room. Pages inside an iframe and local servers are not counted. After replacing a built demo folder, run `node scripts/add-analytics.cjs` to put it back (`update-demos.cjs` does it on its own).
+
+To leave your own visits out, open <https://raularcos.github.io/#toggle-goatcounter> once in each browser.
+
 ## Demo menus
 
 `water-demos/` and `solids-demos/` hold every demo of `webgpu-water-physics` and `webgpu-solids-physics`. Their `index.html` is a menu written here, with `demos.css`, `demos.js` and the site's `themes.css`; the pictures are in `assets/demos/`. Demos of the solids engine that also have water are listed in a third menu, `both-demos/`, but their files stay in `solids-demos/` so that old links keep working. The rest is built, so do not edit it here: run `npm run build:demos` in the engine, then `node scripts/update-demos.cjs water <path to its dist-demos>` (or `solids`). A new demo also needs a card in the menu, and a place in `WITH_WATER` in that script if it belongs in `both-demos/`. Boat online is the exception: its card opens `boat-online-demo/`.

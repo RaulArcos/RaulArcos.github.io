@@ -25,4 +25,5 @@ for (const name of fs.readdirSync(from)) {
   const hasLink = html.includes(`href="${menu}"`);
   fs.writeFileSync(page, hasLink ? html : html.replace('</body>', `  <a class="home" href="${menu}">← Demos</a>\n  </body>`));
 }
+require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, 'add-analytics.cjs')]);
 console.log('Updated ' + to);
