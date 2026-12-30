@@ -63,8 +63,10 @@ div:has(> #site-header) { background: none !important; }
 [data-project], .rl-card { overflow: hidden; }
 [data-project] > :first-child { border: 0 !important; background-color: rgba(8,14,22,.42) !important; }
 .project-mosaic { background: transparent !important; }
-.project-product-pair img:first-child { border-radius: 24px; object-fit: contain; }
 #projects a { color: #fff !important; font-weight: 600; }
+.more-list { border: 0; border-radius: 28px; overflow: hidden; background: var(--glass); box-shadow: var(--rim); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+.more-list li:first-child { border-top: 0; }
+.more-list a { padding-inline: 28px 24px; }
 #projects div > span[style*="border"] { border: 0 !important; border-radius: 999px; padding: 5px 11px !important; background: rgba(255,255,255,.14); font-family: Archivo, sans-serif; letter-spacing: 0; }
 
 .rah-exp-row { padding: 20px 28px; border-color: rgba(255,255,255,.14); background: var(--glass); }
@@ -97,7 +99,7 @@ div:has(> #site-header) { background: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   & { --glass: #1d2836; }
-  #site-header, #hero::before, [data-project], .rl-card, .rah-exp-row, #timeline ol { background: #1d2836 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  #site-header, #hero::before, [data-project], .more-list, .rl-card, .rah-exp-row, #timeline ol { background: #1d2836 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .rah-exp-row { background: #1d2836; }
 }
 }
@@ -214,6 +216,9 @@ h3, .rah-exp-role, .rl-card-name { font-family: Archivo, sans-serif !important; 
 .rl-btn:hover, .rl-hero-cta:hover { color: var(--ink); background: #fafafa; box-shadow: 0 0 0 1px #d2d2d2, 0 2px 6px -1px rgba(0,0,0,.1); }
 .rah-links a, .rl-hero-cta, #projects a { color: var(--ink) !important; text-decoration-color: #b5b5b5; }
 #projects a { font-weight: 500; }
+.more-list, .more-list li { border-color: var(--line); }
+.more-list a:hover { background: var(--tray); }
+.more-list a:focus-visible { outline-color: rgba(0,96,226,.8); }
 
 #rah-photo { border-radius: 20px; }
 [data-project], .rl-card { padding: 4px; border: 0 !important; border-radius: 20px; background: var(--tray) !important; }

@@ -31,3 +31,9 @@ test('project destinations cover the owned products', () => {
     for (const [, file] of page.matchAll(/(?:src|href)="\.\/([^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, demo, file)));
   }
 });
+
+test('smaller projects link to their repositories in both languages', () => {
+  const list = html.slice(html.indexOf('class="more-list"'), html.indexOf('<section id="experience"'));
+  assert.deepEqual([...list.matchAll(/href="https:\/\/github\.com\/RaulArcos\/([^"]+)"/g)].map(m => m[1]), ['OBS-video-stabilization-vr', 'carac-numismatica-software', 'IRL-RC-SimRacing']);
+  for (const key of ['title', 'stab', 'carac', 'rc']) assert.equal(html.split(`'more.${key}':`).length, 3);
+});
