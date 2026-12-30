@@ -1,1 +1,0 @@
-.room{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;margin-bottom:8px;display:flex}.room button{border:1px solid var(--line);background:0 0;border-radius:6px;padding:5px 8px}.room button:hover{border-color:var(--ink)}@media (width<=600px){.room button{min-height:44px}}

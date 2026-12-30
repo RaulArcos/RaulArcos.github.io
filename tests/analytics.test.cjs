@@ -16,10 +16,10 @@ test('every page has the visit counter once (if not: node scripts/add-analytics.
 test('room codes stay out of the visit counter, and links out are counted', () => {
   const sent = [], listeners = {};
   let script;
-  const location = new URL('https://raularcos.github.io/lake-demo/index.html?room=secret');
+  const location = new URL('https://raularcos.github.io/coast-demo/index.html?room=secret');
   const window = {};
   const document = {
-    visibilityState: 'visible', referrer: 'https://raularcos.github.io/lake-demo/?room=secret',
+    visibilityState: 'visible', referrer: 'https://raularcos.github.io/coast-demo/?room=secret',
     createElement: () => (script = { dataset: {} }), head: { append() {} },
     addEventListener: (type, fn) => { listeners[type] = fn; }, removeEventListener() {},
   };
@@ -31,8 +31,8 @@ test('room codes stay out of the visit counter, and links out are counted', () =
   click('https://github.com/RaulArcos/');
   click('mailto:someone@example.com');
   click('https://raularcos.github.io/overlays/');
-  assert.deepEqual(sent.map(hit => hit.p), ['/lake-demo/', 'click: github.com/RaulArcos', 'click: email']);
-  assert.equal(sent[0].r, 'https://raularcos.github.io/lake-demo/');
+  assert.deepEqual(sent.map(hit => hit.p), ['/coast-demo/', 'click: github.com/RaulArcos', 'click: email']);
+  assert.equal(sent[0].r, 'https://raularcos.github.io/coast-demo/');
   assert.doesNotMatch(JSON.stringify(sent[0]), /secret/);
   assert.ok(sent.every(hit => hit.q === ''));
 });

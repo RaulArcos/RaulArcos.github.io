@@ -53,16 +53,6 @@ The single-demo folders below stay for the links that already point to them.
 
 `coast-demo/` (<https://raularcos.github.io/coast-demo/>) is the built coast page of `webgpu-solids-physics`, which also uses `webgpu-water-physics`. It needs WebGPU and shares the `rah-lang` language preference. Do not edit it here: run `npm run build:coast` in that repo and replace the folder with `dist-coast/`.
 
-## Island demo
-
-`island-demo/` (<https://raularcos.github.io/island-demo/>) is the island page of the same repo, with the same rules: run `npm run build:island` there and replace the folder with `dist-island/`.
-
-## Test zone demo
-
-`testzone-demo/` (<https://raularcos.github.io/testzone-demo/>) is the test zone page of the same repo, with the same rules: run `npm run build:testzone` there and replace the folder with `dist-testzone/`.
-
-`lake-demo/` (<https://raularcos.github.io/lake-demo/>) is the lake page of the same repo, with the same rules: run `npm run build:lake` there and replace the folder with `dist-lake/`. Pass `VITE_LAKE_RELAY_URL=wss://api.ircopilot.com/lake` to that build, or people cannot meet there. The relay is `lake-relay.mjs` from `npm run build:relay`, on the VPS.
-
 ## Files and load order
 
 `index.html` loads `racing-config.js`, `racing-core.js`, `racing-live.js`, `racing-game.js`, then `racing-lab.js`, with versioned URLs. `racing-lab.css` is in the head. The inert `#racing-lab-template` is outside `<x-dc>`; the runtime mounts it at `#racing-lab-slot`.

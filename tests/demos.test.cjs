@@ -12,7 +12,7 @@ const linksOf = menu => [...read(menu + '-demos/index.html').matchAll(/class="de
 test('every demo is in exactly one menu', () => {
   assert.deepEqual(linksOf('water').filter(l => l !== 'boat-online-demo/').sort(), foldersOf('water').sort());
   assert.deepEqual([...linksOf('solids'), ...linksOf('both')].sort(), foldersOf('solids').sort());
-  assert.ok(linksOf('both').includes('solids-demos/testzone/'));
+  assert.ok(linksOf('both').includes('solids-demos/offroad/'));
 });
 
 for (const name of ['water', 'solids', 'both']) {
