@@ -1,1 +1,0 @@
-import"./seeding-dDZUPfA-.js";/* empty css             */import{t as e}from"./run-demo-BiwrYjRG.js";await e({particles:95e3,options:()=>({fill:[{min:[-1,0,-.5],max:[-.35,.85,.5]}]})});

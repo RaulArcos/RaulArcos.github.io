@@ -1,1 +1,0 @@
-import"./seeding-dDZUPfA-.js";/* empty css             */import{t}from"./run-demo-BiwrYjRG.js";await t({particles:14e4,options:()=>({fill:.4}),onStart:t=>{let e={shape:`sphere`,position:[.6,.36,0],radius:.17};t.colliders.push(e),t.onFrame(()=>{let n=t.time;e.position=[.6*Math.cos(n*1.7),.36+.14*Math.sin(n*2.3),.22*Math.sin(n*1.7)]})}});
