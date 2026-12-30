@@ -1,1 +1,0 @@
-import"./seeding-BgGQdVUu.js";/* empty css             */import"./controls-Bc1lAgK5.js";import{t as e}from"./scene-16d3ennW.js";await e({particles:24e4,tank:{width:11,height:1.2,depth:6.4},waterDepth:.6,buoys:[[2.6,-1.2],[-.4,1.4],[-3.2,-1.4]],waveRhythm:[2.55,2.1],camera:{azimuth:28,elevation:26,zoom:.92}});

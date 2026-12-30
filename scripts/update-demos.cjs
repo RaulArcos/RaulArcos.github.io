@@ -10,7 +10,7 @@ if (!['water', 'solids'].includes(engine) || !from || !fs.existsSync(path.join(f
 }
 const to = path.resolve(__dirname, '..', engine + '-demos');
 // Demos of the solids engine that also have water. They are in the menu at both-demos/.
-const WITH_WATER = ['testzone', 'lake', 'island', 'coast', 'water-beach', 'water-dam', 'water-pour'];
+const WITH_WATER = ['testzone', 'offroad', 'lake', 'island', 'coast', 'water-beach', 'water-dam', 'water-pour'];
 const SKIP = ['index.html', 'gpu-check']; // the site has its own menu; gpu-check is a tool for developers
 fs.mkdirSync(to, { recursive: true });
 fs.rmSync(path.join(to, 'assets'), { recursive: true, force: true }); // old builds, under other hashed names

@@ -1,1 +1,0 @@
-import"./seeding-BgGQdVUu.js";/* empty css             */import{t as e}from"./run-demo-BY0NLOhZ.js";await e({particles:5e4,options:()=>({tank:{width:1.4,height:1,depth:1.4},fill:.15,maxFill:.3,colliders:[{shape:`box`,position:[0,.15,0],size:[.3,.3,.3]}],emitters:[{position:[0,.34,0],velocity:[0,3,0],radius:.06}],camera:{elevation:28}})});
