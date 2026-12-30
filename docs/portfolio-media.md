@@ -22,16 +22,20 @@ real photographs instead of adding generic decoration or rewriting personal fact
   product website's existing public `running.png`. It is an existing real interface
   screenshot, not a new authenticated capture or a claim about the latest UI.
 - iRacing Overlays: Delta, Input Telemetry, Relative and Radar run from the existing
-  static demos. Values are fictional and explicitly labeled. Only visible demos
-  run; Pause, hidden documents and reduced-motion preference stop automatic play.
-- Live FS Telemetry: `assets/fs-telemetry.mp4` comes from the project's README:
-  https://github.com/RaulArcos/G24-Telemetry-Software . The README asset is a video,
-  not a GIF: https://github.com/user-attachments/assets/b691ba97-b2c0-4a9c-93ff-64290d17f69a .
-  Its poster is an unmodified frame of that recording. Playback is user-controlled
-  with no preload, rather than downloading an autoplaying animation immediately.
-- Robot: original project photo retained; primary destination is the project's
-  repository. Every card has a stretched primary link; source links, playback
-  controls and video controls remain independent targets.
+  static demos. Values are fictional. Only visible demos run; hidden
+  documents and the reduced-motion preference stop automatic play.
+- Live FS Telemetry: `assets/fs-telemetry.webp` loops the recording from the project's
+  README at twice its speed, without the orange top bar and with its white background
+  extended above and below. Reduced-motion visitors get `fs-telemetry-still.webp`. The
+  source is `assets/fs-telemetry.mp4`, kept for new conversions and not used by the page:
+  https://github.com/user-attachments/assets/b691ba97-b2c0-4a9c-93ff-64290d17f69a .
+  Beside it, `assets/fs-wheel.webp` is the video from the README of
+  https://github.com/RaulArcos/G24-SteeringWheelDisplay-Software , also at twice its
+  speed and without the black sides. Each half opens its own repository.
+- Robot: the original cut-out photo on a soft gradient, next to `assets/robot-map.webp`,
+  a crop of the map figure of the project. The primary destination is the repository.
+  Every card has a stretched primary link; source links and
+  pictures remain independent targets.
 
 ## Photos
 

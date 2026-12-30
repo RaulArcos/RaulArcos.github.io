@@ -2,20 +2,30 @@
 [data-project] .project-primary::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 [data-project]:focus-within { outline: 2px solid #ededea; outline-offset: 4px; }
 [data-project]:hover { border-color: #9a9a95 !important; }
-.project-secondary, .mosaic-status, .project-video { position: relative; z-index: 2; }
+.project-secondary { position: relative; z-index: 2; }
 .project-destination { display: inline-flex; align-items: center; min-height: 44px; color: #e2483d; font-size: 15px; text-decoration: none; }
 .project-product-pair { display: grid; grid-template-columns: .65fr 1fr; box-sizing: border-box; height: 357px; padding: 16px; gap: 16px; background: #0b0b0c; border-bottom: 1px solid #29292b; }
 .project-product-pair img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
 .project-shot { display: block; position: relative; z-index: 2; background: #0b0b0c; border-bottom: 1px solid #29292b; }
 .project-shot img { display: block; width: 100%; height: auto; aspect-ratio: 640/301; object-fit: cover; }
-.project-video { display: block; width: 100%; aspect-ratio: 16/9; background: #0b0b0c; }
-.project-mosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #29292b; }
-.mosaic-cell { height: 156px; position: relative; overflow: hidden; background: #151517; }
-.mosaic-cell > span { position: absolute; top: 8px; left: 10px; font: 12px 'IBM Plex Mono', monospace; color: #b4b4af; }
-.mosaic-cell img, .mosaic-cell iframe { position: absolute; border: 0; left: 50%; top: calc(50% + 10px); transform-origin: center; max-width: none; pointer-events: none; }
+/* Two pictures side by side that fill the picture area. */
+.project-pair { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 547/240; overflow: hidden; background: #0b0b0c; border-bottom: 1px solid #29292b; }
+.project-pair-fs { grid-template-columns: 347fr 200fr; }
+.project-pair > * { min-width: 0; min-height: 0; }
+.project-pair > .project-shot { border: 0; }
+.project-pair img { box-sizing: border-box; display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+.project-pair .project-cutout { padding: 6%; object-fit: contain; background: linear-gradient(160deg, #d5e5f0, #f2e4d8); }
+.project-pair-fs > :first-child img { object-fit: contain; background: #fdfdfd; }
+.project-pair [src$="robot-map.webp"] { object-position: 0 50%; }
+/* Each row keeps the proportions of its two overlays, so together they fill the picture area. */
+.project-mosaic { display: flex; flex-wrap: wrap; aspect-ratio: 547/240; overflow: hidden; background: #0b0b0c; border-bottom: 1px solid #29292b; }
+.mosaic-cell { position: relative; overflow: hidden; height: 33.33%; }
+.mosaic-cell[data-demo="delta"] { width: 37.2%; }
+.mosaic-cell[data-demo="input_telemetry"] { width: 62.8%; }
+.mosaic-cell[data-demo="relative"] { width: 45.7%; height: 66.67%; }
+.mosaic-cell[data-demo="radar"] { width: 54.3%; height: 66.67%; }
+.mosaic-cell img, .mosaic-cell iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; max-width: none; pointer-events: none; }
 .mosaic-cell[data-running] img { visibility: hidden; }
-.mosaic-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; color: #b4b4af; font-size: 12px; }
-.mosaic-status button { min-height: 44px; padding: 6px; border: 0; background: none; color: #ededea; text-decoration: underline; cursor: pointer; }
 .rah-tl-row > div:last-child { min-width: 0; }
 /* Photos in a row share one height and keep their real proportions (--ratio is set per photo). */
 .rah-tl-photos { display: flex; gap: 12px; margin-top: 24px; }
@@ -43,20 +53,19 @@
 .photo-viewer button:hover { background: rgba(255,255,255,.18); }
 .photo-viewer figcaption { margin: 12px 0; color: #d6d6d1; }
 .photo-viewer figure { margin: 0; }
-.photo-viewer :focus-visible, .mosaic-status :focus-visible, .rah-tl-photos :focus-visible { outline: 2px solid #ededea; outline-offset: 3px; }
+.photo-viewer :focus-visible, .rah-tl-photos :focus-visible { outline: 2px solid #ededea; outline-offset: 3px; }
 @media (max-width: 600px) {
   .rah-tl-photos { flex-direction: column; }
   .rah-tl-photos button, .rah-tl-photos button:only-child { flex: none; width: 100%; }
   .project-product-pair { height: 250px; gap: 8px; padding: 10px; }
-  .mosaic-cell { height: 132px; }
-  .mosaic-status { flex-wrap: wrap; }
 }
 /* Desktop: compact cards with equal media, and timeline photos beside the text. */
 @media (min-width: 1001px) {
-  .project-product-pair, .project-video, [data-project="robot"] > img { height: 240px; aspect-ratio: auto !important; object-fit: contain; }
-  .project-shot img { height: 240px; aspect-ratio: auto; }
-  .mosaic-cell { height: 97px; }
+  .project-product-pair { height: 240px; aspect-ratio: auto !important; object-fit: contain; }
+  [data-project] > .project-shot img { height: 240px; aspect-ratio: auto; }
+  .project-mosaic, .project-pair { height: 240px; aspect-ratio: auto; }
   .rah-tl-row > div:last-child { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto 1fr; gap: 0 32px; }
+  .rah-tl-row > div:last-child:not(:has(.rah-tl-photos)) { display: block; }
   .rah-tl-row h3, .rah-tl-row p { grid-column: 1; }
   .rah-tl-photos { grid-area: 1 / 2 / span 2; margin-top: 0; }
   .rah-tl-photos button:only-child { flex-basis: 280px; }

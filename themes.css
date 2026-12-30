@@ -54,7 +54,7 @@ div:has(> #site-header) { background: none !important; }
 .rah-hero-text { display: flex; flex-direction: column; justify-content: center; padding: 32px 24px 32px 40px; }
 #hero h1 { font-size: clamp(56px, 6.2vw, 88px) !important; }
 #rah-photo { border-radius: 0 30px 30px 0; -webkit-mask-image: linear-gradient(var(--melt), transparent, #000 26%); mask-image: linear-gradient(var(--melt), transparent, #000 26%); }
-#hero p, #contact p, #contact span, #experience > div:last-child, #experience > div:last-child span, #projects p, #projects span, #timeline p, #timeline li > div:first-child, .rah-exp-row p, .rah-exp-team, .rah-exp-date, .rah-exp-loc, .rl-lead, .rl-card-desc, .rl-note, .rl-target, .rl-label, .rl-kicker, .mosaic-status { color: var(--soft) !important; }
+#hero p, #contact p, #contact span, #experience > div:last-child, #experience > div:last-child span, #projects p, #projects span, #timeline p, #timeline li > div:first-child, .rah-exp-row p, .rah-exp-team, .rah-exp-date, .rah-exp-loc, .rl-lead, .rl-card-desc, .rl-note, .rl-target, .rl-label, .rl-kicker { color: var(--soft) !important; }
 .rl-hero-cta { color: #fff; border-color: transparent; background: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px rgba(255,255,255,.12); }
 .rl-hero-cta:hover { background: rgba(255,255,255,.26); }
 .rah-links a { color: #fff; }
@@ -63,7 +63,6 @@ div:has(> #site-header) { background: none !important; }
 [data-project], .rl-card { overflow: hidden; }
 [data-project] > :first-child { border: 0 !important; background-color: rgba(8,14,22,.42) !important; }
 .project-mosaic { background: transparent !important; }
-.mosaic-cell { background: rgba(8,14,22,.42); }
 .project-product-pair img:first-child { border-radius: 24px; object-fit: contain; }
 #projects a { color: #fff !important; font-weight: 600; }
 #projects div > span[style*="border"] { border: 0 !important; border-radius: 999px; padding: 5px 11px !important; background: rgba(255,255,255,.14); font-family: Archivo, sans-serif; letter-spacing: 0; }
@@ -153,7 +152,7 @@ div:has(> #site-header), .rl { background: none !important; }
 .rl-hero-cta:hover, .rl-btn:hover { color: #fff; border-color: transparent; background: linear-gradient(#22242c, #22242c) padding-box, var(--glint) border-box; }
 
 /* Cover Flow in place of the list. */
-#timeline ol { display: none; }
+#timeline li:has(.rah-tl-photos) { display: none !important; } /* the Cover Flow shows these */
 .ui-flow-stage { position: relative; height: calc(var(--w) * .92); perspective: 1100px; perspective-origin: 50% 38%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .ui-flow-stage:active { cursor: grabbing; }
 .ui-flow { overflow: hidden; margin-top: 8px; }
@@ -203,10 +202,9 @@ body, div:has(> #site-header) { background: #fff !important; color: var(--ink) !
 h3, .rah-exp-role, .rl-card-name { font-family: Archivo, sans-serif !important; font-weight: 600 !important; font-size: 18px !important; letter-spacing: -.01em !important; text-transform: none !important; color: var(--ink) !important; }
 .rah-exp-now .rah-exp-role { font-size: 24px !important; letter-spacing: -.015em !important; }
 #hero p, #contact p, #timeline p, #projects p, .rah-exp-row p, .rl-lead, .rl-card-desc, .rl-note, .rl-target, .rl-val { color: var(--text) !important; }
-#projects span, #timeline li > div:first-child, .rah-exp-date, .rah-exp-loc, .rah-exp-team, #experience > div:last-child, #experience > div:last-child span, #contact > div:last-child span, .rl-kicker, .rl-label, .rl-diff, .mosaic-status { color: var(--muted) !important; }
+#projects span, #timeline li > div:first-child, .rah-exp-date, .rah-exp-loc, .rah-exp-team, #experience > div:last-child, #experience > div:last-child span, #contact > div:last-child span, .rl-kicker, .rl-label, .rl-diff { color: var(--muted) !important; }
 .rl-kicker, .rl-label, .rl-diff, .rl-target, .rl-val, #contact > div:last-child { font-family: Archivo, sans-serif !important; letter-spacing: 0 !important; text-transform: none; }
 .rl-status { color: #7a4d00; }
-#projects .mosaic-cell > span { color: #b4b4af !important; }
 #projects a span { color: inherit !important; }
 
 .rah-email-cta, .rl-btn, .rl-hero-cta { min-height: 44px; border: 0; border-radius: 999px; font: 500 15px/1.4 Archivo, sans-serif; letter-spacing: 0; transition: background-color .16s, box-shadow .16s; }
@@ -214,7 +212,7 @@ h3, .rah-exp-role, .rl-card-name { font-family: Archivo, sans-serif !important; 
 .rah-email-cta:hover { filter: none; background: linear-gradient(#3c3b42, #29272f); }
 .rl-btn, .rl-hero-cta { color: var(--ink); background: #fff; box-shadow: var(--ring); }
 .rl-btn:hover, .rl-hero-cta:hover { color: var(--ink); background: #fafafa; box-shadow: 0 0 0 1px #d2d2d2, 0 2px 6px -1px rgba(0,0,0,.1); }
-.rah-links a, .rl-hero-cta, #projects a, .mosaic-status button { color: var(--ink) !important; text-decoration-color: #b5b5b5; }
+.rah-links a, .rl-hero-cta, #projects a { color: var(--ink) !important; text-decoration-color: #b5b5b5; }
 #projects a { font-weight: 500; }
 
 #rah-photo { border-radius: 20px; }
@@ -223,7 +221,6 @@ h3, .rah-exp-role, .rl-card-name { font-family: Archivo, sans-serif !important; 
 [data-project] > :first-child { border: 0 !important; border-radius: 16px; overflow: hidden; }
 [data-project] > div:last-child, .rl-card-body { border-radius: 16px; background: #fff; box-shadow: var(--ring); }
 [data-project] > div:last-child { margin-top: 4px; }
-.mosaic-status + div { margin-top: 0 !important; }
 #projects div > span[style*="border"] { border: 0 !important; border-radius: 7px; padding: 4px 8px !important; background: var(--tray); font: 12.5px/1.4 Archivo, sans-serif; letter-spacing: 0; color: var(--text) !important; }
 
 .rl { color: var(--ink); background: none; border: 0; }
@@ -236,7 +233,7 @@ h3, .rah-exp-role, .rl-card-name { font-family: Archivo, sans-serif !important; 
 #timeline li { border-color: var(--line) !important; }
 .rah-tl-photos button { border-radius: 14px; overflow: hidden; background: var(--tray); }
 #contact > div:last-child { border-color: var(--line) !important; }
-[data-project]:focus-within, .mosaic-status :focus-visible, .rah-tl-photos :focus-visible, a:focus-visible, .rl-btn:focus-visible { outline-color: rgba(0,96,226,.8); }
+[data-project]:focus-within, .rah-tl-photos :focus-visible, a:focus-visible, .rl-btn:focus-visible { outline-color: rgba(0,96,226,.8); }
 #rah-race-ov[data-mode="expanded"]:not([data-playing="true"]) { background: rgba(16,16,18,.95) !important; }
 .photo-viewer::backdrop { background: rgba(11,11,12,.88); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (max-width: 1000px) { .rah-hero-photo { padding: 0 12px; box-sizing: border-box; } }

@@ -16,9 +16,8 @@ photographs and plain descriptions take priority over decorative telemetry.
 - Project cards have real named destination links, with a stretched primary link
   that does not cover secondary source links or media controls.
 - The overlay mosaic shows Delta, Input Telemetry, Relative and Radar using the
-  existing demos. It explicitly identifies fictional data. Only visible demos run;
-  hidden documents stop them. Reduced-motion users see static previews with an
-  explicit play control.
+  existing demos, filling the picture area without captions or controls. Only visible
+  demos run; hidden documents stop them. Reduced-motion users see static previews.
 - Timeline thumbnails use matching 4:3 viewports and contain the whole photo.
   Opening a photo uses a native dialog, original aspect ratio, keyboard navigation,
   Escape dismissal and focus restoration. No account or identity imagery is fabricated.

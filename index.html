@@ -6,10 +6,10 @@
 <meta name="description" content="Raúl Arcos Herrera, software engineer in Cádiz: C++ and Python for defense systems at GTD, sim-racing software (iRCopilot, iRacing overlays) and a racing game you can play on this page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./racing-lab.css?v=20261226-hitbox">
-<link rel="stylesheet" href="./portfolio-media.css?v=20261228-webgpu">
-<link rel="stylesheet" href="./themes.css?v=12">
+<link rel="stylesheet" href="./portfolio-media.css?v=20261230-pairs">
+<link rel="stylesheet" href="./themes.css?v=13">
 <script src="./themes.js?v=11"></script>
-<script src="./portfolio-media.js?v=20261226-zoom" defer></script>
+<script src="./portfolio-media.js?v=20261230-pairs" defer></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -170,12 +170,11 @@
 
       <article data-project="overlays" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
         <div id="project-overlay-mosaic" class="project-mosaic" aria-label="Four working overlays with simulated telemetry">
-          <div class="mosaic-cell" data-demo="delta" data-width="480" data-height="200"><span>Delta</span><img src="overlays/demo/assets/delta/images/preview-original.png" alt="Delta demo preview" loading="lazy"></div>
-          <div class="mosaic-cell" data-demo="input_telemetry" data-width="640" data-height="160"><span>Input Telemetry</span><img src="overlays/demo/assets/input_telemetry/images/preview-original.png" alt="Input Telemetry demo preview" loading="lazy"></div>
-          <div class="mosaic-cell" data-demo="relative" data-width="480" data-height="340"><span>Relative</span><img src="overlays/demo/assets/relative/images/preview-original.png" alt="Relative demo preview" loading="lazy"></div>
-          <div class="mosaic-cell" data-demo="radar" data-width="320" data-height="210"><span>Radar</span><img src="overlays/demo/assets/radar/images/preview-original.png" alt="Radar demo preview" loading="lazy"></div>
+          <div class="mosaic-cell" data-demo="delta" data-card="460x194" data-width="480" data-height="200"><img src="overlays/demo/assets/delta/images/preview-original.png" alt="Delta demo preview" loading="lazy"></div>
+          <div class="mosaic-cell" data-demo="input_telemetry" data-card="624x156" data-width="640" data-height="160"><img src="overlays/demo/assets/input_telemetry/images/preview-original.png" alt="Input Telemetry demo preview" loading="lazy"></div>
+          <div class="mosaic-cell" data-demo="relative" data-card="480x331" data-width="480" data-height="340"><img src="overlays/demo/assets/relative/images/preview-original.png" alt="Relative demo preview" loading="lazy"></div>
+          <div class="mosaic-cell" data-demo="radar" data-card="320x186" data-width="320" data-height="210"><img src="overlays/demo/assets/radar/images/preview-original.png" alt="Radar demo preview" loading="lazy"></div>
         </div>
-        <div class="mosaic-status"><span data-media-label="simulation">Simulated telemetry, not a live race</span><button type="button" id="mosaic-playback" aria-pressed="true">Pause demos</button></div>
         <div style="padding: 18px 22px 12px; display: flex; flex-direction: column; flex: 1;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 14px;"><span data-i18n="proj.overlays.date" style="color: #B4B4AF;">Since 2024</span></div>
           <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 6px; letter-spacing: 0.01em;">iRacing Overlays</h3>
@@ -186,7 +185,10 @@
       </article>
 
       <article data-project="telemetry" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
-        <video class="project-video" controls muted playsinline loop preload="none" poster="assets/fs-telemetry-poster.jpg" aria-label="Formula Gades live telemetry recording from the project README"><source src="assets/fs-telemetry.mp4" type="video/mp4"><a href="assets/fs-telemetry.mp4">Watch the telemetry recording</a></video>
+        <div class="project-pair project-pair-fs">
+          <a class="project-shot" href="https://github.com/RaulArcos/G24-Telemetry-Software" target="_blank" rel="noopener" aria-label="Live FS Telemetry, GitHub"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/fs-telemetry-still.webp"><img loading="lazy" decoding="async" src="assets/fs-telemetry.webp" alt="Formula Gades telemetry dashboard with pedals, RPM, battery and lambda changing live" width="694" height="480"></picture></a>
+          <a class="project-shot" href="https://github.com/RaulArcos/G24-SteeringWheelDisplay-Software" target="_blank" rel="noopener" aria-label="Steering wheel display, GitHub"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/fs-wheel-still.webp"><img loading="lazy" decoding="async" src="assets/fs-wheel.webp" alt="The steering wheel of the car, with its screen and the rev lights turning on" width="400" height="480"></picture></a>
+        </div>
         <div style="padding: 18px 22px 12px; display: flex; flex-direction: column; flex: 1;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 14px;"><span style="color: #B4B4AF;">Formula Gades</span></div>
           <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 6px; letter-spacing: 0.01em;">Live FS Telemetry</h3>
@@ -197,7 +199,10 @@
       </article>
 
       <article data-project="robot" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
-        <img loading="lazy" decoding="async" src="assets/robot-2024.webp" alt="The autonomous robot from the final degree project" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #0B0B0C; border-bottom: 1px solid rgba(255,255,255,0.09);">
+        <div class="project-pair">
+          <img class="project-cutout" loading="lazy" decoding="async" src="assets/robot-2024.webp" alt="The autonomous robot from the final degree project" width="577" height="432">
+          <img loading="lazy" decoding="async" src="assets/robot-map.webp" alt="Map made by the robot, with a detected person and the angle towards them" width="640" height="562">
+        </div>
         <div style="padding: 18px 22px 12px; display: flex; flex-direction: column; flex: 1;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 14px;"><span style="color: #B4B4AF;">2024</span></div>
           <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 6px; letter-spacing: 0.01em;">Autonomous Robot</h3>
@@ -268,6 +273,13 @@
       <p data-rh data-i18n="story.intro" style="font-size: 16px; line-height: 1.6; color: #B4B4AF; max-width: 90ch; margin: 0 0 24px; text-wrap: pretty;">Some photos from along the way: the Formula Student years, graduation and three months in Riyadh.</p>
 
       <ol style="list-style: none; margin: 0; padding: 0;">
+        <li class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 32px; padding: 24px 0; border-top: 1px solid rgba(255,255,255,0.09);">
+          <div data-i18n="tl.now.date" style="font-size: 14px; color: #B4B4AF; padding-top: 6px;">Now</div>
+          <div>
+            <h3 style="font-family: Antonio, sans-serif; font-size: 22px; font-weight: 600; text-transform: uppercase; margin: 0 0 6px; letter-spacing: 0.01em;" data-i18n="tl.now.title">Cádiz, Spain</h3>
+            <p data-i18n="tl.now.desc" style="font-size: 15px; line-height: 1.65; color: #B4B4AF; margin: 0; max-width: 62ch; text-wrap: pretty;">Working as a software engineer at GTD.</p>
+          </div>
+        </li>
         <li class="rah-tl-row" data-rh style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 32px; padding: 24px 0; border-top: 1px solid rgba(255,255,255,0.09);">
           <div data-i18n="tl.riyadh.date" style="font-size: 14px; color: #B4B4AF; padding-top: 6px;">Late 2025</div>
           <div>
@@ -502,6 +514,9 @@ const RAH_I18N = {
     'proj.robot.desc': 'My final degree project: a robot that maps a space with LIDAR and finds its own way around. It uses YOLOv7 and OpenCV to detect and interact with people, and you can monitor it from a web page.',
     'story.title': 'Timeline',
     'story.intro': 'Some photos from along the way: the Formula Student years, graduation and three months in Riyadh.',
+    'tl.now.date': 'Now',
+    'tl.now.title': 'Cádiz, Spain',
+    'tl.now.desc': 'Working as a software engineer at GTD.',
     'tl.riyadh.date': 'Late 2025',
     'tl.riyadh.desc': 'Three months at SAMINavantia, working on the HAZEM Lite project for GTD. The photo on the bench is from Doha.',
     'tl.univ.date': '2024',
@@ -566,6 +581,9 @@ const RAH_I18N = {
     'proj.robot.desc': 'Mi trabajo de fin de grado: un robot que hace un mapa del espacio con LIDAR y se mueve solo por él. Usa YOLOv7 y OpenCV para detectar personas e interactuar con ellas, y se supervisa desde una página web.',
     'story.title': 'Trayectoria',
     'story.intro': 'Algunas fotos del camino: los años de Formula Student, la graduación y tres meses en Riad.',
+    'tl.now.date': 'Actualidad',
+    'tl.now.title': 'Cádiz, España',
+    'tl.now.desc': 'Trabajando como ingeniero de software en GTD.',
     'tl.riyadh.date': 'Finales de 2025',
     'tl.riyadh.desc': 'Tres meses en SAMINavantia, trabajando para GTD en el proyecto HAZEM Lite. La foto del banco es de Doha.',
     'tl.univ.date': '2024',

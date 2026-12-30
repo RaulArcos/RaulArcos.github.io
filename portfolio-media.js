@@ -44,13 +44,6 @@
     prev.textContent = label('Previous', 'Anterior'); next.textContent = label('Next', 'Siguiente');
     document.querySelectorAll('.photo-zoom').forEach(button => button.setAttribute('aria-label', label('Enlarge: ', 'Ampliar: ') + button.querySelector('img').alt));
     document.querySelectorAll('[data-media-label="source"]').forEach(el => { el.textContent = label('Source on GitHub ↗', 'Código en GitHub ↗'); });
-    const control = document.getElementById('mosaic-playback');
-    if (control) {
-      control.textContent = paused ? label('Play demos', 'Reproducir demos') : label('Pause demos', 'Pausar demos');
-      control.setAttribute('aria-pressed', String(!paused));
-    }
-    const status = document.querySelector('[data-media-label="simulation"]');
-    if (status) status.textContent = label('Simulated telemetry, not a live race', 'Telemetría simulada, no es una carrera en directo');
     if (dialog.open) showPhoto(position);
   }
   close.addEventListener('click', () => dialog.close());
@@ -65,12 +58,14 @@
     if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
   });
   dialog.addEventListener('close', () => { if (opener && opener.isConnected) opener.focus(); });
+  // data-card is the overlay itself, without the empty margin of its page. It takes the
+  // exact size of the cell: a slight stretch reads better than cut off numbers.
   function fitCell(cell) {
-    const w = Number(cell.dataset.width), h = Number(cell.dataset.height);
-    const scale = Math.min((cell.clientWidth - 16) / w, (cell.clientHeight - 36) / h, 1);
+    const [w, h] = cell.dataset.card.split('x').map(Number);
+    const scale = 'scale(' + cell.clientWidth / w + ', ' + cell.clientHeight / h + ')';
     cell.querySelectorAll('img, iframe').forEach(el => {
-      el.style.width = w + 'px'; el.style.height = h + 'px';
-      el.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+      el.style.width = cell.dataset.width + 'px'; el.style.height = cell.dataset.height + 'px';
+      el.style.transform = scale;
     });
   }
   // The demos are four embedded pages. They load one at a time, stay loaded, and
@@ -89,7 +84,7 @@
     const next = cells.find(cell => !cell.dataset.running);
     if (!run || !next || next.querySelector('iframe')) return;
     const frame = document.createElement('iframe');
-    frame.title = next.querySelector('span').textContent + ' simulated demo';
+    frame.title = next.querySelector('img').alt;
     frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
     frame.addEventListener('load', () => { if (frame.isConnected) { next.dataset.running = 'true'; updateDemos(); } });
     frame.src = 'overlays/demo/' + next.dataset.demo + '.html?demo=1&embed=1&theme=original&fps=12';
@@ -110,7 +105,7 @@
     // <x-dc> is the raw template: anything added there is copied without its listeners.
     if (document.querySelector('x-dc')) return;
     document.querySelectorAll('[data-project]').forEach(card => {
-      const links = [...card.querySelectorAll('a')].filter(a => !a.closest('video'));
+      const links = [...card.querySelectorAll('a')];
       links.forEach((a, i) => a.classList.add(i === 0 ? 'project-primary' : 'project-secondary'));
     });
     document.querySelectorAll('#timeline .rah-tl-photos img').forEach(image => {
@@ -131,7 +126,6 @@
       if (mosaic) {
         watcher.observe(mosaic);
         mosaic.querySelectorAll('[data-demo]').forEach(c => resizer.observe(c));
-        document.getElementById('mosaic-playback').addEventListener('click', () => { paused = !paused; updateDemos(); translate(); });
       }
     }
     translate();
@@ -141,11 +135,8 @@
     if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1))) mount();
   });
   mounts.observe(document.body, { childList: true, subtree: true });
-  document.addEventListener('visibilitychange', () => {
-    updateDemos();
-    if (document.hidden) document.querySelectorAll('.project-video').forEach(v => v.pause());
-  });
+  document.addEventListener('visibilitychange', updateDemos);
   document.addEventListener('rah-lang', translate);
-  motion.addEventListener('change', event => { paused = event.matches; updateDemos(); translate(); });
+  motion.addEventListener('change', event => { paused = event.matches; updateDemos(); });
   mount();
 }());
