@@ -17,6 +17,7 @@
 .project-pair .project-cutout { padding: 6%; object-fit: contain; background: linear-gradient(160deg, #d5e5f0, #f2e4d8); }
 .project-pair-fs > :first-child img { object-fit: contain; background: #fdfdfd; }
 .project-pair [src$="robot-map.webp"] { object-position: 0 50%; }
+.project-pair [src*="bulldozer"] { object-position: 25% 50%; }
 /* Each row keeps the proportions of its two overlays, so together they fill the picture area. */
 .project-mosaic { display: flex; flex-wrap: wrap; aspect-ratio: 547/240; overflow: hidden; background: #0b0b0c; border-bottom: 1px solid #29292b; }
 .mosaic-cell { position: relative; overflow: hidden; height: 33.33%; }

@@ -25,7 +25,7 @@ test('project destinations cover the owned products', () => {
   assert.doesNotMatch(projects, /<video/);
   for (const file of ['fs-telemetry.webp', 'fs-telemetry-still.webp', 'fs-wheel.webp', 'fs-wheel-still.webp', 'robot-2024.webp', 'robot-map.webp']) assert.ok(projects.includes('assets/' + file) && fs.existsSync(path.join(root, 'assets', file)));
   assert.ok(fs.existsSync(path.join(root, 'assets/ircopilot-interface.png')));
-  for (const file of ['water', 'water-still', 'solids', 'solids-still']) assert.ok(fs.existsSync(path.join(root, `assets/webgpu-${file}.webp`)));
+  for (const file of ['water-ford', 'water-workboat', 'solids', 'solids-bulldozer']) for (const still of ['', '-still']) assert.ok(projects.includes(`assets/webgpu-${file}${still}.webp`) && fs.existsSync(path.join(root, `assets/webgpu-${file}${still}.webp`)));
   for (const demo of ['free-roam-demo', 'coast-demo']) {
     const page = fs.readFileSync(path.join(root, demo, 'index.html'), 'utf8');
     for (const [, file] of page.matchAll(/(?:src|href)="\.\/([^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, demo, file)));
