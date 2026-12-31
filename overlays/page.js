@@ -53,7 +53,7 @@
 
   const I18N = {
     en: {
-      'nav.overlays': 'OVERLAYS', 'nav.how': 'HOW TO', 'nav.faq': 'FAQ', 'nav.portfolio': 'PORTFOLIO',
+      'nav.overlays': 'OVERLAYS', 'nav.how': 'HOW TO', 'nav.faq': 'FAQ', 'nav.back': '← Main page',
       'cta.short': 'Download', 'cta.download': 'Download for Windows', 'cta.github': 'Source on GitHub',
       'hero.lead': "I made these because I wanted overlays that looked good on stream without paying a subscription or making an account. They're free, open source and run on your own PC: open the app, switch on the ones you want, and they sit on top of the game or go straight into OBS.",
       'hero.release': 'Latest release on GitHub',
@@ -81,7 +81,7 @@
       'release.latest': 'Latest version', 'release.size': 'zip'
     },
     es: {
-      'nav.overlays': 'OVERLAYS', 'nav.how': 'CÓMO SE USA', 'nav.faq': 'DUDAS', 'nav.portfolio': 'PORTFOLIO',
+      'nav.overlays': 'OVERLAYS', 'nav.how': 'CÓMO SE USA', 'nav.faq': 'DUDAS', 'nav.back': '← Página principal',
       'cta.short': 'Descargar', 'cta.download': 'Descargar para Windows', 'cta.github': 'Código en GitHub',
       'hero.lead': 'Los hice porque quería overlays que quedaran bien en directo sin pagar una suscripción ni hacerme una cuenta. Son gratis, de código abierto y funcionan en tu propio PC: abres la app, activas los que quieras y se colocan encima del juego o van directos a OBS.',
       'hero.release': 'Última versión en GitHub',

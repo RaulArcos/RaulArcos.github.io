@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portfolio-media.css?v=20261230-now">
-<link rel="stylesheet" href="demos.css?v=1">
+<link rel="stylesheet" href="demos.css?v=2">
 <link rel="stylesheet" href="themes.css?v=14">
 <script src="themes.js?v=11"></script>
 <script src="demos.js?v=1" defer></script>
@@ -19,7 +19,7 @@
 <body>
 <div class="demo-page">
   <header id="site-header">
-    <a class="demo-brand" href="./"><span>RAH</span><span>PORTFOLIO</span></a>
+    <a class="demo-back" href="./" data-es="← Página principal">← Main page</a>
     <nav class="rah-nav">
       <a href="water-demos/" data-es="AGUA">WATER</a>
       <a href="solids-demos/" data-es="SÓLIDOS">SOLIDS</a>
@@ -36,24 +36,8 @@
     <p id="no-webgpu" class="demo-lead" role="status" hidden data-es="Este navegador no tiene WebGPU, así que las demos no van a funcionar. Prueba con Chrome o Edge en un ordenador.">This browser doesn't have WebGPU, so the demos won't run. Try Chrome or Edge on a computer.</p>
     <div class="demo-grid">
       <a data-project="offroad" class="demo-card" href="solids-demos/offroad/">
-        <img src="assets/demos/solids-offroad.webp" alt="" width="640" height="304" decoding="async">
+        <img src="assets/demos/solids-offroad.webp?v=2" alt="" width="1280" height="608" decoding="async">
         <div><h3 data-es="Circuito todoterreno">Off-road course</h3><p data-es="Una isla para correr, excavar y navegar: salta el río en un buggy de carreras, sube por el halfpipe o sal al mar en catamarán.">An island to race, dig and sail on: jump the river in a racing buggy, ride the halfpipe or take a catamaran out to sea.</p></div>
-      </a>
-      <a data-project="coast" class="demo-card" href="solids-demos/coast/">
-        <img src="assets/demos/solids-coast.webp" alt="" width="640" height="304" decoding="async">
-        <div><h3 data-es="Costa">Coast</h3><p data-es="Carga un barco con la excavadora y abre una zanja hasta el mar.">Load a cargo boat with an excavator and dig a ditch to the sea.</p></div>
-      </a>
-      <a data-project="water-beach" class="demo-card" href="solids-demos/water-beach/">
-        <img src="assets/demos/solids-water-beach.webp" alt="" width="640" height="304" decoding="async">
-        <div><h3 data-es="Playa">Beach</h3><p data-es="Las olas suben por una pendiente de arena y la empapan.">Waves run up a slope of sand and soak it.</p></div>
-      </a>
-      <a data-project="water-dam" class="demo-card" href="solids-demos/water-dam/">
-        <img src="assets/demos/solids-water-dam.webp" alt="" width="640" height="304" decoding="async">
-        <div><h3 data-es="Presa">Dam</h3><p data-es="Un lago pasa por encima de una presa y la va desgastando.">A lake runs over a dam and wears it down.</p></div>
-      </a>
-      <a data-project="water-pour" class="demo-card" href="solids-demos/water-pour/">
-        <img src="assets/demos/solids-water-pour.webp" alt="" width="640" height="304" decoding="async">
-        <div><h3 data-es="Arena en el agua">Sand into water</h3><p data-es="Dos montones crecen hasta asomar por la superficie.">Two heaps grow until they break the surface.</p></div>
       </a>
     </div>
   </main>

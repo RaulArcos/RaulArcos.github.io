@@ -43,6 +43,7 @@ a { color: inherit; }
 }
 .top__brand .dim { color: var(--ink2); }
 .top__brand { display: inline-flex; gap: 14px; text-decoration: none; }
+.top__back { min-height: 36px; font-weight: 600; white-space: nowrap; }
 .top__nav { display: flex; gap: 28px; margin: 0 auto; }
 .top__nav a { color: #c9c9c4; text-decoration: none; transition: color .2s; }
 .top__nav a:hover { color: var(--ink); }
@@ -163,6 +164,8 @@ a { color: inherit; }
   .top a, .top button, .seg button, .foot a { min-height: 44px; display: inline-flex; align-items: center; }
   .top__nav, .foot nav { flex-wrap: wrap; }
   .top { padding: 12px 16px; flex-wrap: wrap; row-gap: 10px; }
+  .top__brand { display: none !important; }
+  .top { justify-content: space-between; gap: 10px; }
   .top__nav { order: 3; width: 100%; justify-content: center; gap: 16px; font-size: 12px; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 48px 20px 16px; }
   .hero__text { padding-right: 0; }

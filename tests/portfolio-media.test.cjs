@@ -19,13 +19,17 @@ test('portfolio mosaic identifies exactly four real demo routes including delta 
 test('project destinations cover the owned products', () => {
   const projects = html.slice(html.indexOf('<section id="projects"'), html.indexOf('<section id="timeline"'));
   assert.deepEqual([...projects.matchAll(/data-project="([a-z]+)"/g)].map(m => m[1]), ['water', 'solids', 'ircopilot', 'overlays', 'telemetry', 'robot']);
-  for (const destination of ['water-demos/', 'solids-demos/', 'both-demos/', 'https://github.com/RaulArcos/webgpu-water-physics', 'https://github.com/RaulArcos/webgpu-solids-physics', 'https://ircopilot.com', 'overlays/', 'https://github.com/RaulArcos/G24-Telemetry-Software', 'https://github.com/RaulArcos/TFG-differential-drive-robot']) {
+  for (const destination of ['both-demos/', 'https://github.com/RaulArcos/webgpu-water-physics', 'https://github.com/RaulArcos/webgpu-solids-physics', 'https://ircopilot.com', 'overlays/', 'https://github.com/RaulArcos/G24-Telemetry-Software', 'https://github.com/RaulArcos/TFG-differential-drive-robot']) {
     assert.ok(projects.includes('href="' + destination + '"'));
   }
-  assert.doesNotMatch(projects, /<video/);
-  for (const file of ['fs-telemetry.webp', 'fs-telemetry-still.webp', 'fs-wheel.webp', 'fs-wheel-still.webp', 'robot-2024.webp', 'robot-map.webp']) assert.ok(projects.includes('assets/' + file) && fs.existsSync(path.join(root, 'assets', file)));
+  const clips = [...projects.matchAll(/<video data-loop-video muted loop playsinline preload="none" src="([^"]+)" poster="([^"]+)"/g)];
+  assert.equal(clips.length, 6);
+  for (const [, clip, poster] of clips) {
+    assert.ok(fs.existsSync(path.join(root, poster)), poster);
+    assert.ok(fs.statSync(path.join(root, clip)).size < 2.5e6, clip + ' is too heavy');
+  }
+  for (const file of ['robot-2024.webp', 'robot-map.webp']) assert.ok(projects.includes('assets/' + file) && fs.existsSync(path.join(root, 'assets', file)));
   assert.ok(fs.existsSync(path.join(root, 'assets/ircopilot-interface.png')));
-  for (const file of ['water-ford', 'water-workboat', 'solids', 'solids-bulldozer']) for (const still of ['', '-still']) assert.ok(projects.includes(`assets/webgpu-${file}${still}.webp`) && fs.existsSync(path.join(root, `assets/webgpu-${file}${still}.webp`)));
   for (const demo of ['free-roam-demo', 'coast-demo']) {
     const page = fs.readFileSync(path.join(root, demo, 'index.html'), 'utf8');
     for (const [, file] of page.matchAll(/(?:src|href)="\.\/([^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, demo, file)));

@@ -9,7 +9,7 @@ if (!['water', 'solids'].includes(engine) || !from || !fs.existsSync(path.join(f
   process.exit(1);
 }
 const to = path.resolve(__dirname, '..', engine + '-demos');
-// Demos of the solids engine that also have water. They are in the menu at both-demos/.
+// Demos of the solids engine that also have water. Their way back is both-demos/, whose menu only lists offroad.
 const WITH_WATER = ['offroad', 'coast', 'water-beach', 'water-dam', 'water-pour'];
 const SKIP = ['index.html', 'gpu-check']; // the site has its own menu; gpu-check is a tool for developers
 fs.mkdirSync(to, { recursive: true });

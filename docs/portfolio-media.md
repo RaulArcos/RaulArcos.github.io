@@ -14,24 +14,25 @@ real photographs instead of adding generic decoration or rewriting personal fact
 
 ## Project media
 
-- WebGPU Water Physics: `assets/webgpu-water-ford.webp` and `assets/webgpu-water-workboat.webp`,
-  the first two GIFs of its README (`docs/images/`), converted to animated WebP.
-- WebGPU Solids Physics: `assets/webgpu-solids.webp` and `assets/webgpu-solids-bulldozer.webp`,
-  its `excavator.gif` and `bulldozer.gif`, converted the same way.
-- For both, reduced-motion visitors get the `-still.webp` frame. The pictures open the
-  repository; "Try it now" opens the demo menu of that engine.
+- The WebGPU and telemetry cards play silent looping videos (`assets/*-loop.mp4`, H.264,
+  30 fps) with a `.webp` poster. They load and play only while on screen; reduced-motion
+  visitors get the poster. The pictures open the repository; "Try it now" opens `both-demos/`.
+- WebGPU Water Physics: from the 720p recordings `4-buggy-ford.mp4` and `7-hard-turns.mp4`
+  in `gif-ideas/` of its repository.
+- WebGPU Solids Physics: recorded from `solids-demos/excavator/` (at 2.5 times its speed)
+  and from a bulldozer on the dunes of `solids-demos/offroad/` (at 1.3 times).
 - iRCopilot: logo paired with `assets/ircopilot-interface.png`, copied from the
   product website's existing public `running.png`. It is an existing real interface
   screenshot, not a new authenticated capture or a claim about the latest UI.
 - iRacing Overlays: Delta, Input Telemetry, Relative and Radar run from the existing
   static demos. Values are fictional. Only visible demos run; hidden
   documents and the reduced-motion preference stop automatic play.
-- Live FS Telemetry: `assets/fs-telemetry.webp` loops the recording from the project's
+- Live FS Telemetry: `assets/fs-telemetry-loop.mp4` loops the recording from the project's
   README at twice its speed, without the orange top bar and with its white background
   extended above and below. Reduced-motion visitors get `fs-telemetry-still.webp`. The
   source is `assets/fs-telemetry.mp4`, kept for new conversions and not used by the page:
   https://github.com/user-attachments/assets/b691ba97-b2c0-4a9c-93ff-64290d17f69a .
-  Beside it, `assets/fs-wheel.webp` is the video from the README of
+  Beside it, `assets/fs-wheel-loop.mp4` is the video from the README of
   https://github.com/RaulArcos/G24-SteeringWheelDisplay-Software , also at twice its
   speed and without the black sides. Each half opens its own repository.
 - Robot: the original cut-out photo on a soft gradient, next to `assets/robot-map.webp`,

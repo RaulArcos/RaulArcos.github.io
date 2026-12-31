@@ -101,6 +101,23 @@
   const watcher = new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting; updateDemos();
   });
+  // Silent clips of the project cards: they load and play only while they are on screen.
+  const clips = new Map();
+  function updateClip(video) {
+    if (clips.get(video) && !motion.matches && !document.hidden) video.play().catch(() => { /* the poster stays */ });
+    else video.pause();
+  }
+  const clipWatcher = new IntersectionObserver(entries => entries.forEach(entry => {
+    clips.set(entry.target, entry.isIntersecting); updateClip(entry.target);
+  }), { rootMargin: '100px' });
+  function findClips() {
+    clips.forEach((shown, video) => { if (!video.isConnected) { clipWatcher.unobserve(video); clips.delete(video); } });
+    document.querySelectorAll('[data-loop-video]').forEach(video => {
+      if (clips.has(video)) return;
+      video.muted = true; // the attribute does nothing on a video that a script inserts
+      clips.set(video, false); clipWatcher.observe(video);
+    });
+  }
   function mount() {
     // <x-dc> is the raw template: anything added there is copied without its listeners.
     if (document.querySelector('x-dc')) return;
@@ -119,6 +136,7 @@
         photo.decode().then(() => growFrom(from), () => {});
       });
     });
+    findClips();
     const current = document.getElementById('project-overlay-mosaic');
     if (mosaic !== current) {
       if (mosaic) { watcher.unobserve(mosaic); mosaic.querySelectorAll('[data-demo]').forEach(c => resizer.unobserve(c)); }
@@ -135,8 +153,8 @@
     if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1))) mount();
   });
   mounts.observe(document.body, { childList: true, subtree: true });
-  document.addEventListener('visibilitychange', updateDemos);
+  document.addEventListener('visibilitychange', () => { updateDemos(); clips.forEach((shown, video) => updateClip(video)); });
   document.addEventListener('rah-lang', translate);
-  motion.addEventListener('change', event => { paused = event.matches; updateDemos(); });
+  motion.addEventListener('change', event => { paused = event.matches; updateDemos(); clips.forEach((shown, video) => updateClip(video)); });
   mount();
 }());

@@ -6,10 +6,10 @@
 <meta name="description" content="Raúl Arcos Herrera, software engineer in Cádiz: C++ and Python for defense systems at GTD, sim-racing software (iRCopilot, iRacing overlays) and a racing game you can play on this page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./racing-lab.css?v=20261226-hitbox">
-<link rel="stylesheet" href="./portfolio-media.css?v=20261231-pairs">
+<link rel="stylesheet" href="./portfolio-media.css?v=20261231-video">
 <link rel="stylesheet" href="./themes.css?v=14">
 <script src="./themes.js?v=11"></script>
-<script src="./portfolio-media.js?v=20261230-pairs" defer></script>
+<script src="./portfolio-media.js?v=20261231-video" defer></script>
 <script src="./support.js"></script>
 <script src="/analytics.js" defer></script>
 </head>
@@ -93,6 +93,7 @@
       <a href="#projects" data-i18n="nav.projects" style="color: #C9C9C4; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">PROJECTS</a>
       <a href="#experience" data-i18n="nav.experience" style="color: #C9C9C4; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">EXPERIENCE</a>
       <a href="overlays/" data-i18n="nav.overlays" style="color: #C9C9C4; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">OVERLAYS</a>
+      <a href="both-demos/" data-i18n="nav.physics" style="color: #C9C9C4; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">PHYSICS</a>
       <a href="#racing-lab" data-i18n="nav.racing" style="color: #C9C9C4; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">RACING LAB</a>
       <a href="#timeline" data-i18n="nav.timeline" style="color: #C9C9C4; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">TIMELINE</a>
       <a href="#contact" data-i18n="nav.contact" style="color: #C9C9C4; text-decoration: none; letter-spacing: 0.12em;" style-hover="color: #EDEDEA;">CONTACT</a>
@@ -135,29 +136,29 @@
 
       <article data-project="water" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
         <div class="project-pair">
-          <a class="project-shot" href="https://github.com/RaulArcos/webgpu-water-physics" target="_blank" rel="noopener" aria-label="WebGPU Water Physics, GitHub"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/webgpu-water-ford-still.webp"><img loading="lazy" decoding="async" src="assets/webgpu-water-ford.webp" alt="A dump truck drives through a flooded road and throws up a wall of water" width="480" height="300"></picture></a>
-          <a class="project-shot" href="https://github.com/RaulArcos/webgpu-water-physics" target="_blank" rel="noopener" aria-label="WebGPU Water Physics, GitHub"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/webgpu-water-workboat-still.webp"><img loading="lazy" decoding="async" src="assets/webgpu-water-workboat.webp" alt="A workboat swerves from side to side at full speed and leaves a wake" width="480" height="300"></picture></a>
+          <a class="project-shot" href="https://github.com/RaulArcos/webgpu-water-physics" target="_blank" rel="noopener" aria-label="WebGPU Water Physics, GitHub"><video data-loop-video muted loop playsinline preload="none" src="assets/webgpu-water-ford-loop.mp4" poster="assets/webgpu-water-ford-loop.webp" width="720" height="632" role="img" aria-label="A buggy drives through a ford at full speed and throws up water"></video></a>
+          <a class="project-shot" href="https://github.com/RaulArcos/webgpu-water-physics" target="_blank" rel="noopener" aria-label="WebGPU Water Physics, GitHub"><video data-loop-video muted loop playsinline preload="none" src="assets/webgpu-water-turns-loop.mp4" poster="assets/webgpu-water-turns-loop.webp" width="720" height="632" role="img" aria-label="A catamaran makes hard turns at full speed and leaves a wake"></video></a>
         </div>
         <div style="padding: 18px 22px 12px; display: flex; flex-direction: column; flex: 1;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 14px;"><span style="color: #B4B4AF;">2026</span></div>
           <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 6px; letter-spacing: 0.01em;">WebGPU Water Physics</h3>
           <p data-i18n="proj.water.desc" style="font-size: 15px; line-height: 1.55; color: #B4B4AF; margin: 0 0 14px; text-wrap: pretty;">Real-time water for the browser. About 200,000 particles make the waves, the wakes and the splashes, all simulated on your graphics card. Boats and other solids float in it and push it around. Open source, no dependencies.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #B4B4AF;"><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">WEBGPU</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">WGSL</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">TYPESCRIPT</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">MLS-MPM</span></div>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: auto; padding-top: 8px; font-size: 15px;"><a href="water-demos/" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;"><span data-i18n="proj.water.cta">Try it now →</span></a></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: auto; padding-top: 8px; font-size: 15px;"><a href="both-demos/" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;"><span data-i18n="proj.water.cta">Try it now →</span></a></div>
         </div>
       </article>
 
       <article data-project="solids" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
         <div class="project-pair">
-          <a class="project-shot" href="https://github.com/RaulArcos/webgpu-solids-physics" target="_blank" rel="noopener" aria-label="WebGPU Solids Physics, GitHub"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/webgpu-solids-still.webp"><img loading="lazy" decoding="async" src="assets/webgpu-solids.webp" alt="An excavator digging up gravel and emptying its bucket into a dump truck" width="640" height="302"></picture></a>
-          <a class="project-shot" href="https://github.com/RaulArcos/webgpu-solids-physics" target="_blank" rel="noopener" aria-label="WebGPU Solids Physics, GitHub"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/webgpu-solids-bulldozer-still.webp"><img loading="lazy" decoding="async" src="assets/webgpu-solids-bulldozer.webp" alt="A bulldozer pushes up a heap of sand with its blade" width="480" height="300"></picture></a>
+          <a class="project-shot" href="https://github.com/RaulArcos/webgpu-solids-physics" target="_blank" rel="noopener" aria-label="WebGPU Solids Physics, GitHub"><video data-loop-video muted loop playsinline preload="none" src="assets/webgpu-solids-excavator-loop.mp4" poster="assets/webgpu-solids-excavator-loop.webp" width="720" height="632" role="img" aria-label="An excavator digging up earth and emptying its bucket into a skip"></video></a>
+          <a class="project-shot" href="https://github.com/RaulArcos/webgpu-solids-physics" target="_blank" rel="noopener" aria-label="WebGPU Solids Physics, GitHub"><video data-loop-video muted loop playsinline preload="none" src="assets/webgpu-solids-bulldozer-loop.mp4" poster="assets/webgpu-solids-bulldozer-loop.webp" width="720" height="632" role="img" aria-label="A bulldozer pushes up a heap of sand with its blade"></video></a>
         </div>
         <div style="padding: 18px 22px 12px; display: flex; flex-direction: column; flex: 1;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 14px;"><span style="color: #B4B4AF;">2026</span></div>
           <h3 style="font-family: Antonio, sans-serif; font-size: 26px; font-weight: 600; text-transform: uppercase; margin: 0 0 6px; letter-spacing: 0.01em;">WebGPU Solids Physics</h3>
           <p data-i18n="proj.solids.desc" style="font-size: 15px; line-height: 1.55; color: #B4B4AF; margin: 0 0 14px; text-wrap: pretty;">Sand, dirt, gravel, clay, mud and snow you can dig, pour and drive over, simulated live on your graphics card. It works alone or together with my water engine, so you can cut a canal and let the sea in. Open source.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #B4B4AF;"><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">WEBGPU</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">WGSL</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">TYPESCRIPT</span><span style="border: 1px solid rgba(255,255,255,0.16); padding: 4px 9px;">MLS-MPM</span></div>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: auto; padding-top: 8px; font-size: 15px;"><a href="solids-demos/" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;"><span data-i18n="proj.solids.cta">Try it now →</span></a><a href="both-demos/" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;"><span data-i18n="proj.both.cta">With water →</span></a></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: auto; padding-top: 8px; font-size: 15px;"><a href="both-demos/" style="color: #E2483D; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" style-hover="color: #EDEDEA;"><span data-i18n="proj.solids.cta">Try it now →</span></a></div>
         </div>
       </article>
 
@@ -193,8 +194,8 @@
 
       <article data-project="telemetry" data-rh style="border: 1px solid rgba(255,255,255,0.13); background: #0E0E10; display: flex; flex-direction: column;">
         <div class="project-pair project-pair-fs">
-          <a class="project-shot" href="https://github.com/RaulArcos/G24-Telemetry-Software" target="_blank" rel="noopener" aria-label="Live FS Telemetry, GitHub"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/fs-telemetry-still.webp"><img loading="lazy" decoding="async" src="assets/fs-telemetry.webp" alt="Formula Gades telemetry dashboard with pedals, RPM, battery and lambda changing live" width="694" height="480"></picture></a>
-          <a class="project-shot" href="https://github.com/RaulArcos/G24-SteeringWheelDisplay-Software" target="_blank" rel="noopener" aria-label="Steering wheel display, GitHub"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/fs-wheel-still.webp"><img loading="lazy" decoding="async" src="assets/fs-wheel.webp" alt="The steering wheel of the car, with its screen and the rev lights turning on" width="400" height="480"></picture></a>
+          <a class="project-shot" href="https://github.com/RaulArcos/G24-Telemetry-Software" target="_blank" rel="noopener" aria-label="Live FS Telemetry, GitHub"><video data-loop-video muted loop playsinline preload="none" src="assets/fs-telemetry-loop.mp4" poster="assets/fs-telemetry-loop.webp" width="1040" height="720" role="img" aria-label="Formula Gades telemetry dashboard with pedals, RPM, battery and lambda changing live"></video></a>
+          <a class="project-shot" href="https://github.com/RaulArcos/G24-SteeringWheelDisplay-Software" target="_blank" rel="noopener" aria-label="Steering wheel display, GitHub"><video data-loop-video muted loop playsinline preload="none" src="assets/fs-wheel-loop.mp4" poster="assets/fs-wheel-loop.webp" width="600" height="720" role="img" aria-label="The steering wheel of the car, with its screen and the rev lights turning on"></video></a>
         </div>
         <div style="padding: 18px 22px 12px; display: flex; flex-direction: column; flex: 1;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 14px;"><span style="color: #B4B4AF;">Formula Gades</span></div>
@@ -523,11 +524,11 @@ const RAH_I18N = {
     'proj.water.cta': 'Try it now →',
     'proj.solids.desc': 'Sand, dirt, gravel, clay, mud and snow you can dig, pour and drive over, simulated live on your graphics card. It works alone or together with my water engine, so you can cut a canal and let the sea in. Open source.',
     'proj.solids.cta': 'Try it now →',
-    'proj.both.cta': 'With water →',
     'proj.irc.desc': 'A race engineer for iRacing that you can talk to. Ask it something mid-session and it answers out loud, in several languages. It\'s a paid desktop app, and I built all of it: the app, the backend, the payments and the website.',
     'proj.overlays.src': 'Source on GitHub ↗',
     'proj.overlays.cta': 'Download and live demos →',
     'nav.overlays': 'OVERLAYS',
+    'nav.physics': 'PHYSICS',
     'proj.overlays.desc': 'A free, open source Python app with 14 overlays that show live iRacing data on top of the game or in OBS. You can try all of them in your browser on the overlays page.',
     'proj.telemetry.desc': 'Formula Gades\' first live telemetry system. An ESP32 reads the car\'s ECU over CAN and sends the data over LTE with MQTT, so the team can follow it live on a Node-RED dashboard.',
     'proj.robot.desc': 'My final degree project: a robot that maps a space with LIDAR and finds its own way around. It uses YOLOv7 and OpenCV to detect and interact with people, and you can monitor it from a web page.',
@@ -595,11 +596,11 @@ const RAH_I18N = {
     'proj.water.cta': 'Pruébalo ahora →',
     'proj.solids.desc': 'Arena, tierra, grava, arcilla, barro y nieve que puedes excavar, verter y pisar con vehículos, simulados en directo en tu tarjeta gráfica. Funciona solo o junto a mi motor de agua, así que puedes abrir un canal y dejar entrar el mar. Código abierto.',
     'proj.solids.cta': 'Pruébalo ahora →',
-    'proj.both.cta': 'Con agua →',
     'proj.irc.desc': 'Un ingeniero de pista para iRacing con el que puedes hablar. Le preguntas algo en plena sesión y te contesta de viva voz, en varios idiomas. Es una app de escritorio de pago y la he hecho entera: la app, el backend, los pagos y la web.',
     'proj.overlays.src': 'Código en GitHub ↗',
     'proj.overlays.cta': 'Descarga y demos en vivo →',
     'nav.overlays': 'OVERLAYS',
+    'nav.physics': 'FÍSICA',
     'proj.overlays.desc': 'Una app gratuita y de código abierto, hecha en Python, con 14 overlays que muestran los datos de iRacing en directo encima del juego o en OBS. Puedes probarlos todos desde el navegador en la página de overlays.',
     'proj.telemetry.desc': 'La primera telemetría en directo de Formula Gades. Un ESP32 lee la ECU del coche por CAN y envía los datos por LTE con MQTT, y el equipo los sigue en vivo en un panel de Node-RED.',
     'proj.robot.desc': 'Mi trabajo de fin de grado: un robot que hace un mapa del espacio con LIDAR y se mueve solo por él. Usa YOLOv7 y OpenCV para detectar personas e interactuar con ellas, y se supervisa desde una página web.',
