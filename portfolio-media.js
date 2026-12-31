@@ -114,7 +114,8 @@
     clips.forEach((shown, video) => { if (!video.isConnected) { clipWatcher.unobserve(video); clips.delete(video); } });
     document.querySelectorAll('[data-loop-video]').forEach(video => {
       if (clips.has(video)) return;
-      video.muted = true; // the attribute does nothing on a video that a script inserts
+      // The page template (React) drops these attributes when they have no value.
+      video.muted = video.loop = video.playsInline = true;
       clips.set(video, false); clipWatcher.observe(video);
     });
   }

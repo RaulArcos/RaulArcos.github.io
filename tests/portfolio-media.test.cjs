@@ -24,6 +24,7 @@ test('project destinations cover the owned products', () => {
   }
   const clips = [...projects.matchAll(/<video data-loop-video muted loop playsinline preload="none" src="([^"]+)" poster="([^"]+)"/g)];
   assert.equal(clips.length, 6);
+  assert.match(fs.readFileSync(path.join(root, 'portfolio-media.js'), 'utf8'), /video\.muted = video\.loop = video\.playsInline = true/);
   for (const [, clip, poster] of clips) {
     assert.ok(fs.existsSync(path.join(root, poster)), poster);
     assert.ok(fs.statSync(path.join(root, clip)).size < 2.5e6, clip + ' is too heavy');
