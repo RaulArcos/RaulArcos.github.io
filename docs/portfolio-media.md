@@ -17,10 +17,10 @@ real photographs instead of adding generic decoration or rewriting personal fact
 - The WebGPU and telemetry cards play silent looping videos (`assets/*-loop.mp4`, H.264,
   30 fps) with a `.webp` poster. They load and play only while on screen; reduced-motion
   visitors get the poster. The pictures open the repository; "Try it now" opens `both-demos/`.
-- WebGPU Water Physics: from the 720p recordings `4-buggy-ford.mp4` and `7-hard-turns.mp4`
-  in `gif-ideas/` of its repository.
-- WebGPU Solids Physics: recorded from `solids-demos/excavator/` (at 2.5 times its speed)
-  and from a bulldozer on the dunes of `solids-demos/offroad/` (at 1.3 times).
+- WebGPU Water Physics: a dump truck crossing the road ford of `solids-demos/offroad/`, and
+  the 720p recording `7-hard-turns.mp4` in `gif-ideas/` of its repository.
+- WebGPU Solids Physics: the original recording behind `excavator.gif` of its README (at 2.3
+  times its speed), and a bulldozer on the dunes of `solids-demos/offroad/`.
 - iRCopilot: logo paired with `assets/ircopilot-interface.png`, copied from the
   product website's existing public `running.png`. It is an existing real interface
   screenshot, not a new authenticated capture or a claim about the latest UI.
