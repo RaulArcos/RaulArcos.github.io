@@ -17,7 +17,8 @@ real photographs instead of adding generic decoration or rewriting personal fact
 - The WebGPU and telemetry cards play silent looping videos (`assets/*-loop.mp4`, H.264,
   30 fps) with a `.webp` poster. They load and play only while on screen; reduced-motion
   visitors get the poster. The pictures open the repository; "Try it now" opens `both-demos/`.
-- WebGPU Water Physics: a dump truck crossing the road ford of `solids-demos/offroad/`, and
+- WebGPU Water Physics: a dump truck crossing the road ford of `solids-demos/offroad/`
+  (filmed at commit 49c7044, when the ford was shallower), and
   the 720p recording `7-hard-turns.mp4` in `gif-ideas/` of its repository.
 - WebGPU Solids Physics: the original recording behind `excavator.gif` of its README (at 2.3
   times its speed), and a bulldozer on the dunes of `solids-demos/offroad/`.
